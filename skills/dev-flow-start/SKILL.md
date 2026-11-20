@@ -63,8 +63,8 @@ brief. If herdr already has a workspace for `WT`, tell the user and stop.
 - If git refuses (for example, the branch is checked out somewhere else), show the error and stop.
 
 ## 7. Write the brief
-Write `~/.local/state/dev-flow/$SLUG.md` (make the directory if missing). It stays outside
-the repo, so it never gets committed. If it exists, keep it and add new user context only.
+`BRIEF="${CLAUDE_PLUGIN_DATA}/$(basename "$ROOT")/$SLUG.md"`. Make its directory if missing.
+Write the brief to `$BRIEF`. It stays outside the repo, so it never gets committed. If it exists, keep it and add new user context only.
 If the brief has a `Session:` line, set `SID` from it and `SESSION_FLAG=--resume`.
 Else `SID=$(uuidgen | tr A-Z a-z)` and `SESSION_FLAG=--session-id`.
 Content:

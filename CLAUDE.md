@@ -26,7 +26,10 @@ A Claude Code plugin (`dev-flow`) made only of Markdown skills and profiles. No 
 - The claude tab starts with `claude --session-id $SID --name "$LABEL"`, so the session name matches the herdr workspace label.
   `SID` is stored in the brief as `Session:`. It restores the session with `claude --resume` if the agents view switches the tab to another session.
   `start` reuses the `SID` of an existing brief with `--resume`.
-- Briefs go to `~/.local/state/dev-flow/<slug>.md`, outside the repo, so they are never committed.
+- Briefs go to `${CLAUDE_PLUGIN_DATA}/<repo dir name>/<slug>.md`, outside the repo, so they are never committed.
+  The repo subdirectory keeps the same slug in two repos apart. A `<repo>-<slug>` prefix can collide (`a-b`+`c` = `a`+`b-c`).
+  Claude Code substitutes `${CLAUDE_PLUGIN_DATA}` in skill Markdown only; it is not an env var in Bash.
+  `claude plugin uninstall` deletes it unless `--keep-data` is given.
 - Hunk tab diffs from the merge-base with the base ref, so stacked branches show only their own changes.
 - `dev-incremental` uses Jira through `acli` only, never a Jira MCP.
 
