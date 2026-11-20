@@ -14,8 +14,8 @@ A repo uses the first profile whose `paths` match its root, else `dev-personal`.
 ## Install
 
 ```sh
-git clone git@github.com:yatesdev/claude-dev-flow.git ~/development/personal/dev-flow
-claude plugin marketplace add ~/development/personal/dev-flow
+git clone git@github.com:yatesdev/claude-dev-flow.git ~/development/personal/claude-dev-flow
+claude plugin marketplace add ~/development/personal/claude-dev-flow
 claude plugin install dev-flow@dev-flow
 ```
 
