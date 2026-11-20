@@ -23,7 +23,9 @@ A Claude Code plugin (`dev-flow`) made only of Markdown skills and profiles. No 
 
 - Must run inside herdr (`HERDR_ENV=1`). Tabs are always `claude git hx hunk`; step "Check and report" asserts that list.
 - Worktrees go under `<repo>/.claude/worktrees/<slug>` (review slugs start with `review-`). `ROOT` is the primary checkout, from `--git-common-dir`.
-- The claude tab starts with `claude --name "$LABEL"`, so the session name matches the herdr workspace label.
+- The claude tab starts with `claude --session-id $SID --name "$LABEL"`, so the session name matches the herdr workspace label.
+  `SID` is stored in the brief as `Session:`. It restores the session with `claude --resume` if the agents view switches the tab to another session.
+  `start` reuses the `SID` of an existing brief with `--resume`.
 - Briefs go to `~/.local/state/dev-flow/<slug>.md`, outside the repo, so they are never committed.
 - Hunk tab diffs from the merge-base with the base ref, so stacked branches show only their own changes.
 - `dev-incremental` uses Jira through `acli` only, never a Jira MCP.

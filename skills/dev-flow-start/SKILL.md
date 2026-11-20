@@ -65,6 +65,8 @@ brief. If herdr already has a workspace for `WT`, tell the user and stop.
 ## 7. Write the brief
 Write `~/.local/state/dev-flow/$SLUG.md` (make the directory if missing). It stays outside
 the repo, so it never gets committed. If it exists, keep it and add new user context only.
+If the brief has a `Session:` line, set `SID` from it and `SESSION_FLAG=--resume`.
+Else `SID=$(uuidgen | tr A-Z a-z)` and `SESSION_FLAG=--session-id`.
 Content:
 
 ```markdown
@@ -72,6 +74,7 @@ Content:
 Profile: PROFILE
 Branch: BRANCH (base: BASE)
 Worktree: WT
+Session: SID
 
 ## Description
 <ticket description, as written, or "None">
@@ -96,7 +99,7 @@ From the JSON, keep `W=.result.workspace.workspace_id`, `TAB=.result.tab.tab_id`
 ## 9. Create the tabs
 ```bash
 herdr tab rename "$TAB" claude
-herdr pane run "$PANE" "claude --name \"$LABEL\" \"Read $BRIEF. It has the ticket and context for this worktree. Summarize the task and the plan, then wait for my go.\""
+herdr pane run "$PANE" "claude $SESSION_FLAG $SID --name \"$LABEL\" \"Read $BRIEF. It has the ticket and context for this worktree. Summarize the task and the plan, then wait for my go.\""
 
 MB=$(git -C "$WT" merge-base "$BASE" HEAD)
 for spec in "git|lazygit" "hx|hx ." "hunk|hunk diff $MB --watch"; do
@@ -112,5 +115,7 @@ point from `BASE`, so a stacked branch shows only its own changes.
 ## 10. Check and report
 - `herdr tab list --workspace "$W" | jq -r '.result.tabs[].label'` must print
   `claude git hx hunk`. If not, tell the user which tab is missing.
-- Report in 3 lines max: profile, branch and base, worktree path, brief path.
+- Report in 4 lines max: profile, branch and base, worktree path, brief path, and:
+  If the claude tab shows a different session, run `claude --resume $SID` in it.
+  Agents view for this worktree only: `claude agents --cwd "$WT"`.
 - Cleanup, when the user asks: `herdr worktree remove --workspace "$W"` (it does not delete the branch).
