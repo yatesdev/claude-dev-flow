@@ -61,7 +61,8 @@ description, and acceptance criteria.
 - `MB=$(git -C "$WT" merge-base "origin/BASE_REF" HEAD)`.
 
 ## 6. Write the brief
-Write `~/.local/state/dev-flow/$SLUG.md` (make the directory if missing). Content:
+Write `~/.local/state/dev-flow/$SLUG.md` (make the directory if missing).
+`SID=$(uuidgen | tr A-Z a-z)`. Content:
 
 ```markdown
 # Review: <PR title, or KEY: summary>
@@ -69,6 +70,7 @@ Profile: PROFILE
 PR: <url, or "None"> (author: <login>)
 Branch: HEAD_REF -> BASE_REF
 Worktree: WT
+Session: SID
 Diff: git diff MB...HEAD (commits: git log --oneline MB..HEAD)
 
 ## PR description
@@ -94,7 +96,7 @@ From the JSON, keep `W=.result.workspace.workspace_id`, `TAB=.result.tab.tab_id`
 ## 8. Create the tabs
 ```bash
 herdr tab rename "$TAB" claude
-herdr pane run "$PANE" "claude --name \"$LABEL\" \"Read $BRIEF. It has the PR and ticket for this review. Summarize the change and the main review risks, then wait for my go. Do not post anything to the PR.\""
+herdr pane run "$PANE" "claude --session-id $SID --name \"$LABEL\" \"Read $BRIEF. It has the PR and ticket for this review. Summarize the change and the main review risks, then wait for my go. Do not post anything to the PR.\""
 
 for spec in "git|lazygit" "hx|hx ." "hunk|hunk diff $MB --watch"; do
   label=${spec%%|*}; cmd=${spec#*|}
@@ -109,6 +111,8 @@ herdr tab focus "$TAB"
 ## 9. Check and report
 - `herdr tab list --workspace "$W" | jq -r '.result.tabs[].label'` must print
   `claude git hx hunk`. If not, tell the user which tab is missing.
-- Report in 3 lines max: profile, PR and branch, worktree path, brief path.
+- Report in 4 lines max: profile, PR and branch, worktree path, brief path, and:
+  If the claude tab shows a different session, run `claude --resume $SID` in it.
+  Agents view for this worktree only: `claude agents --cwd "$WT"`.
 - Cleanup, when the user asks: `herdr worktree remove --workspace "$W"`, then
   `git -C "$ROOT" branch -D HEAD_REF` only if this skill created that local branch.
