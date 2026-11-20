@@ -61,7 +61,8 @@ description, and acceptance criteria.
 - `MB=$(git -C "$WT" merge-base "origin/BASE_REF" HEAD)`.
 
 ## 6. Write the brief
-Write `~/.local/state/dev-flow/$SLUG.md` (make the directory if missing).
+`BRIEF="${CLAUDE_PLUGIN_DATA}/$(basename "$ROOT")/$SLUG.md"`. Make its directory if missing.
+Write the brief to `$BRIEF`.
 `SID=$(uuidgen | tr A-Z a-z)`. Content:
 
 ```markdown
