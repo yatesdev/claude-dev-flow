@@ -1,0 +1,33 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+## What this is
+
+A Claude Code plugin (`dev-flow`) made only of Markdown skills and profiles. No build, no tests, no code.
+
+- Validate manifests: `claude plugin validate .` (LICENSE and icon warnings apply only to directory submission).
+- The plugin is installed from this local path, so edits load in place. Apply them with `/reload-plugins` or a new session.
+
+## Architecture
+
+- `skills/*/SKILL.md`: the three skills. `start` and `review` are step-by-step shell runbooks; `feedback` is a short Hunk loop.
+- `profiles/*.md`: per-context rules. Frontmatter `paths` globs select a profile against the repo root.
+  Selection: first non-`dev-personal` profile whose glob matches, else `dev-personal` (the `"*"` fallback).
+- Skills find profiles by the relative path `../../profiles/` from the skill's base directory. Moving either directory breaks this.
+- Contract between skills and profiles: every profile must have the sections `Tracker`, `Branch`, `Label`, `Base`.
+  `Tracker` must give a key pattern, a read command, what to keep, and related keys. A new profile needs all of these.
+- `start` and `review` repeat the same environment check and profile selection steps (1-2). Change both together.
+
+## Runtime conventions the skills depend on
+
+- Must run inside herdr (`HERDR_ENV=1`). Tabs are always `claude git hx hunk`; step "Check and report" asserts that list.
+- Worktrees go under `<repo>/.claude/worktrees/<slug>` (review slugs start with `review-`). `ROOT` is the primary checkout, from `--git-common-dir`.
+- The claude tab starts with `claude --name "$LABEL"`, so the session name matches the herdr workspace label.
+- Briefs go to `~/.local/state/dev-flow/<slug>.md`, outside the repo, so they are never committed.
+- Hunk tab diffs from the merge-base with the base ref, so stacked branches show only their own changes.
+- `dev-incremental` uses Jira through `acli` only, never a Jira MCP.
+
+## Writing style for skills and profiles
+
+Imperative steps in ADS-STE100 Simplified Technical English. Exact commands in backticks. Read IDs from command JSON, never predict them.

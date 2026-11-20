@@ -96,7 +96,7 @@ From the JSON, keep `W=.result.workspace.workspace_id`, `TAB=.result.tab.tab_id`
 ## 9. Create the tabs
 ```bash
 herdr tab rename "$TAB" claude
-herdr pane run "$PANE" "claude \"Read $BRIEF. It has the ticket and context for this worktree. Summarize the task and the plan, then wait for my go.\""
+herdr pane run "$PANE" "claude --name \"$LABEL\" \"Read $BRIEF. It has the ticket and context for this worktree. Summarize the task and the plan, then wait for my go.\""
 
 MB=$(git -C "$WT" merge-base "$BASE" HEAD)
 for spec in "git|lazygit" "hx|hx ." "hunk|hunk diff $MB --watch"; do
