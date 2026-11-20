@@ -1,0 +1,22 @@
+# dev-flow
+
+Claude Code plugin for my ticket workflow.
+
+| Skill | Use |
+|---|---|
+| `dev-flow:dev-flow-start` | Ticket worktree + herdr workspace (claude, git, hx, hunk tabs) |
+| `dev-flow:dev-flow-review` | PR/ticket review worktree + herdr workspace |
+| `dev-flow:dev-flow-feedback` | Act on Hunk review comments |
+
+Profiles in `profiles/` hold the per-context rules (tracker, branch format, label, base).
+A repo uses the first profile whose `paths` match its root, else `dev-personal`.
+
+## Install
+
+```sh
+git clone git@github.com:yatesdev/claude-dev-flow.git ~/development/personal/dev-flow
+claude plugin marketplace add ~/development/personal/dev-flow
+claude plugin install dev-flow@dev-flow
+```
+
+Installed from a local path, the plugin loads in place: edits apply at the next session or `/reload-plugins`.

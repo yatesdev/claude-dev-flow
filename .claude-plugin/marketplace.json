@@ -1,0 +1,16 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "dev-flow",
+  "description": "Mike Yates's ticket workflow: start, review, and act on feedback.",
+  "owner": {
+    "name": "Mike Yates"
+  },
+  "plugins": [
+    {
+      "name": "dev-flow",
+      "description": "Ticket workspaces, review workspaces, and review feedback, with per-context profiles.",
+      "source": "./",
+      "category": "productivity"
+    }
+  ]
+}
