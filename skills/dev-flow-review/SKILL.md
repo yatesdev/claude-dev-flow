@@ -90,7 +90,7 @@ Diff: git diff MB...HEAD (commits: git log --oneline MB..HEAD)
 
 ## 7. Open the workspace
 ```bash
-herdr worktree open --cwd "$ROOT" --path "$WT" --label "$LABEL" --focus
+herdr worktree open --cwd "$ROOT" --path "$WT" --label "$LABEL" --no-focus
 ```
 From the JSON, keep `W=.result.workspace.workspace_id`, `TAB=.result.tab.tab_id`,
 `PANE=.result.root_pane.pane_id`.
@@ -105,7 +105,6 @@ for spec in "git|lazygit" "hx|hx ." "hunk|hunk diff $MB --watch"; do
   pane=$(herdr tab create --workspace "$W" --cwd "$WT" --label "$label" --no-focus | jq -r '.result.root_pane.pane_id')
   herdr pane run "$pane" "$cmd"
 done
-herdr tab focus "$TAB"
 ```
 `$BRIEF` is the absolute brief path. The hunk tab compares against the fork point from
 `BASE_REF`, so it shows only the PR's changes.
