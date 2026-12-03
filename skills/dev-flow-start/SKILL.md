@@ -59,7 +59,8 @@ brief. If herdr already has a workspace for `WT`, tell the user and stop.
 ## 6. Create the worktree
 - If the branch already exists locally (`git -C "$ROOT" show-ref --verify --quiet refs/heads/BRANCH`):
   `git -C "$ROOT" worktree add "$WT" BRANCH`. Tell the user the base choice was not used.
-- Else: `git -C "$ROOT" worktree add -b BRANCH "$WT" "$BASE"`.
+- Else: `git -C "$ROOT" worktree add --no-track -b BRANCH "$WT" "$BASE"`.
+  `--no-track` stops git from setting `BASE` (for example `origin/main`) as the upstream, which makes `git push` fail.
 - If git refuses (for example, the branch is checked out somewhere else), show the error and stop.
 
 ## 7. Write the brief
