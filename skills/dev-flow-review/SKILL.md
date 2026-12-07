@@ -86,7 +86,16 @@ Diff: git diff MB...HEAD (commits: git log --oneline MB..HEAD)
 
 ## Context from the user
 <everything else the user gave in this conversation for this review, verbatim>
+
+## Review steps
+1. Start a background subagent. It invokes the `ponytail:ponytail-review` skill on
+   `git diff MB...HEAD` and returns its findings as text.
+2. While it runs, run `/code-review medium TARGET` yourself. Do not pass `--comment` or `--fix`.
+3. When both finish, show one report: a short summary of the change, then
+   `## Correctness` (code-review findings), then `## Over-engineering` (ponytail findings).
+4. Wait for my go. Do not post anything to the PR.
 ```
+`TARGET` is the PR number, or `HEAD_REF` if there is no PR.
 
 ## 7. Open the workspace
 ```bash
@@ -98,7 +107,7 @@ From the JSON, keep `W=.result.workspace.workspace_id`, `TAB=.result.tab.tab_id`
 ## 8. Create the tabs
 ```bash
 herdr tab rename "$TAB" claude
-herdr pane run "$PANE" "claude --session-id $SID --name \"$LABEL\" \"Read $BRIEF. It has the PR and ticket for this review. Summarize the change and the main review risks, then wait for my go. Do not post anything to the PR.\""
+herdr pane run "$PANE" "claude --session-id $SID --name \"$LABEL\" \"Read $BRIEF. It has the PR and ticket for this review. Do its Review steps.\""
 
 for spec in "git|lazygit" "hx|hx ." "hunk|hunk diff $MB --watch"; do
   label=${spec%%|*}; cmd=${spec#*|}
