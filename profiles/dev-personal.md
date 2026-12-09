@@ -25,4 +25,5 @@ GitHub issues through `gh`, or none.
 `printf %s "BRANCH" | sed 's#/#-#g'`
 
 ## Base
-`git -C "$ROOT" symbolic-ref --short refs/remotes/origin/HEAD`, else `origin/main`.
+`git -C "$ROOT" symbolic-ref --short refs/remotes/origin/HEAD | sed 's|^origin/||'`, else `main`.
+This is the local branch, not its `origin/` copy.

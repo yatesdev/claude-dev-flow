@@ -26,4 +26,5 @@ Jira, through `acli`. Never use a Jira MCP.
 (from the ticket key on; `experiment/` keeps its prefix; no key keeps the full branch).
 
 ## Base
-`git -C "$ROOT" symbolic-ref --short refs/remotes/origin/HEAD` (`origin/master` in platform-api).
+`git -C "$ROOT" symbolic-ref --short refs/remotes/origin/HEAD | sed 's|^origin/||'` (`master` in platform-api).
+This is the local branch, not its `origin/` copy.
