@@ -11,7 +11,8 @@ A Claude Code plugin (`dev-flow`) made only of Markdown skills and profiles. No 
 
 ## Architecture
 
-- `skills/*/SKILL.md`: the three skills. `start` and `review` are step-by-step shell runbooks; `feedback` is a short Hunk loop.
+- `skills/*/SKILL.md`: the four skills. `start` and `review` are step-by-step shell runbooks; `feedback` is a short Hunk loop;
+  `ticket` drafts a Jira ticket from `style-guide.md` and creates it after approval.
 - `profiles/*.md`: per-context rules. Frontmatter `paths` globs select a profile against the repo root.
   Selection: first non-`dev-personal` profile whose glob matches, else `dev-personal` (the `"*"` fallback).
 - Skills find profiles by the relative path `../../profiles/` from the skill's base directory. Moving either directory breaks this.
@@ -32,6 +33,8 @@ A Claude Code plugin (`dev-flow`) made only of Markdown skills and profiles. No 
   `claude plugin uninstall` deletes it unless `--keep-data` is given.
 - Hunk tab diffs from the merge-base with the base ref, so stacked branches show only their own changes.
 - `dev-incremental` uses Jira through `acli` only, never a Jira MCP.
+- `ticket` runs only on `dev-incremental`. Its create command is the Tracker `Create:` line, which other profiles do not need.
+  It sends the description as ADF JSON, because `acli` reads plain text or ADF, not Markdown.
 
 ## Writing style for skills and profiles
 

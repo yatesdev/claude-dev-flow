@@ -10,6 +10,7 @@ paths:
 Jira, through `acli`. Never use a Jira MCP.
 - Key pattern: `[A-Z]+-[0-9]+` (example: `API-1940`).
 - Read: `acli jira workitem view KEY --fields summary,description,status,issuetype,issuelinks,parent --json`
+- Create (dev-flow-ticket only): `acli jira workitem create --project PROJECT --type TYPE --summary "SUMMARY" --description-file "$ADF" --json`
 - Keep: `.fields.summary`, `.fields.description`, acceptance criteria from the description,
   `.fields.parent.key`.
 - Related keys: every `.fields.issuelinks[] | (.inwardIssue.key // .outwardIssue.key)`, plus the
