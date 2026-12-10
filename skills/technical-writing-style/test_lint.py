@@ -24,14 +24,18 @@ you	pron	A		The reader
 """
 
 
-def lint(text, *args, terms=None):
+def lint(text, *args, terms=None, profile=None):
     with tempfile.TemporaryDirectory() as d:
         with open(os.path.join(d, 'dictionary.tsv'), 'w') as f:
             f.write(FIXTURE)
+        for name, body in (('repo.tsv', terms), ('profile.tsv', profile)):
+            if body:
+                with open(os.path.join(d, name), 'w') as f:
+                    f.write(body)
+        if profile:
+            args = ('--terms', os.path.join(d, 'profile.tsv'), *args)
         if terms:
-            with open(os.path.join(d, 'repo.tsv'), 'w') as f:
-                f.write(terms)
-            args = ('--terms', os.path.join(d, 'repo.tsv'), *args)
+            args = (*args, '--terms', os.path.join(d, 'repo.tsv'))
         p = subprocess.run(
             [sys.executable, '-I', os.path.join(HERE, 'lint.py'), '--data', d, *args],
             input=text, capture_output=True, text=True,
@@ -97,6 +101,11 @@ def test():
     _, rows, out = lint('File the endpoints. Remove the screw.\n', terms=terms)
     assert not any(r[2] in ('file', 'endpoints') for r in rows), out
     assert ('1', 'not-approved', 'screw') in rows and 'BOLT (TN) (repo dictionary: old name)' in out, out
+    head = 'word\tpos\tstatus\tuse_instead\tnote\n'
+    _, rows, out = lint('The job runs the endpoint.\n', profile=head + 'job\tn\tTN\t\t\nendpoint\tn\tTN\t\t\n',
+                        terms=head + 'job\tn\tN\tTASK (n)\t\n')
+    assert not any(r[2] == 'endpoint' for r in rows), out
+    assert ('1', 'not-approved', 'job') in rows and 'TASK (n)' in out, out
     _, rows, out = lint('Remove the screw.\n', '--terms', '/nonexistent.tsv')
     assert not rows, out
 

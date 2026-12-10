@@ -166,14 +166,16 @@ def lint(lines, ok, bad, max_words, ignore=()):
 def main():
     ap = argparse.ArgumentParser(description='Lint prose against ASD-STE100.')
     ap.add_argument('--data', required=True)
-    ap.add_argument('--terms', help='repo dictionary; a missing file is skipped')
+    ap.add_argument('--terms', action='append', default=[],
+                    help='profile or repo dictionary; repeatable, a later file overrides; a missing file is skipped')
     ap.add_argument('--max-words', type=int, default=25)
     ap.add_argument('--ignore', action='append', default=[], help='phrase the house style requires; repeatable')
     ap.add_argument('file', nargs='?')
     a = ap.parse_args()
     ok, bad = load(a.data)
-    if a.terms and os.path.exists(a.terms):
-        load_terms(a.terms, ok, bad)
+    for t in a.terms:
+        if os.path.exists(t):
+            load_terms(t, ok, bad)
     text = open(a.file).read() if a.file else sys.stdin.read()
     lines = text.splitlines()
     if lines and lines[0] == '---' and '---' in lines[1:]:

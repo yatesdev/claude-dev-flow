@@ -20,6 +20,7 @@ description: >-
    - If the profile's frontmatter `writing-style` is `ste`: write all summaries to one temporary file,
      one summary on each line, and each summary ends with a period. Read `../technical-writing-style/procedure.md`, relative to this skill's base
      directory, and do its steps with `DATA=${CLAUDE_PLUGIN_DATA}/ste100`,
+     `PROFILE_TERMS=${CLAUDE_PLUGIN_DATA}/profile-<profile name>/profile-dictionary.tsv`,
      `TERMS=${CLAUDE_PLUGIN_DATA}/$REPO_ID/repo-dictionary.tsv`, and `MAX=25`.
      If the STE data is not available, use the summaries without corrections.
 4. Reply in Hunk with

@@ -5,8 +5,10 @@ because `SKILL.md` has `disable-model-invocation: true`.
 
 The caller gives:
 - `DATA`: the STE data directory. A `SKILL.md` gives it as `${CLAUDE_PLUGIN_DATA}/ste100`.
-- `TERMS`: the repo dictionary, `${CLAUDE_PLUGIN_DATA}/<REPO_ID>/repo-dictionary.tsv`. If there is no repo, there is no `TERMS`.
+- `PROFILE_TERMS`: the profile dictionary, `${CLAUDE_PLUGIN_DATA}/profile-<PROFILE>/profile-dictionary.tsv`.
   Its words override the STE dictionary.
+- `TERMS`: the repo dictionary, `${CLAUDE_PLUGIN_DATA}/<REPO_ID>/repo-dictionary.tsv`. If there is no repo, there is no `TERMS`.
+  Its words override the STE dictionary and the profile dictionary.
 - `TEXT`: a file that contains the draft. If the draft is not in a file, write it to a temporary file.
   The lint checks text in ```` ```markdown ````, ```` ```md ````, and ```` ```text ```` blocks. It skips all other code blocks.
 - `IGNORE` (optional): phrases that the house style of the caller requires. They are valid. Do not change them.
@@ -21,7 +23,8 @@ If `DATA/dictionary.tsv` is not available, stop. Tell the user to do
 
 ## 2. Lint
 
-Run `python3 -I "TOOLS/lint.py" --data "DATA" --terms "TERMS" --max-words MAX "TEXT"`.
+Run `python3 -I "TOOLS/lint.py" --data "DATA" --terms "PROFILE_TERMS" --terms "TERMS" --max-words MAX "TEXT"`.
+Keep this order: the last `--terms` file overrides the files before it.
 Add `--ignore "PHRASE"` one time for each phrase in `IGNORE`. The lint gives no results for these phrases.
 If there is no `TERMS`, do not use `--terms`. The lint skips a `TERMS` file that is not available.
 Each output line is one result, with tab characters between the fields: line, type, word, alternative.
@@ -52,5 +55,7 @@ Do not change the meaning. If a correction changes the meaning, keep the initial
 Do step 2 again. Do steps 3 and 4 a maximum of two times.
 Then give the corrected text. Give the results that stay, and the cause for each.
 
-If you kept an `unknown` word because it is a technical noun or verb of this repo, give the user the command to add it:
-`/dev-flow:technical-writing-style term add WORD POS TN`. Do not add it yourself.
+If you kept an `unknown` word because it is a technical noun or verb, give the user the command to add it.
+For a word of this repo only: `/dev-flow:technical-writing-style term add WORD POS TN`.
+For a word of all repos of the profile: `/dev-flow:technical-writing-style term --profile add WORD POS TN`.
+Do not add it yourself.

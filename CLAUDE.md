@@ -15,7 +15,7 @@ A Claude Code plugin (`dev-flow`) made of Markdown skills and profiles. Only `te
 - `skills/*/SKILL.md`: the five skills. `start` and `review` are step-by-step shell runbooks; `feedback` is a short Hunk loop;
   `ticket` drafts a Jira ticket from `style-guide.md` and creates it after approval.
 - `skills/technical-writing-style/`: STE lint and correction. `SKILL.md` has `disable-model-invocation: true`, so the Skill tool
-  refuses it. Other skills read `../technical-writing-style/procedure.md` and pass `DATA`, `TERMS`, `TEXT`, `MAX`, `IGNORE` to it.
+  refuses it. Other skills read `../technical-writing-style/procedure.md` and pass `DATA`, `PROFILE_TERMS`, `TERMS`, `TEXT`, `MAX`, `IGNORE` to it.
   Callers: `ticket` (summary and body before approval), `feedback` (reply summaries before posting).
   STE data lives in `${CLAUDE_PLUGIN_DATA}/ste100/`, built by `setup <pdf>`. Never commit it: the ASD-STE100 text is copyrighted
   and this repo is public. `test_lint.py` fixture rows are not copied from the standard.
@@ -23,6 +23,8 @@ A Claude Code plugin (`dev-flow`) made of Markdown skills and profiles. Only `te
   next to the briefs. Its rows override the STE dictionary. `terms.py` writes it and copies it to
   `~/.local/share/dev-flow/repo-dictionary/<REPO_ID>.tsv`, because uninstall deletes plugin data. The skill runs
   `chezmoi re-add` on the copy only if chezmoi manages it.
+- Profile dictionary: `${CLAUDE_PLUGIN_DATA}/profile-<name>/profile-dictionary.tsv`, same columns, backup in
+  `~/.local/share/dev-flow/profile-dictionary/<name>.tsv`. Lint order: STE, then profile, then repo; a later file overrides.
 - `profiles/*.md`: per-context rules. Frontmatter `paths` globs select a profile against the repo root.
   Selection: first non-`dev-personal` profile whose glob matches, else `dev-personal` (the `"*"` fallback).
 - Skills find profiles by the relative path `../../profiles/` from the skill's base directory. Moving either directory breaks this.
@@ -31,7 +33,7 @@ A Claude Code plugin (`dev-flow`) made of Markdown skills and profiles. Only `te
 - Optional profile frontmatter `writing-style: ste|none` (missing means none). `ste` makes `ticket` and `feedback` run the
   STE procedure. `dev-incremental` sets `ste`.
 - `start` and `review` repeat the same environment check and profile selection steps (1-2). Change both together.
-  `ticket` and `feedback` also repeat profile selection.
+  `ticket`, `feedback`, and `technical-writing-style` also repeat profile selection.
 - `REPO_ID` comes only from `scripts/repo-id.sh <ROOT>`. Briefs and the repo dictionary use it, so a change moves both.
 
 ## Runtime conventions the skills depend on
