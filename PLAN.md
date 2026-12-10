@@ -1,0 +1,19 @@
+# Goal
+dev-flow skills lint and correct prose to ASD-STE100, with per-repo terms, opt-in per profile.
+
+# Contracts
+- STE data: ${CLAUDE_PLUGIN_DATA}/ste100/{dictionary.tsv,rules.md,rules-detail.md}. Never in repo.
+- Repo dictionary: ${CLAUDE_PLUGIN_DATA}/<repo>-<sha8>/repo-dictionary.tsv; cols word, pos, status(TN|TV|N), use_instead, note.
+- Repo dictionary backup: ~/.local/share/dev-flow/repo-dictionary/<repo>-<sha8>.tsv; copy on each write.
+- Lint CLI: lint.py --data DIR [--terms FILE] [--max-words N] [file] → TSV: line, kind, word, suggestion.
+- Procedure: skills/technical-writing-style/procedure.md. Callers read it by relative path, not Skill tool.
+- Profile key: frontmatter `writing-style: ste|none`; missing means none.
+
+# Slices
+1. [x] Lint and correct a draft against the base STE dictionary
+2. [ ] Repo dictionary: add, list, merge into lint, backup copy on write
+3. [ ] Profile opt-in: ticket, feedback, briefs read procedure.md when writing-style is ste
+
+# Handoff
+Slice 1 left: `--terms` not built. Software nouns (user, session, endpoint) show as `unknown` until slice 2.
+Lint cannot see part of speech; `pos` findings need Claude to check usage.

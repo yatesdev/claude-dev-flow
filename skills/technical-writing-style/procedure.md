@@ -1,0 +1,46 @@
+# Correct text to ASD-STE100
+
+Other skills read this file through its relative path. They cannot use the Skill tool,
+because `SKILL.md` has `disable-model-invocation: true`.
+
+The caller gives:
+- `DATA`: the STE data directory. A `SKILL.md` gives it as `${CLAUDE_PLUGIN_DATA}/ste100`.
+- `TEXT`: a file that contains the draft. If the draft is not in a file, write it to a temporary file.
+- `MAX`: the maximum number of words in a sentence. For procedures, `MAX` is 20 (rule 5.1). For descriptive text, `MAX` is 25 (rule 6.3).
+
+`TOOLS` is the directory of this file.
+
+## 1. Make sure that the data is available
+
+If `DATA/dictionary.tsv` is not available, stop. Tell the user to do
+`/dev-flow:technical-writing-style setup <path to the ASD-STE100 PDF>`.
+
+## 2. Lint
+
+Run `python3 -I "TOOLS/lint.py" --data "DATA" --max-words MAX "TEXT"`.
+Each output line is one result, with tab characters between the fields: line, type, word, alternative.
+Exit code 0 shows that there are no results, or only `unknown` results.
+
+## 3. Correct
+
+Correct each result as its type shows:
+- `not-approved`: Use an alternative. To see the full entry and its examples, run
+  `grep -i -P '^WORD\t' "DATA/dictionary.tsv"`. If no word-for-word replacement is correct, write a different sentence (rule 9.1).
+- `tn-only`: Keep the word only if it is a technical noun or a technical verb. If not, use an alternative.
+- `pos`: The word is approved only as the given part of speech. If the text uses it as a different part of speech, replace it.
+- `form`: Use a verb form that the dictionary gives, or write a different sentence.
+- `long`: Divide the sentence into shorter sentences, or make a vertical list.
+- `semicolon`: Divide the sentence into two sentences, or make a vertical list.
+- `contraction`: Write the words in full.
+- `unknown`: Keep the word if it is a technical noun or a technical verb (rules 1.5, 1.12). If not, replace it with an approved word.
+
+To read a rule, run `grep '^R5.1 ' "DATA/rules.md"`. For the full rule and its examples, run
+`awk '/^## R5.1 /,/^## R5.2 /' "DATA/rules-detail.md"`. Read only the rules that a result gives.
+
+Do not change code, commands, identifiers, text in quotation marks, names, ticket keys, or URLs.
+Do not change the meaning. If a correction changes the meaning, keep the initial text and tell the user.
+
+## 4. Lint again
+
+Do step 2 again. Do steps 3 and 4 a maximum of two times.
+Then give the corrected text. Give the results that stay, and the cause for each.

@@ -4,15 +4,20 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A Claude Code plugin (`dev-flow`) made only of Markdown skills and profiles. No build, no tests, no code.
+A Claude Code plugin (`dev-flow`) made of Markdown skills and profiles. Only `technical-writing-style` has code (Python stdlib, `sh`).
 
 - Validate manifests: `claude plugin validate .` (LICENSE and icon warnings apply only to directory submission).
+- Test the STE lint: `python3 -I skills/technical-writing-style/test_lint.py`. It uses its own fixture, not the STE data.
 - The plugin is installed from this local path, so edits load in place. Apply them with `/reload-plugins` or a new session.
 
 ## Architecture
 
-- `skills/*/SKILL.md`: the four skills. `start` and `review` are step-by-step shell runbooks; `feedback` is a short Hunk loop;
+- `skills/*/SKILL.md`: the five skills. `start` and `review` are step-by-step shell runbooks; `feedback` is a short Hunk loop;
   `ticket` drafts a Jira ticket from `style-guide.md` and creates it after approval.
+- `skills/technical-writing-style/`: STE lint and correction. `SKILL.md` has `disable-model-invocation: true`, so the Skill tool
+  refuses it. Other skills read `../technical-writing-style/procedure.md` and pass `DATA`, `TEXT`, `MAX` to it.
+  STE data lives in `${CLAUDE_PLUGIN_DATA}/ste100/`, built by `setup <pdf>`. Never commit it: the ASD-STE100 text is copyrighted
+  and this repo is public. `test_lint.py` fixture rows are not copied from the standard.
 - `profiles/*.md`: per-context rules. Frontmatter `paths` globs select a profile against the repo root.
   Selection: first non-`dev-personal` profile whose glob matches, else `dev-personal` (the `"*"` fallback).
 - Skills find profiles by the relative path `../../profiles/` from the skill's base directory. Moving either directory breaks this.
