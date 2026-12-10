@@ -34,9 +34,11 @@ From the request, find:
 - **Intent and scope**: what we want, and what this ticket excludes.
 - **AC inputs**: the result that proves done. For prescriptive mode, the concrete values (names, schemas, sizes, flags).
 - **Links**: Slack threads, related tickets, docs. **Parent**: an epic key, if any.
+- **Working group(s)**: required. Values and the default per project are in the profile's Tracker section.
 
 Ask all blocking questions in one round with AskUserQuestion. Max 10 questions.
 - Always ask for the project and the mode if the request does not state them.
+- Always ask for the Working group(s), multi-select, with the project's default first as (Recommended).
 - Ask only for facts that change the draft. Do not ask about wording.
 - If the user cannot answer now, do not guess. Add the gap to `**OPEN QUESTIONS**` as a bullet.
 - Put small, known gaps in the text as `TBD` ("Specific details … to be filled in with more detail: TBD").
@@ -72,7 +74,7 @@ Body rules:
 After the block, list in one line any facts you assumed. Do not explain the style.
 
 ## 5. Get approval
-Ask with AskUserQuestion: "Create PROJECT TYPE ticket?" Options: Create (Recommended),
+Ask with AskUserQuestion: "Create PROJECT TYPE ticket for WORKING GROUP(S)?" Options: Create (Recommended),
 Edit (the user gives changes; redraft and ask again), Draft only (stop; the user pastes it).
 
 ## 6. Create the ticket
@@ -80,9 +82,11 @@ Edit (the user gives changes; redraft and ask again), Draft only (stop; the user
   - Each heading is a `paragraph` with one `text` node with mark `strong`.
   - Bullets are `bulletList` > `listItem` > `paragraph`. Sub-bullets are a nested `bulletList` in the `listItem`.
   - Backticked text gets mark `code`. Links get mark `link` with `attrs.href`.
-- Write it to `ADF="$(mktemp -d)/ticket.json"`. Check it with `jq empty "$ADF"`.
-- Run the profile's Tracker `Create:` command with SUMMARY, PROJECT, TYPE, and `$ADF`.
-  Add `--parent PARENT` if there is a parent.
+- `DIR=$(mktemp -d)`. Write the ADF to `ADF="$DIR/description.json"`.
+- Write `TICKET="$DIR/ticket.json"` with `jq`, not by hand, so quotes and `&` stay valid:
+  `jq -n --arg p PROJECT --arg t TYPE --arg s "SUMMARY" --slurpfile d "$ADF" --argjson wg '["VALUE"]' '{projectKey:$p, type:$t, summary:$s, description:$d[0], additionalAttributes:{customfield_10412:($wg|map({value:.}))}}' > "$TICKET"`.
+- Run the profile's Tracker `Create:` command. Add `--parent PARENT` if there is a parent
+  (not tested together with `--from-json`; if acli rejects it, show the error).
 - If it fails, show the error and the draft. Do not retry with a different format.
 - Read the new key from the JSON output. Replace `<key>` in a feature flag name with
   `acli jira workitem edit --key KEY --description-file "$ADF" --yes` only if the draft had one.
