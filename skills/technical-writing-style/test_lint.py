@@ -24,10 +24,14 @@ you	pron	A		The reader
 """
 
 
-def lint(text, *args):
+def lint(text, *args, terms=None):
     with tempfile.TemporaryDirectory() as d:
         with open(os.path.join(d, 'dictionary.tsv'), 'w') as f:
             f.write(FIXTURE)
+        if terms:
+            with open(os.path.join(d, 'repo.tsv'), 'w') as f:
+                f.write(terms)
+            args = ('--terms', os.path.join(d, 'repo.tsv'), *args)
         p = subprocess.run(
             [sys.executable, '-I', os.path.join(HERE, 'lint.py'), '--data', d, *args],
             input=text, capture_output=True, text=True,
@@ -77,7 +81,35 @@ def test():
     assert ('1', 'tn-only', 'file') in rows, out
     assert not any(r[2] == 'defect' for r in rows), out
 
+    terms = 'word\tpos\tstatus\tuse_instead\tnote\nendpoint\tn\tTN\t\t\nfile\tv\tTV\t\t\nscrew\tn\tN\tBOLT (TN)\told name\n'
+    _, rows, out = lint('File the endpoints. Remove the screw.\n', terms=terms)
+    assert not any(r[2] in ('file', 'endpoints') for r in rows), out
+    assert ('1', 'not-approved', 'screw') in rows and 'BOLT (TN) (repo dictionary: old name)' in out, out
+    _, rows, out = lint('Remove the screw.\n', '--terms', '/nonexistent.tsv')
+    assert not rows, out
+
+
+def terms(*args):
+    return subprocess.run([sys.executable, '-I', os.path.join(HERE, 'terms.py'), *args],
+                          capture_output=True, text=True)
+
+
+def test_terms():
+    with tempfile.TemporaryDirectory() as d:
+        f, b = os.path.join(d, 'a', 'repo-dictionary.tsv'), os.path.join(d, 'bak', 'r.tsv')
+        assert terms('--file', f, '--backup', b, 'add', 'Endpoint', 'n', 'TN').returncode == 0
+        assert terms('--file', f, '--backup', b, 'add', 'leverage', 'v', 'TV').returncode == 0
+        assert terms('--file', f, '--backup', b, 'add', 'leverage', 'v', 'N', 'USE (v)').returncode == 0
+        assert terms('--file', f, 'add', 'utilize', 'v', 'N').returncode != 0
+        rows = terms('--file', f, 'list').stdout.splitlines()
+        assert rows == ['endpoint\tn\tTN\t\t', 'leverage\tv\tN\tUSE (v)\t'], rows
+        assert open(f).read() == open(b).read()
+        assert terms('--file', f, '--backup', b, 'remove', 'endpoint').returncode == 0
+        assert terms('--file', f, 'remove', 'endpoint').returncode != 0
+        assert 'endpoint' not in open(b).read()
+
 
 if __name__ == '__main__':
     test()
+    test_terms()
     print('ok')

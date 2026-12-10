@@ -11,9 +11,9 @@ dev-flow skills lint and correct prose to ASD-STE100, with per-repo terms, opt-i
 
 # Slices
 1. [x] Lint and correct a draft against the base STE dictionary
-2. [ ] Repo dictionary: add, list, merge into lint, backup copy on write
-3. [ ] Profile opt-in: ticket, feedback, briefs read procedure.md when writing-style is ste
+2. [x] Repo dictionary: add, list, merge into lint, backup copy on write
+3. [>] Profile opt-in: ticket, feedback read procedure.md when writing-style is ste
 
 # Handoff
-Slice 1 left: `--terms` not built. Software nouns (user, session, endpoint) show as `unknown` until slice 2.
-Lint cannot see part of speech; `pos` findings need Claude to check usage.
+Slice 2 left: no restore command from the backup copy. Copy it back by hand after an uninstall.
+Lint cannot see part of speech; `pos` results need Claude to check usage.

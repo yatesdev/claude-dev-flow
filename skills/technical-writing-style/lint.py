@@ -49,6 +49,18 @@ def load(data):
     return ok, bad
 
 
+def load_terms(path, ok, bad):
+    with open(path) as f:
+        for r in csv.DictReader(f, delimiter='\t', quoting=csv.QUOTE_NONE):
+            w = r['word'].lower()
+            if r['status'] in ('TN', 'TV'):
+                ok[w].add(r['status'])
+                bad.pop(w, None)
+            elif r['status'] == 'N':
+                ok.pop(w, None)
+                bad[w] = [f"{r['use_instead']} (repo dictionary{': ' + r['note'] if r.get('note') else ''})"]
+
+
 def check_word(w, ok, bad):
     if w in ok:
         if w in bad:
@@ -135,10 +147,13 @@ def lint(lines, ok, bad, max_words):
 def main():
     ap = argparse.ArgumentParser(description='Lint prose against ASD-STE100.')
     ap.add_argument('--data', required=True)
+    ap.add_argument('--terms', help='repo dictionary; a missing file is skipped')
     ap.add_argument('--max-words', type=int, default=25)
     ap.add_argument('file', nargs='?')
     a = ap.parse_args()
     ok, bad = load(a.data)
+    if a.terms and os.path.exists(a.terms):
+        load_terms(a.terms, ok, bad)
     text = open(a.file).read() if a.file else sys.stdin.read()
     lines = text.splitlines()
     if lines and lines[0] == '---' and '---' in lines[1:]:

@@ -5,6 +5,8 @@ because `SKILL.md` has `disable-model-invocation: true`.
 
 The caller gives:
 - `DATA`: the STE data directory. A `SKILL.md` gives it as `${CLAUDE_PLUGIN_DATA}/ste100`.
+- `TERMS`: the repo dictionary, `${CLAUDE_PLUGIN_DATA}/<REPO_ID>/repo-dictionary.tsv`. If there is no repo, there is no `TERMS`.
+  Its words override the STE dictionary.
 - `TEXT`: a file that contains the draft. If the draft is not in a file, write it to a temporary file.
 - `MAX`: the maximum number of words in a sentence. For procedures, `MAX` is 20 (rule 5.1). For descriptive text, `MAX` is 25 (rule 6.3).
 
@@ -17,7 +19,8 @@ If `DATA/dictionary.tsv` is not available, stop. Tell the user to do
 
 ## 2. Lint
 
-Run `python3 -I "TOOLS/lint.py" --data "DATA" --max-words MAX "TEXT"`.
+Run `python3 -I "TOOLS/lint.py" --data "DATA" --terms "TERMS" --max-words MAX "TEXT"`.
+If there is no `TERMS`, do not use `--terms`. The lint skips a `TERMS` file that is not available.
 Each output line is one result, with tab characters between the fields: line, type, word, alternative.
 Exit code 0 shows that there are no results, or only `unknown` results.
 
@@ -44,3 +47,6 @@ Do not change the meaning. If a correction changes the meaning, keep the initial
 
 Do step 2 again. Do steps 3 and 4 a maximum of two times.
 Then give the corrected text. Give the results that stay, and the cause for each.
+
+If you kept an `unknown` word because it is a technical noun or verb of this repo, give the user the command to add it:
+`/dev-flow:technical-writing-style term add WORD POS TN`. Do not add it yourself.

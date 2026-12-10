@@ -18,6 +18,10 @@ A Claude Code plugin (`dev-flow`) made of Markdown skills and profiles. Only `te
   refuses it. Other skills read `../technical-writing-style/procedure.md` and pass `DATA`, `TEXT`, `MAX` to it.
   STE data lives in `${CLAUDE_PLUGIN_DATA}/ste100/`, built by `setup <pdf>`. Never commit it: the ASD-STE100 text is copyrighted
   and this repo is public. `test_lint.py` fixture rows are not copied from the standard.
+- Repo dictionary: `${CLAUDE_PLUGIN_DATA}/<REPO_ID>/repo-dictionary.tsv` (cols word, pos, status TN|TV|N, use_instead, note),
+  next to the briefs. Its rows override the STE dictionary. `terms.py` writes it and copies it to
+  `~/.local/share/dev-flow/repo-dictionary/<REPO_ID>.tsv`, because uninstall deletes plugin data. The skill runs
+  `chezmoi re-add` on the copy only if chezmoi manages it.
 - `profiles/*.md`: per-context rules. Frontmatter `paths` globs select a profile against the repo root.
   Selection: first non-`dev-personal` profile whose glob matches, else `dev-personal` (the `"*"` fallback).
 - Skills find profiles by the relative path `../../profiles/` from the skill's base directory. Moving either directory breaks this.
