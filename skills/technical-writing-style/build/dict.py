@@ -97,6 +97,8 @@ with open(out, 'w') as f:
     for e in entries:
         st = 'A' if e['word'].upper() == e['word'] else 'N'
         forms = j(e['col1'])
+        if ',' not in forms and re.fullmatch(r"[A-Z'-]+( [A-Z'-]+)+", forms):
+            forms = ', '.join(forms.split())
         for s in e['subs'] or [{'c': [[], [], []]}]:
             f.write('\t'.join([e['word'].lower(), e['pos'], st, forms] + [j(x) for x in s['c']]) + '\n')
 print(len(entries), 'entries', file=sys.stderr)

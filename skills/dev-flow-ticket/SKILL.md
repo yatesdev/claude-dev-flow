@@ -77,7 +77,7 @@ If `STYLE` is `ste`, correct the summary and body before you show them:
 write them to a temporary file, then read `../technical-writing-style/procedure.md`, relative to this skill's
 base directory, and do its steps with `DATA=${CLAUDE_PLUGIN_DATA}/ste100`,
 `TERMS=${CLAUDE_PLUGIN_DATA}/$REPO_ID/repo-dictionary.tsv`, `MAX=25`, and
-`KEEP` = the section headings, "Verify that", and `TBD`.
+`IGNORE` = "Verify that" and "TBD". The house style requires them, so they are valid.
 If the STE data is not available, show the draft without corrections and give the setup command one time.
 
 After the block, list in one line any facts you assumed. Do not explain the style.

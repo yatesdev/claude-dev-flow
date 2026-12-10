@@ -12,6 +12,7 @@ CONTRACTION = re.compile(r"(n't|'re|'ll|'ve|'m|'d)$")
 SKIP = re.compile(r'`[^`]*`|https?://\S+|\]\([^)]*\)|\b[A-Z][A-Z0-9]+-\d+\b|\S*/\S*')
 HEADING = re.compile(r'^\s*\*\*[^*]+\*\*:?\s*$')
 BADPOS = defaultdict(set)
+PROSE = ('markdown', 'md', 'text', 'txt')
 LIST = re.compile(r'^\s*([-*+]|\d+[.)]|#+)\s')
 SUFFIXES = [('ies', 'y'), ('es', ''), ('s', ''), ('ied', 'y'), ('ed', ''), ('ed', 'e'), ('d', ''), ('ing', ''), ('ing', 'e')]
 
@@ -94,10 +95,10 @@ def check_word(w, ok, bad):
     return 'unknown', 'technical noun or verb? else not in dictionary'
 
 
-def lint(lines, ok, bad, max_words):
+def lint(lines, ok, bad, max_words, ignore=()):
     out = []
     phrases = sorted((k for k in list(ok) + list(bad) if ' ' in k), key=lambda k: -len(k.split()))
-    fence, count, start = False, 0, None
+    fence, count, start = None, 0, None
 
     def close():
         nonlocal count, start
@@ -107,10 +108,13 @@ def lint(lines, ok, bad, max_words):
 
     for n, raw in enumerate(lines, 1):
         if raw.lstrip().startswith('```'):
-            fence = not fence
+            if fence:
+                fence = None
+            else:
+                fence = 'prose' if raw.strip()[3:].strip().lower() in PROSE else 'code'
             close()
             continue
-        if fence:
+        if fence == 'code':
             continue
         line = SKIP.sub(' ', raw)
         heading = HEADING.match(line)
@@ -127,6 +131,8 @@ def lint(lines, ok, bad, max_words):
             close()
         if ';' in line:
             out.append((n, 'semicolon', ';', 'no semicolons (R8.1)'))
+        for p in ignore:
+            line = re.sub(re.escape(p), ' ', line, flags=re.I)
         words = [(m.group().replace('’', "'"), m.start()) for m in WORD.finditer(line)]
         i = 0
         while i < len(words):
@@ -162,6 +168,7 @@ def main():
     ap.add_argument('--data', required=True)
     ap.add_argument('--terms', help='repo dictionary; a missing file is skipped')
     ap.add_argument('--max-words', type=int, default=25)
+    ap.add_argument('--ignore', action='append', default=[], help='phrase the house style requires; repeatable')
     ap.add_argument('file', nargs='?')
     a = ap.parse_args()
     ok, bad = load(a.data)
@@ -173,7 +180,7 @@ def main():
         end = lines.index('---', 1)
         lines = [''] * (end + 1) + lines[end + 1:]
     seen, rows = set(), []
-    for r in lint(lines, ok, bad, a.max_words):
+    for r in lint(lines, ok, bad, a.max_words, a.ignore):
         if r not in seen:
             seen.add(r)
             rows.append(r)

@@ -8,7 +8,8 @@ The caller gives:
 - `TERMS`: the repo dictionary, `${CLAUDE_PLUGIN_DATA}/<REPO_ID>/repo-dictionary.tsv`. If there is no repo, there is no `TERMS`.
   Its words override the STE dictionary.
 - `TEXT`: a file that contains the draft. If the draft is not in a file, write it to a temporary file.
-- `KEEP` (optional): phrases and headings that the house style of the caller requires. Do not change them, also if the lint gives a result for them.
+  The lint checks text in ```` ```markdown ````, ```` ```md ````, and ```` ```text ```` blocks. It skips all other code blocks.
+- `IGNORE` (optional): phrases that the house style of the caller requires. They are valid. Do not change them.
 - `MAX`: the maximum number of words in a sentence. For procedures, `MAX` is 20 (rule 5.1). For descriptive text, `MAX` is 25 (rule 6.3).
 
 `TOOLS` is the directory of this file.
@@ -21,6 +22,7 @@ If `DATA/dictionary.tsv` is not available, stop. Tell the user to do
 ## 2. Lint
 
 Run `python3 -I "TOOLS/lint.py" --data "DATA" --terms "TERMS" --max-words MAX "TEXT"`.
+Add `--ignore "PHRASE"` one time for each phrase in `IGNORE`. The lint gives no results for these phrases.
 If there is no `TERMS`, do not use `--terms`. The lint skips a `TERMS` file that is not available.
 Each output line is one result, with tab characters between the fields: line, type, word, alternative.
 Exit code 0 shows that there are no results, or only `unknown` results.

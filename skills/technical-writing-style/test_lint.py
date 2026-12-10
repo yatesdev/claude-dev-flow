@@ -73,6 +73,14 @@ def test():
     _, rows, out = lint('**DESCRIPTION**\n' + long, '--max-words', '24')
     assert ('2', 'long', '25 words') in rows, out
 
+    _, rows, out = lint('```markdown\nUtilize the screw.\n```\n```sh\nutilize\n```\n')
+    assert ('2', 'not-approved', 'utilize') in rows, out
+    assert not any(r[0] == '5' for r in rows), out
+
+    _, rows, out = lint('- Verify that you utilize the screw. TBD\n', '--ignore', 'Verify that', '--ignore', 'TBD')
+    assert ('1', 'not-approved', 'utilize') in rows, out
+    assert not any(r[2] in ('verify', 'that', 'tbd') for r in rows), out
+
     code, rows, out = lint('The `fooBar` API-123 screw.\n```\nutilize\n```\nSee https://x.io/utilize now.\n')
     assert not any(r[2] in ('fooBar', 'foobar', 'utilize', 'api') for r in rows), out
     assert code == 0 or all(r[1] == 'unknown' for r in rows), out
