@@ -25,7 +25,7 @@ structure, voice, and AC phrasing.
   (expand `~`). If none matches, use `dev-personal`.
 - If the profile is not `dev-incremental`, tell the user this skill is for Jira repos only and stop.
 - `STYLE` = the profile's frontmatter `writing-style`. If it is missing, `STYLE` is `none`.
-- `REPO_ID="$(basename "$ROOT")-$(printf %s "$ROOT" | shasum | cut -c1-8)"`.
+- `REPO_ID=$(sh SCRIPTS/repo-id.sh "$ROOT")`. `SCRIPTS` is `../../scripts/`, relative to this skill's base directory.
 
 ## 2. Get the inputs
 From the request, find:

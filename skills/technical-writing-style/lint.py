@@ -10,6 +10,8 @@ FORM = re.compile(r"\b[A-Z][A-Z'-]*(?: [A-Z][A-Z'-]*)*\b")
 WORD = re.compile(r"[A-Za-z][A-Za-z'’-]*[A-Za-z]|[A-Za-z]")
 CONTRACTION = re.compile(r"(n't|'re|'ll|'ve|'m|'d)$")
 SKIP = re.compile(r'`[^`]*`|https?://\S+|\]\([^)]*\)|\b[A-Z][A-Z0-9]+-\d+\b|\S*/\S*')
+HEADING = re.compile(r'^\s*\*\*[^*]+\*\*:?\s*$')
+BADPOS = defaultdict(set)
 LIST = re.compile(r'^\s*([-*+]|\d+[.)]|#+)\s')
 SUFFIXES = [('ies', 'y'), ('es', ''), ('s', ''), ('ied', 'y'), ('ed', ''), ('ed', 'e'), ('d', ''), ('ing', ''), ('ing', 'e')]
 
@@ -34,8 +36,10 @@ def load(data):
                 if r['status'] == 'A':
                     ok[k].add(r['pos'])
                     forms.update(x.lower() for x in FORM.findall(r['forms']))
-                elif r['meaning_or_alt'] and r['meaning_or_alt'] not in bad[k]:
-                    bad[k].append(r['meaning_or_alt'])
+                else:
+                    BADPOS[k].add(r['pos'])
+                    if r['meaning_or_alt'] and r['meaning_or_alt'] not in bad[k]:
+                        bad[k].append(r['meaning_or_alt'])
             for t in TN.findall(r['meaning_or_alt']):
                 ws = t.lower().split()
                 tech.update(' '.join(ws[i:]) for i in range(len(ws)))
@@ -58,7 +62,13 @@ def load_terms(path, ok, bad):
                 bad.pop(w, None)
             elif r['status'] == 'N':
                 ok.pop(w, None)
+                BADPOS[w] = {r['pos']}
                 bad[w] = [f"{r['use_instead']} (repo dictionary{': ' + r['note'] if r.get('note') else ''})"]
+
+
+def na(w, bad):
+    pos = ', '.join(sorted(p for p in BADPOS[w] if p))
+    return (f'not approved as {pos}: ' if pos else '') + ' / '.join(bad[w])
 
 
 def check_word(w, ok, bad):
@@ -69,13 +79,13 @@ def check_word(w, ok, bad):
     if w in bad:
         if bad[w][0].startswith('only as a technical'):
             return 'tn-only', bad[w][0] + ' ' + ' / '.join(bad[w][1:])
-        return 'not-approved', ' / '.join(bad[w])
+        return 'not-approved', na(w, bad)
     stems = [(w[:-len(s)] + r, s) for s, r in SUFFIXES if w.endswith(s) and len(w) - len(s) >= 2]
     stems += [(w[:-3], 'ed') for _ in [0] if w.endswith('ed') and len(w) > 4 and w[-3] == w[-4]]
     stems += [(w[:-4], 'ing') for _ in [0] if w.endswith('ing') and len(w) > 5 and w[-4] == w[-5]]
     for stem, s in stems:
         if stem in bad and stem not in ok:
-            return 'not-approved', ' / '.join(bad[stem])
+            return 'not-approved', na(stem, bad)
     for stem, s in stems:
         if stem in ok:
             return None if s in ('s', 'es', 'ies') else ('form', f'not a listed form of {stem.upper()} (R1.4, R3.5)')
@@ -103,7 +113,8 @@ def lint(lines, ok, bad, max_words):
         if fence:
             continue
         line = SKIP.sub(' ', raw)
-        if not line.strip() or LIST.match(line) or line.lstrip().startswith('|'):
+        heading = HEADING.match(line)
+        if not line.strip() or LIST.match(line) or line.lstrip().startswith('|') or heading:
             close()
         for m in re.finditer(r'\([^)]*\)|\S+', line):
             tok = m.group()
@@ -112,6 +123,8 @@ def lint(lines, ok, bad, max_words):
                 start = start or n
             if re.search(r'[.!?:]["\')\]]*$', tok):
                 close()
+        if heading:
+            close()
         if ';' in line:
             out.append((n, 'semicolon', ';', 'no semicolons (R8.1)'))
         words = [(m.group().replace('’', "'"), m.start()) for m in WORD.finditer(line)]
@@ -127,7 +140,7 @@ def lint(lines, ok, bad, max_words):
                     break
             if hit:
                 if hit in bad and hit not in ok:
-                    out.append((n, 'not-approved', hit, ' / '.join(bad[hit])))
+                    out.append((n, 'not-approved', hit, na(hit, bad)))
                 i += len(hit.split())
                 continue
             i += 1

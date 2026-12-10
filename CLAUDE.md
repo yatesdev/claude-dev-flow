@@ -31,6 +31,8 @@ A Claude Code plugin (`dev-flow`) made of Markdown skills and profiles. Only `te
 - Optional profile frontmatter `writing-style: ste|none` (missing means none). `ste` makes `ticket` and `feedback` run the
   STE procedure. `dev-incremental` sets `ste`.
 - `start` and `review` repeat the same environment check and profile selection steps (1-2). Change both together.
+  `ticket` and `feedback` also repeat profile selection.
+- `REPO_ID` comes only from `scripts/repo-id.sh <ROOT>`. Briefs and the repo dictionary use it, so a change moves both.
 
 ## Runtime conventions the skills depend on
 

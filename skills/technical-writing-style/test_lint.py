@@ -43,7 +43,7 @@ def lint(text, *args, terms=None):
 def test():
     code, rows, out = lint('Utilize the screws.\n')
     assert ('1', 'not-approved', 'utilize') in rows, out
-    assert 'USE (v)' in out, out
+    assert 'not approved as v: USE (v)' in out, out
     assert not any(r[2] == 'screws' for r in rows), out
     assert code == 1
 
@@ -68,6 +68,10 @@ def test():
     assert not any(r[1] == 'long' for r in rows), out
     _, rows, out = lint(long, '--max-words', '24')
     assert ('1', 'long', '25 words') in rows, out
+    _, rows, out = lint('**DESCRIPTION**\n' + long, '--max-words', '25')
+    assert not any(r[1] == 'long' for r in rows), out
+    _, rows, out = lint('**DESCRIPTION**\n' + long, '--max-words', '24')
+    assert ('2', 'long', '25 words') in rows, out
 
     code, rows, out = lint('The `fooBar` API-123 screw.\n```\nutilize\n```\nSee https://x.io/utilize now.\n')
     assert not any(r[2] in ('fooBar', 'foobar', 'utilize', 'api') for r in rows), out

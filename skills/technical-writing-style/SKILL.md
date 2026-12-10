@@ -14,7 +14,7 @@ argument-hint: "setup <pdf> | term add|remove|list ... | <file or text>"
 - `DATA` is `${CLAUDE_PLUGIN_DATA}/ste100`. `TOOLS` is the base directory of this skill.
 - `ROOT=$(git rev-parse --path-format=absolute --git-common-dir | sed 's|/\.git$||')`.
   If it fails, there is no repo. Then there is no `TERMS` and no `BACKUP`.
-- `REPO_ID="$(basename "$ROOT")-$(printf %s "$ROOT" | shasum | cut -c1-8)"`. This is the same `REPO_ID` that the briefs use.
+- `REPO_ID=$(sh SCRIPTS/repo-id.sh "$ROOT")`. `SCRIPTS` is `../../scripts/`, relative to this skill's base directory. This is the same `REPO_ID` that the briefs use.
 - `TERMS` is `${CLAUDE_PLUGIN_DATA}/$REPO_ID/repo-dictionary.tsv`.
 - `BACKUP="$HOME/.local/share/dev-flow/repo-dictionary/$REPO_ID.tsv"`.
 

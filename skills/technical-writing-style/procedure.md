@@ -28,7 +28,8 @@ Exit code 0 shows that there are no results, or only `unknown` results.
 ## 3. Correct
 
 Correct each result as its type shows:
-- `not-approved`: Use an alternative. To see the full entry and its examples, run
+- `not-approved`: The result gives the part of speech that is not approved. If the text uses the word as a different part of speech,
+  do as for `unknown`. If not, use an alternative. To see the full entry and its examples, run
   `grep -i -P '^WORD\t' "DATA/dictionary.tsv"`. If no word-for-word replacement is correct, write a different sentence (rule 9.1).
 - `tn-only`: Keep the word only if it is a technical noun or a technical verb. If not, use an alternative.
 - `pos`: The word is approved only as the given part of speech. If the text uses it as a different part of speech, replace it.

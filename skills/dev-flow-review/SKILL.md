@@ -61,7 +61,7 @@ description, and acceptance criteria.
 - `MB=$(git -C "$WT" merge-base "origin/BASE_REF" HEAD)`.
 
 ## 6. Write the brief
-`REPO_ID="$(basename "$ROOT")-$(printf %s "$ROOT" | shasum | cut -c1-8)"`.
+`REPO_ID=$(sh SCRIPTS/repo-id.sh "$ROOT")`. `SCRIPTS` is `../../scripts/`, relative to this skill's base directory.
 `BRIEF="${CLAUDE_PLUGIN_DATA}/$REPO_ID/$SLUG.md"`. Make its directory if missing.
 Write the brief to `$BRIEF`.
 `SID=$(uuidgen | tr A-Z a-z)`. Content:

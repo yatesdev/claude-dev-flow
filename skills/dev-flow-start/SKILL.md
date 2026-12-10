@@ -64,7 +64,7 @@ brief. If herdr already has a workspace for `WT`, tell the user and stop.
 - If git refuses (for example, the branch is checked out somewhere else), show the error and stop.
 
 ## 7. Write the brief
-`REPO_ID="$(basename "$ROOT")-$(printf %s "$ROOT" | shasum | cut -c1-8)"`.
+`REPO_ID=$(sh SCRIPTS/repo-id.sh "$ROOT")`. `SCRIPTS` is `../../scripts/`, relative to this skill's base directory.
 `BRIEF="${CLAUDE_PLUGIN_DATA}/$REPO_ID/$SLUG.md"`. Make its directory if missing.
 Write the brief to `$BRIEF`. It stays outside the repo, so it never gets committed. If it exists, keep it and add new user context only.
 If the brief has a `Session:` line, set `SID` from it and `SESSION_FLAG=--resume`.
