@@ -27,13 +27,16 @@ A Claude Code plugin (`dev-flow`) made of Markdown skills and profiles. Only `te
   `~/.local/share/dev-flow/profile-dictionary/<name>.tsv`. Lint order: STE, then profile, then repo; a later file overrides.
 - `profiles/*.md`: per-context rules. Frontmatter `paths` globs select a profile against the repo root.
   Selection: first non-`dev-personal` profile whose glob matches, else `dev-personal` (the `"*"` fallback).
-- Skills find profiles by the relative path `../../profiles/` from the skill's base directory. Moving either directory breaks this.
+- Skills find profiles and scripts by the relative paths `../../profiles/` and `../../scripts/` from the skill's base directory.
+  Moving any of these directories breaks this.
 - Contract between skills and profiles: every profile must have the sections `Tracker`, `Branch`, `Label`, `Base`.
   `Tracker` must give a key pattern, a read command, what to keep, and related keys. A new profile needs all of these.
 - Optional profile frontmatter `writing-style: ste|none` (missing means none). `ste` makes `ticket` and `feedback` run the
   STE procedure. `dev-incremental` sets `ste`.
-- `start` and `review` repeat the same environment check and profile selection steps (1-2). Change both together.
-  `ticket`, `feedback`, and `technical-writing-style` also repeat profile selection.
+- `start` and `review` repeat the same environment check (step 1). Change both together.
+- Profile selection comes only from `scripts/profile.sh <ROOT>`: first profile, other than `dev-personal`, with a `paths`
+  glob that matches ROOT (`~` expanded), else `dev-personal`. It prints the file name, so a profile file name must equal its `name`.
+- Test the shared scripts: `sh scripts/test.sh`.
 - `REPO_ID` comes only from `scripts/repo-id.sh <ROOT>`. Briefs and the repo dictionary use it, so a change moves both.
 
 ## Runtime conventions the skills depend on

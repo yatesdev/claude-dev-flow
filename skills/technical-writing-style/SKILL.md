@@ -17,9 +17,7 @@ argument-hint: "setup <pdf> | term [--profile] add|remove|list ... | <file or te
 - `REPO_ID=$(sh SCRIPTS/repo-id.sh "$ROOT")`. `SCRIPTS` is `../../scripts/`, relative to this skill's base directory. This is the same `REPO_ID` that the briefs use.
 - `TERMS` is `${CLAUDE_PLUGIN_DATA}/$REPO_ID/repo-dictionary.tsv`.
 - `BACKUP="$HOME/.local/share/dev-flow/repo-dictionary/$REPO_ID.tsv"`.
-- `PROFILE`: profiles are the `*.md` files in `../../profiles/`, relative to this skill's base directory.
-  Use the first profile, other than `dev-personal`, whose `paths` glob matches `$ROOT` (expand `~`).
-  If none matches, or there is no repo, use `dev-personal`. `PROFILE` is its frontmatter `name`.
+- `PROFILE=$(sh SCRIPTS/profile.sh "$ROOT")`. If there is no repo, use `""` for `$ROOT`. The result is then `dev-personal`.
 - `PROFILE_TERMS` is `${CLAUDE_PLUGIN_DATA}/profile-$PROFILE/profile-dictionary.tsv`.
 - `PROFILE_BACKUP="$HOME/.local/share/dev-flow/profile-dictionary/$PROFILE.tsv"`.
 

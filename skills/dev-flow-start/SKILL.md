@@ -22,9 +22,8 @@ Run each step in order. Read IDs from command JSON. Do not predict them.
 - `git -C "$ROOT" fetch --quiet origin`.
 
 ## 2. Choose the profile
-- Profiles are the `*.md` files in `../../profiles/`, relative to this skill's base directory.
-- Use the first profile, other than `dev-personal`, whose `paths` glob matches `$ROOT`
-  (expand `~`). If none matches, use `dev-personal`.
+- `PROFILE=$(sh SCRIPTS/profile.sh "$ROOT")`. `SCRIPTS` is `../../scripts/`, relative to this skill's base directory.
+  The profile is `../../profiles/$PROFILE.md`, relative to this skill's base directory.
 - Tell the user the profile in one line. Its sections (Tracker, Branch, Label, Base) drive
   the steps below.
 
