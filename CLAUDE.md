@@ -21,10 +21,10 @@ A Claude Code plugin (`dev-flow`) made of Markdown skills and profiles. Only `te
   and this repo is public. `test_lint.py` fixture rows are not copied from the standard.
 - Repo dictionary: `${CLAUDE_PLUGIN_DATA}/<REPO_ID>/repo-dictionary.tsv` (cols word, pos, status TN|TV|N, use_instead, note),
   next to the briefs. Its rows override the STE dictionary. `terms.py` writes it and copies it to
-  `~/.local/share/dev-flow/repo-dictionary/<REPO_ID>.tsv`, because uninstall deletes plugin data. The skill runs
+  `~/.local/share/claude-dev-flow/repo-dictionary/<REPO_ID>.tsv`, because uninstall deletes plugin data. The skill runs
   `chezmoi re-add` on the copy only if chezmoi manages it.
 - Profile dictionary: `${CLAUDE_PLUGIN_DATA}/profile-<name>/profile-dictionary.tsv`, same columns, backup in
-  `~/.local/share/dev-flow/profile-dictionary/<name>.tsv`. Lint order: STE, then profile, then repo; a later file overrides.
+  `~/.local/share/claude-dev-flow/profile-dictionary/<name>.tsv`. Lint order: STE, then profile, then repo; a later file overrides.
 - `profiles/*.md`: per-context rules. Frontmatter `paths` globs select a profile against the repo root.
   Selection: first non-`dev-personal` profile whose glob matches, else `dev-personal` (the `"*"` fallback).
 - Skills find profiles and scripts by the relative paths `../../profiles/` and `../../scripts/` from the skill's base directory.

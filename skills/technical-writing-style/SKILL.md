@@ -16,10 +16,10 @@ argument-hint: "setup <pdf> | term [--profile] add|remove|list ... | <file or te
   If it fails, there is no repo. Then there is no `TERMS` and no `BACKUP`.
 - `REPO_ID=$(sh SCRIPTS/repo-id.sh "$ROOT")`. `SCRIPTS` is `../../scripts/`, relative to this skill's base directory. This is the same `REPO_ID` that the briefs use.
 - `TERMS` is `${CLAUDE_PLUGIN_DATA}/$REPO_ID/repo-dictionary.tsv`.
-- `BACKUP="$HOME/.local/share/dev-flow/repo-dictionary/$REPO_ID.tsv"`.
+- `BACKUP="$HOME/.local/share/claude-dev-flow/repo-dictionary/$REPO_ID.tsv"`.
 - `PROFILE=$(sh SCRIPTS/profile.sh "$ROOT")`. If there is no repo, use `""` for `$ROOT`. The result is then `dev-personal`.
 - `PROFILE_TERMS` is `${CLAUDE_PLUGIN_DATA}/profile-$PROFILE/profile-dictionary.tsv`.
-- `PROFILE_BACKUP="$HOME/.local/share/dev-flow/profile-dictionary/$PROFILE.tsv"`.
+- `PROFILE_BACKUP="$HOME/.local/share/claude-dev-flow/profile-dictionary/$PROFILE.tsv"`.
 
 ## Setup
 
@@ -45,7 +45,7 @@ When the argument starts with `term` without `--profile`, stop if there is no re
 
 After `add` or `remove`, if chezmoi manages `BACKUP`, send the copy to the dotfiles:
 `chezmoi source-path "BACKUP" >/dev/null 2>&1 && chezmoi re-add "BACKUP"`.
-If chezmoi does not manage it, tell the user one time: `chezmoi add ~/.local/share/dev-flow`.
+If chezmoi does not manage it, tell the user one time: `chezmoi add ~/.local/share/claude-dev-flow`.
 
 ## Correct text
 
