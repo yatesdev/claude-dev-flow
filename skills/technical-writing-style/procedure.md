@@ -8,6 +8,7 @@ The caller gives:
 - `TERMS`: the repo dictionary, `${CLAUDE_PLUGIN_DATA}/<REPO_ID>/repo-dictionary.tsv`. If there is no repo, there is no `TERMS`.
   Its words override the STE dictionary.
 - `TEXT`: a file that contains the draft. If the draft is not in a file, write it to a temporary file.
+- `KEEP` (optional): phrases and headings that the house style of the caller requires. Do not change them, also if the lint gives a result for them.
 - `MAX`: the maximum number of words in a sentence. For procedures, `MAX` is 20 (rule 5.1). For descriptive text, `MAX` is 25 (rule 6.3).
 
 `TOOLS` is the directory of this file.

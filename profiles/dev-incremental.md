@@ -2,6 +2,7 @@
 name: dev-incremental
 paths:
   - ~/development/incremental/**
+writing-style: ste
 ---
 
 # dev-incremental

@@ -12,8 +12,9 @@ dev-flow skills lint and correct prose to ASD-STE100, with per-repo terms, opt-i
 # Slices
 1. [x] Lint and correct a draft against the base STE dictionary
 2. [x] Repo dictionary: add, list, merge into lint, backup copy on write
-3. [>] Profile opt-in: ticket, feedback read procedure.md when writing-style is ste
+3. [x] Profile opt-in: ticket, feedback read procedure.md when writing-style is ste
 
 # Handoff
+Slice 3 left: briefs not linted (mostly quoted ticket text). `ticket` keeps "Verify that" (KEEP), but STE gives MAKE SURE.
 Slice 2 left: no restore command from the backup copy. Copy it back by hand after an uninstall.
 Lint cannot see part of speech; `pos` results need Claude to check usage.

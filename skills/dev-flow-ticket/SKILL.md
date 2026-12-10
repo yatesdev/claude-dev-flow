@@ -24,6 +24,8 @@ structure, voice, and AC phrasing.
 - Use the first profile, other than `dev-personal`, whose `paths` glob matches `$ROOT`
   (expand `~`). If none matches, use `dev-personal`.
 - If the profile is not `dev-incremental`, tell the user this skill is for Jira repos only and stop.
+- `STYLE` = the profile's frontmatter `writing-style`. If it is missing, `STYLE` is `none`.
+- `REPO_ID="$(basename "$ROOT")-$(printf %s "$ROOT" | shasum | cut -c1-8)"`.
 
 ## 2. Get the inputs
 From the request, find:
@@ -70,6 +72,13 @@ Body rules:
 - Feature flag (if any): `<ticket-key-lowercase>-<short-slug>`. The key is unknown before creation, so use `<key>-<slug>` and replace `<key>` after step 6.
 - Target 60-260 words. Go longer only for New Feature or spec tickets with many behaviours.
 - Leave out typos, AI-style headings (`## Background`, `## Scope`), tables, and em dashes.
+
+If `STYLE` is `ste`, correct the summary and body before you show them:
+write them to a temporary file, then read `../technical-writing-style/procedure.md`, relative to this skill's
+base directory, and do its steps with `DATA=${CLAUDE_PLUGIN_DATA}/ste100`,
+`TERMS=${CLAUDE_PLUGIN_DATA}/$REPO_ID/repo-dictionary.tsv`, `MAX=25`, and
+`KEEP` = the section headings, "Verify that", and `TBD`.
+If the STE data is not available, show the draft without corrections and give the setup command one time.
 
 After the block, list in one line any facts you assumed. Do not explain the style.
 

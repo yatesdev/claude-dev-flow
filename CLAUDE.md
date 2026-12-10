@@ -15,7 +15,8 @@ A Claude Code plugin (`dev-flow`) made of Markdown skills and profiles. Only `te
 - `skills/*/SKILL.md`: the five skills. `start` and `review` are step-by-step shell runbooks; `feedback` is a short Hunk loop;
   `ticket` drafts a Jira ticket from `style-guide.md` and creates it after approval.
 - `skills/technical-writing-style/`: STE lint and correction. `SKILL.md` has `disable-model-invocation: true`, so the Skill tool
-  refuses it. Other skills read `../technical-writing-style/procedure.md` and pass `DATA`, `TEXT`, `MAX` to it.
+  refuses it. Other skills read `../technical-writing-style/procedure.md` and pass `DATA`, `TERMS`, `TEXT`, `MAX`, `KEEP` to it.
+  Callers: `ticket` (summary and body before approval), `feedback` (reply summaries before posting).
   STE data lives in `${CLAUDE_PLUGIN_DATA}/ste100/`, built by `setup <pdf>`. Never commit it: the ASD-STE100 text is copyrighted
   and this repo is public. `test_lint.py` fixture rows are not copied from the standard.
 - Repo dictionary: `${CLAUDE_PLUGIN_DATA}/<REPO_ID>/repo-dictionary.tsv` (cols word, pos, status TN|TV|N, use_instead, note),
@@ -27,6 +28,8 @@ A Claude Code plugin (`dev-flow`) made of Markdown skills and profiles. Only `te
 - Skills find profiles by the relative path `../../profiles/` from the skill's base directory. Moving either directory breaks this.
 - Contract between skills and profiles: every profile must have the sections `Tracker`, `Branch`, `Label`, `Base`.
   `Tracker` must give a key pattern, a read command, what to keep, and related keys. A new profile needs all of these.
+- Optional profile frontmatter `writing-style: ste|none` (missing means none). `ste` makes `ticket` and `feedback` run the
+  STE procedure. `dev-incremental` sets `ste`.
 - `start` and `review` repeat the same environment check and profile selection steps (1-2). Change both together.
 
 ## Runtime conventions the skills depend on
