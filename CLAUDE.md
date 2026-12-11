@@ -34,19 +34,21 @@ A Claude Code plugin (`dev-flow`) made of Markdown skills and profiles. Only `te
 - Optional profile frontmatter `writing-style: ste|none` (missing means none). `ste` makes `ticket` and `feedback` run the
   STE procedure. `dev-incremental` sets `ste`.
 - `start` and `review` repeat the same environment check (step 1). Change both together.
+- Fixed shell work is in scripts, so the model makes fewer calls: `start.sh` and `review.sh` create the worktree and
+  print `WT BRIEF SID MB`; `open.sh start|review` opens the herdr workspace and tabs. The model only decides and writes the brief.
 - Profile selection comes only from `scripts/profile.sh <ROOT>`: first profile, other than `dev-personal`, with a `paths`
   glob that matches ROOT (`~` expanded), else `dev-personal`. It prints the file name, so a profile file name must equal its `name`.
-- Test the shared scripts: `sh scripts/test.sh`.
+- Test the shared scripts: `sh scripts/test.sh`. It does not cover `open.sh`, which needs herdr.
 - `REPO_ID` comes only from `scripts/repo-id.sh <ROOT>`. Briefs and the repo dictionary use it, so a change moves both.
 - Skills get `ROOT PROFILE PROFILE_FILE REPO_ID STYLE` in one call from `scripts/ctx.sh` (run in the repo). It wraps `profile.sh` and `repo-id.sh`.
 
 ## Runtime conventions the skills depend on
 
-- Must run inside herdr (`HERDR_ENV=1`). Tabs are always `claude git hx hunk`; step "Check and report" asserts that list.
+- Must run inside herdr (`HERDR_ENV=1`). Tabs are always `claude git hx hunk`; `scripts/open.sh` asserts that list.
 - Worktrees go under `<repo>/.claude/worktrees/<slug>` (review slugs start with `review-`). `ROOT` is the primary checkout, from `--git-common-dir`.
 - The claude tab starts with `claude --session-id $SID --name "$LABEL"`, so the session name matches the herdr workspace label.
   `SID` is stored in the brief as `Session:`. It restores the session with `claude --resume` if the agents view switches the tab to another session.
-  `start` reuses the `SID` of an existing brief with `--resume`.
+  `start.sh` reuses the `SID` of an existing brief with `--resume`.
 - Briefs go to `${CLAUDE_PLUGIN_DATA}/<repo dir name>-<8-char sha1 of ROOT>/<slug>.md`, outside the repo, so they are never committed.
   The repo subdirectory keeps the same slug in two repos apart; the hash keeps two checkouts with the same dir name apart. A `<repo>-<slug>` prefix can collide (`a-b`+`c` = `a`+`b-c`).
   Claude Code substitutes `${CLAUDE_PLUGIN_DATA}` in skill Markdown only; it is not an env var in Bash.

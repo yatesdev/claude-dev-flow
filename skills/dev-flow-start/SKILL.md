@@ -33,39 +33,34 @@ Run each step in order. Read IDs from command JSON. Do not predict them.
 ## 4. Choose the branch name
 - Suggest a name in the profile's Branch format. Ask with AskUserQuestion: the suggestion
   (Recommended), plus one shorter variant. The user can type their own.
-- `SLUG` = branch with every `/` changed to `-`. `WT="$ROOT/.claude/worktrees/$SLUG"`.
 - `LABEL` = the profile's Label rule applied to the branch.
-- If `$WT` exists, stop and tell the user. Do not overwrite it.
 
-**Existing worktree.** If the user names a worktree that already exists, skip steps 3 to 6:
-`WT` = that path, `BRANCH` = its branch, `BASE` = the profile's Base, `SLUG` and `LABEL`
-from `BRANCH`. If the branch has a key that matches the profile, read the ticket for the
-brief. If herdr already has a workspace for `WT`, tell the user and stop.
+**Existing worktree.** If the user names a worktree that already exists, skip steps 3 to 5:
+`WT` = that path, `BRANCH` = its branch, `BASE` = the profile's Base, `LABEL` from `BRANCH`.
+If the branch has a key that matches the profile, read the ticket for the brief.
+If herdr already has a workspace for `WT`, tell the user and stop.
 
 ## 5. Choose the base
 - `DEFAULT` = the profile's Base.
-- For each related key K (from the Tracker step):
-  `git -C "$ROOT" branch -a --sort=-committerdate --format='%(refname:short)' --list "*$K" "*$K-*"`.
+- Find branches for all related keys (from the Tracker step) in one command, with two patterns for each key K:
+  `git -C "$ROOT" branch -a --sort=-committerdate --format='%(refname:short) %(committerdate:relative)' --list "*K1" "*K1-*" "*K2" "*K2-*"`.
   Prefer a local branch over its `origin/` copy. Drop duplicates.
 - No matches: use `$DEFAULT`. Tell the user, do not ask.
 - Matches: ask with AskUserQuestion. Options: `$DEFAULT` (Recommended), then up to 3
   matches, blockers first. Label each with its ticket key and link type.
-  Description: last commit date (`git log -1 --format=%cr REF`).
+  Description: the last commit date from the output.
 - `BASE` = the chosen ref.
 
 ## 6. Create the worktree
-- If the branch already exists locally (`git -C "$ROOT" show-ref --verify --quiet refs/heads/BRANCH`):
-  `git -C "$ROOT" worktree add "$WT" BRANCH`. Tell the user the base choice was not used.
-- Else: `git -C "$ROOT" worktree add --no-track -b BRANCH "$WT" "$BASE"`.
-  `--no-track` stops git from setting `BASE` (for example `main`) as the upstream, which makes `git push` fail.
-- If git refuses (for example, the branch is checked out somewhere else), show the error and stop.
+`sh SCRIPTS/start.sh "$ROOT" BRANCH "$BASE" "${CLAUDE_PLUGIN_DATA}"`. For an existing worktree, add `"$WT"` as the last argument.
+- Keep `WT`, `BRIEF`, `BRIEF_EXISTS`, `SID`, `SESSION_FLAG`, `MB` from the output.
+- If the output has `NOTE=`, tell the user (the branch exists, so the base choice was not used).
+- If it fails (the worktree exists, or git refuses), show the error and stop. Do not overwrite a worktree.
+New branches get `--no-track`: with `BASE` (for example `main`) as the upstream, `git push` fails.
 
 ## 7. Write the brief
-`BRIEF="${CLAUDE_PLUGIN_DATA}/$REPO_ID/$SLUG.md"`. Make its directory if missing.
-Write the brief to `$BRIEF`. It stays outside the repo, so it never gets committed. If it exists, keep it and add new user context only.
-If the brief has a `Session:` line, set `SID` from it and `SESSION_FLAG=--resume`.
-Else `SID=$(uuidgen | tr A-Z a-z)` and `SESSION_FLAG=--session-id`.
-Content:
+Write the brief to `$BRIEF`. It stays outside the repo, so it never gets committed.
+If `BRIEF_EXISTS` is 1, keep it and add new user context only. Content:
 
 ```markdown
 # KEY: summary
@@ -88,31 +83,13 @@ Session: SID
 ```
 
 ## 8. Open the workspace
-```bash
-herdr worktree open --cwd "$ROOT" --path "$WT" --label "$LABEL" --focus
-```
-From the JSON, keep `W=.result.workspace.workspace_id`, `TAB=.result.tab.tab_id`,
-`PANE=.result.root_pane.pane_id`.
+`sh SCRIPTS/open.sh start "$ROOT" "$WT" "$LABEL" "$MB" "$SESSION_FLAG" "$SID" "$BRIEF"`.
+It opens the herdr workspace, starts the claude session with the brief, and creates the tabs
+`git`, `hx`, and `hunk`. The hunk tab compares to the fork point `MB` from `BASE`, so a stacked branch
+shows only its own changes. Keep `W` from the output.
+If it prints `TABS=`, tell the user which tab is missing.
 
-## 9. Create the tabs
-```bash
-herdr tab rename "$TAB" claude
-herdr pane run "$PANE" "claude $SESSION_FLAG $SID --name \"$LABEL\" \"Read $BRIEF. It has the ticket and context for this worktree. Summarize the task and the plan, then wait for my go.\""
-
-MB=$(git -C "$WT" merge-base "$BASE" HEAD)
-for spec in "git|lazygit" "hx|hx ." "hunk|hunk diff $MB --watch"; do
-  label=${spec%%|*}; cmd=${spec#*|}
-  pane=$(herdr tab create --workspace "$W" --cwd "$WT" --label "$label" --no-focus | jq -r '.result.root_pane.pane_id')
-  herdr pane run "$pane" "$cmd"
-done
-herdr tab focus "$TAB"
-```
-`$BRIEF` is the absolute brief path. The hunk tab compares the working tree to the fork
-point from `BASE`, so a stacked branch shows only its own changes.
-
-## 10. Check and report
-- `herdr tab list --workspace "$W" | jq -r '.result.tabs[].label'` must print
-  `claude git hx hunk`. If not, tell the user which tab is missing.
+## 9. Report
 - Report in 4 lines max: profile, branch and base, worktree path, brief path, and:
   If the claude tab shows a different session, run `claude --resume $SID` in it.
   Agents view for this worktree only: `claude agents --cwd "$WT"`.

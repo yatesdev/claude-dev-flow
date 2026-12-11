@@ -43,24 +43,16 @@ Skip if there is no `KEY`. Read it with the profile's Tracker command. Keep the 
 description, and acceptance criteria.
 
 ## 5. Create the worktree
-- `SLUG=review-${HEAD_REF//\//-}`. `WT="$ROOT/.claude/worktrees/$SLUG"`.
 - `LABEL=review-<the profile's Label rule applied to HEAD_REF>`.
-- If `$WT` exists: do not recreate it. Run `git -C "$WT" pull --ff-only`, report the result,
-  and go to step 7 (reuse the existing brief, refresh it if the PR changed).
-- Same repo PR, or no PR:
-  - Local branch exists (`git -C "$ROOT" show-ref --verify --quiet refs/heads/HEAD_REF`):
-    `git -C "$ROOT" worktree add "$WT" HEAD_REF`, then `git -C "$WT" merge --ff-only "origin/HEAD_REF"`.
-    If the fast-forward fails, tell the user the local branch has diverged. Do not reset it.
-  - Else: `git -C "$ROOT" worktree add --track -b HEAD_REF "$WT" "origin/HEAD_REF"`.
-- Fork PR (`isCrossRepository` true):
-  `git -C "$ROOT" fetch origin "pull/N/head:pr-N"` then `git -C "$ROOT" worktree add "$WT" pr-N`.
-- If git refuses (for example, the branch is checked out somewhere else), show the error and stop.
-- `MB=$(git -C "$WT" merge-base "origin/BASE_REF" HEAD)`.
+- `sh SCRIPTS/review.sh "$ROOT" HEAD_REF BASE_REF "${CLAUDE_PLUGIN_DATA}" N same`.
+  For a fork PR (`isCrossRepository` true), use `fork` in place of `same`. With no PR, leave out `N same`.
+- Keep `WT`, `BRIEF`, `SID`, `MB`, and `CREATED_BRANCH` (if given) from the output.
+- If the output has `NOTE=`, tell the user. A diverged local branch is not reset.
+- If the output has `REUSED=1`, the worktree exists and was pulled. Keep the brief and refresh it only if the PR changed.
+- If it fails (for example, the branch is checked out somewhere else), show the error and stop.
 
 ## 6. Write the brief
-`BRIEF="${CLAUDE_PLUGIN_DATA}/$REPO_ID/$SLUG.md"`. Make its directory if missing.
-Write the brief to `$BRIEF`.
-`SID=$(uuidgen | tr A-Z a-z)`. Content:
+Write the brief to `$BRIEF`. Content:
 
 ```markdown
 # Review: <PR title, or KEY: summary>
@@ -94,31 +86,14 @@ Diff: git diff MB...HEAD (commits: git log --oneline MB..HEAD)
 `TARGET` is the PR number, or `HEAD_REF` if there is no PR.
 
 ## 7. Open the workspace
-```bash
-herdr worktree open --cwd "$ROOT" --path "$WT" --label "$LABEL" --no-focus
-```
-From the JSON, keep `W=.result.workspace.workspace_id`, `TAB=.result.tab.tab_id`,
-`PANE=.result.root_pane.pane_id`.
+`sh SCRIPTS/open.sh review "$ROOT" "$WT" "$LABEL" "$MB" --session-id "$SID" "$BRIEF"`.
+It opens the herdr workspace without focus, starts the claude session with the brief, and creates the tabs
+`git`, `hx`, and `hunk`. The hunk tab compares against the fork point `MB` from `BASE_REF`, so it shows only
+the PR's changes. Keep `W` from the output. If it prints `TABS=`, tell the user which tab is missing.
 
-## 8. Create the tabs
-```bash
-herdr tab rename "$TAB" claude
-herdr pane run "$PANE" "claude --session-id $SID --name \"$LABEL\" \"Read $BRIEF. It has the PR and ticket for this review. Do its Review steps.\""
-
-for spec in "git|lazygit" "hx|hx ." "hunk|hunk diff $MB --watch"; do
-  label=${spec%%|*}; cmd=${spec#*|}
-  pane=$(herdr tab create --workspace "$W" --cwd "$WT" --label "$label" --no-focus | jq -r '.result.root_pane.pane_id')
-  herdr pane run "$pane" "$cmd"
-done
-```
-`$BRIEF` is the absolute brief path. The hunk tab compares against the fork point from
-`BASE_REF`, so it shows only the PR's changes.
-
-## 9. Check and report
-- `herdr tab list --workspace "$W" | jq -r '.result.tabs[].label'` must print
-  `claude git hx hunk`. If not, tell the user which tab is missing.
+## 8. Report
 - Report in 4 lines max: profile, PR and branch, worktree path, brief path, and:
   If the claude tab shows a different session, run `claude --resume $SID` in it.
   Agents view for this worktree only: `claude agents --cwd "$WT"`.
 - Cleanup, when the user asks: `herdr worktree remove --workspace "$W"`, then
-  `git -C "$ROOT" branch -D HEAD_REF` only if this skill created that local branch.
+  `git -C "$ROOT" branch -D CREATED_BRANCH` only if the script gave `CREATED_BRANCH`.
