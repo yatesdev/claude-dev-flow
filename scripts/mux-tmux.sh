@@ -20,5 +20,4 @@ case $verb in
   remove)
     tmux kill-session -t "=$1"
     git -C "$2" worktree remove "$2" ;;
-  *) echo "usage: mux-tmux.sh check|open|tab|focus|tabs|remove ..." >&2; exit 2 ;;
 esac

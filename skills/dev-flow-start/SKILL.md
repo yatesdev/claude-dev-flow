@@ -10,13 +10,13 @@ allowed-tools: Bash(sh ${CLAUDE_PLUGIN_ROOT}/scripts/*)
 
 Do the steps in sequence.
 
-1. **Context.** `sh ${CLAUDE_PLUGIN_ROOT}/scripts/ctx.sh '${user_config.mux}'`. Keep the single quotes.
-   - `MUX` empty: first use. `sh ${CLAUDE_PLUGIN_ROOT}/scripts/setup.sh` gives the values it found as JSON. Show them.
-     Ask with AskUserQuestion: Save (Recommended), Change (get the values from the user), This run only.
-     Save or Change: `printf '%s' 'JSON' | claude plugin configure dev-flow@dev-flow --values-stdin`.
-     Then run `ctx.sh` again with the `mux` value as its argument.
+1. **Context.** `sh ${CLAUDE_PLUGIN_ROOT}/scripts/ctx.sh '${user_config.mux}' '${user_config.tabs}' "${CLAUDE_PLUGIN_DATA}"`. Do not remove the single quotation marks.
+   - If `MUX` has no value, this is the first use. `sh ${CLAUDE_PLUGIN_ROOT}/scripts/setup.sh` gives the values that it found, in JSON. Show them.
+     Ask with AskUserQuestion: Keep (Recommended), Change (the user gives the values), Only this time.
+     Keep or Change: `printf '%s' 'JSON' | claude plugin configure dev-flow@dev-flow --values-stdin`.
+     Then do step 1 again. Use the `mux` value as the first argument.
    - `MUX_OK=0`: tell the user that this session is not in `MUX`. Stop.
-   - Keep `MUX`, `ROOT`, `PROFILE`, `PROFILE_FILE`. Empty `ROOT`: not a git repo. Stop.
+   - Keep `MUX`, `TABS`, `ROOT`, `PROFILE`, `PROFILE_FILE`, `REPO_ID`. Empty `ROOT`: not a git repo. Stop.
    - Read `PROFILE_FILE`. Its Tracker, Branch, Label, and Base sections control the steps below. Give the profile in one line.
 2. **Ticket.** Get the key from the request. It must match the profile key pattern.
    No key: follow the profile "no ticket" rule, or ask for the key.
@@ -53,8 +53,8 @@ Do the steps in sequence.
    ## Context from the user
    <all other context the user gave for this task, verbatim>
    ```
-7. **Workspace.** `sh ${CLAUDE_PLUGIN_ROOT}/scripts/open.sh "$MUX" start "$ROOT" "$WT" "$LABEL" "$MB" "$SESSION_FLAG" "$SID" "$BRIEF"`.
-   Keep `W`. If it prints `TABS=`, tell the user which tab is missing. If it prints `RUN=`, give the user that command.
+7. **Workspace.** `sh ${CLAUDE_PLUGIN_ROOT}/scripts/open.sh "$MUX" start "$ROOT" "$WT" "$LABEL" "$MB" "$SESSION_FLAG" "$SID" "$BRIEF" 'TABS'`.
+   Keep `W`. If it prints `TABS=`, tell the user which tab is missing. If it prints `RUN=` and `TAB=`, give the user these commands.
 8. **Report** in a maximum of 4 lines: profile, branch and base, `WT`, `BRIEF`, and:
    "If the claude tab shows a different session, run `claude --resume SID` in it. Agents view: `claude agents --cwd WT`."
 
@@ -64,3 +64,6 @@ If `MUX` has a workspace for it, tell the user and stop. In step 5, add the work
 
 **Cleanup**, only when the user asks: `sh ${CLAUDE_PLUGIN_ROOT}/scripts/mux-$MUX.sh remove "$W" "$WT"`.
 With `MUX` none: `git -C "$ROOT" worktree remove "$WT"`. The branch stays.
+
+**Repo tabs**, only if the user tells you to set the tabs of this repo: write the value on one line in
+`${CLAUDE_PLUGIN_DATA}/$REPO_ID/tabs`. Use the format of `TABS`. To go back to the profile or user tabs, remove the file.

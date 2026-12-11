@@ -18,5 +18,4 @@ case $verb in
     herdr tab focus "$(herdr tab list --workspace "$1" | jq -r '.result.tabs[] | select(.label == "claude") | .tab_id')" >/dev/null ;;
   tabs) herdr tab list --workspace "$1" | jq -r '.result.tabs[].label' | tr '\n' ' ' ;;
   remove) herdr worktree remove --workspace "$1" ;;
-  *) echo "usage: mux-herdr.sh check|open|tab|focus|tabs|remove ..." >&2; exit 2 ;;
 esac

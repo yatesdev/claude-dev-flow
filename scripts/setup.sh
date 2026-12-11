@@ -1,8 +1,12 @@
 #!/bin/sh
+has() { command -v "$1" >/dev/null; }
+first() { for t in "$@"; do has "$t" && { echo "$t"; return; }; done; }
 if [ "${HERDR_ENV:-}" = 1 ]; then mux=herdr
 elif [ -n "${TMUX:-}" ]; then mux=tmux
-elif command -v herdr >/dev/null; then mux=herdr
-elif command -v tmux >/dev/null; then mux=tmux
-else mux=none
+else mux=$(first herdr tmux); mux=${mux:-none}
 fi
-jq -cn --arg mux "$mux" '{mux: $mux}'
+tabs=
+g=$(first lazygit gitui tig); [ -z "$g" ] || tabs="$tabs;git=$g"
+e=$(first hx nvim vim); [ -z "$e" ] || tabs="$tabs;$e=$e ."
+! has hunk || tabs="$tabs;hunk=hunk diff {mb} --watch"
+jq -cn --arg mux "$mux" --arg tabs "${tabs#;}" '{mux: $mux, tabs: $tabs}'

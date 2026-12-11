@@ -1,26 +1,28 @@
 # Goal
-dev-flow works for other users: tools, tabs, profiles, and OS set at first install, not hard-coded.
+Other users can use dev-flow. They set tools, tabs, profiles, and OS at the first install, not in the code.
 
 # Contracts
-- `userConfig` keys: `mux` (herdr|tmux|none, required, no default; rex when it has an adapter), `tabs`, `profiles_dir`, `backup_sync` (none|chezmoi), `review_comments` (hunk|none).
-- `tabs` is one string: `label=cmd;label=cmd`. `{mb}` is the merge-base. The `claude` tab is always first. No `'` in values.
-- Tabs precedence: `${CLAUDE_PLUGIN_DATA}/<REPO_ID>/tabs`, then profile frontmatter `tabs:`, then `userConfig.tabs`.
-- Skills give `'${user_config.KEY}'` to scripts as arguments, in single quotes. Unset gives the literal text; scripts read it as empty.
-- Mux adapter: `scripts/mux-<name>.sh check|open|tab|focus|tabs|remove`. `open ROOT WT LABEL FOCUS CMD` prints the workspace id. `remove W WT`.
-- `scripts/setup.sh` finds installed tools and prints JSON for `claude plugin configure dev-flow@dev-flow --values-stdin`. Each slice adds its key.
-- Profile lookup: `profiles_dir` first, then bundled `profiles/`. A user file with the same name overrides.
-- `scripts/ctx.sh` prints `KEY=VALUE` lines. New keys add lines; old keys keep their names.
-- Backup root: `${XDG_DATA_HOME:-$HOME/.local/share}/claude-dev-flow`.
+- `userConfig` items: `mux` (herdr, tmux, none. Rex comes with its adapter), `tabs`, `profiles_dir`, `backup_sync` (none, chezmoi), `review_comments` (hunk, none).
+- `mux` is necessary and has no default. Thus `/plugin install` shows the dialog.
+- `tabs` is one string: `label=cmd;label=cmd`. `{mb}` is the merge-base. The `claude` tab is always first. Values cannot contain `'`.
+- Tabs order: `${CLAUDE_PLUGIN_DATA}/<REPO_ID>/tabs`, then profile frontmatter `tabs:`, then `userConfig.tabs`, then the built-in default.
+- Skills give `'${user_config.KEY}'` to scripts in single quotation marks. If the user did not set a value, the text stays `${user_config.KEY}`. Scripts read it as no value.
+- Mux adapter: `scripts/mux-<name>.sh check|open|tab|focus|tabs|remove`. `open ROOT WT LABEL FOCUS CMD` prints the workspace ID. `remove W WT`.
+- `scripts/setup.sh` finds the installed tools. It prints JSON for `claude plugin configure dev-flow@dev-flow --values-stdin`. Each slice adds its item.
+- Profile lookup: `profiles_dir` first, then the plugin `profiles/`. A user file with the same name replaces the plugin file.
+- `scripts/ctx.sh` prints `KEY=VALUE` lines. A new key adds a line. Keys do not change their names.
+- Backup folder: `${XDG_DATA_HOME:-$HOME/.local/share}/claude-dev-flow`.
 
 # Slices
 <!-- [x] done, [>] current, [ ] next -->
-1. [x] First setup and terminal tool: `mux` asked at install, `setup.sh` detection, herdr and tmux adapters
-2. [>] Tabs from `userConfig`, then profile, then repo override; `setup.sh` suggests tabs
-3. [ ] User profiles folder; bundled `dev-incremental` moves out of the plugin
-4. [ ] `ticket` works for any profile with a `Create:` line; fields and style guide from profile
-5. [ ] macOS and Linux: `sha1sum` and uuid fallbacks, missing-tool check, install hints per OS
-6. [ ] Review and feedback tools: review steps from profile, `review_comments` hunk|none
-7. [ ] Backups and metadata: XDG backup path, `backup_sync`, neutral manifests, README install steps
+1. [x] First setup and terminal tool: the install dialog asks for `mux`, `setup.sh` finds tools, herdr and tmux adapters
+2. [x] Tabs from `userConfig`, then the profile, then the repo value. `setup.sh` gives tabs
+3. [>] User profiles folder. The plugin does not contain `dev-incremental`
+4. [ ] `ticket` works for each profile that has a `Create:` line. The profile gives the fields and the style guide
+5. [ ] macOS and Linux: `sha1sum` and UUID alternatives, a check for missing tools, install commands for each OS
+6. [ ] Review and feedback tools: the profile gives the review steps. `review_comments` is hunk or none
+7. [ ] Backup copies and plugin data: XDG backup folder, `backup_sync`, neutral manifests, README install steps
 
 # Handoff
-Slice 1 left: Rex adapter (CLI not verified). herdr adapter not run in a test; it needs a live herdr session.
+Slice 1 left: no Rex adapter. Nobody made sure that its CLI is correct. The herdr adapter has no test, because a test must have a live herdr session.
+Slice 2 left: no test for profile `tabs:`. Slice 3 adds a test profiles folder. Add the test there. The repo tabs file has no backup copy.

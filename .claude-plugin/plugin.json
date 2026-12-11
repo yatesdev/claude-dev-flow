@@ -12,6 +12,12 @@
       "description": "Tool that opens the worktree tabs. none prints the command to run.",
       "options": ["herdr", "tmux", "none"],
       "required": true
+    },
+    "tabs": {
+      "type": "string",
+      "title": "Workspace tabs",
+      "description": "label=command pairs, separated by ;. {mb} is the merge-base. A profile or repo value overrides this.",
+      "default": "git=lazygit;hx=hx .;hunk=hunk diff {mb} --watch"
     }
   }
 }
