@@ -50,6 +50,7 @@ The sequence is repo, then profile, then the `tabs` option.
 A profile gives the rules for a group of repos: tracker, branch format, label, base, and optional review steps.
 A repo uses the first profile whose `paths` agree with its root, else `dev-personal` (GitHub issues).
 Put your profiles in `~/.config/dev-flow/profiles/`. `examples/profiles/dev-jira.md` is a Jira example.
+A team can give profiles, ticket style guides, and dictionaries in a profile pack plugin. See `examples/profile-pack/`.
 
 `dev-flow-ticket` uses the style guide that the profile gives with `ticket-style:`, else `skills/dev-flow-ticket/style-guide.md`.
 To make a guide from your tickets, do the steps in `skills/dev-flow-ticket/build-style-guide.md`.

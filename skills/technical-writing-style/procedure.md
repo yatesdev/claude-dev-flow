@@ -5,8 +5,10 @@ because `SKILL.md` has `disable-model-invocation: true`.
 
 The caller gives:
 - `DATA`: the STE data directory. A `SKILL.md` gives it as `${CLAUDE_PLUGIN_DATA}/ste100`.
-- `PROFILE_TERMS`: the profile dictionary, `${CLAUDE_PLUGIN_DATA}/profile-<PROFILE>/profile-dictionary.tsv`.
+- `SHARED_TERMS` (optional): the dictionary that the profile gives with frontmatter `dictionary:`, for example from a profile pack.
   Its words override the STE dictionary.
+- `PROFILE_TERMS`: the profile dictionary, `${CLAUDE_PLUGIN_DATA}/profile-<PROFILE>/profile-dictionary.tsv`.
+  Its words override the STE dictionary and `SHARED_TERMS`.
 - `TERMS`: the repo dictionary, `${CLAUDE_PLUGIN_DATA}/<REPO_ID>/repo-dictionary.tsv`. If there is no repo, there is no `TERMS`.
   Its words override the STE dictionary and the profile dictionary.
 - `TEXT`: a file that contains the draft. If the draft is not in a file, write it to a temporary file.
@@ -23,10 +25,10 @@ If `DATA/dictionary.tsv` is not available, stop. Tell the user to do
 
 ## 2. Lint
 
-Run `python3 -I "TOOLS/lint.py" --explain --data "DATA" --terms "PROFILE_TERMS" --terms "TERMS" --max-words MAX "TEXT"`.
+Run `python3 -I "TOOLS/lint.py" --explain --data "DATA" --terms "SHARED_TERMS" --terms "PROFILE_TERMS" --terms "TERMS" --max-words MAX "TEXT"`.
 Keep this order: the last `--terms` file overrides the files before it.
 Add `--ignore "PHRASE"` one time for each phrase in `IGNORE`. The lint gives no results for these phrases.
-If there is no `TERMS`, do not use `--terms`. The lint skips a `TERMS` file that is not available.
+If there is no `SHARED_TERMS` or `TERMS`, do not use its `--terms`. The lint skips a `TERMS` file that is not available.
 Each output line is one result, with tab characters between the fields: line, type, word, alternative.
 After the results, `entry` lines give the full dictionary entry with examples, and `rule` lines give the rules that the results cite.
 Use these lines. Do not run `grep` for the same data.

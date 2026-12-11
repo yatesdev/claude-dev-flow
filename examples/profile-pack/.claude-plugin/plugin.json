@@ -1,0 +1,6 @@
+{
+  "name": "dev-flow-pack-example",
+  "version": "0.1.0",
+  "description": "Example profile pack for dev-flow: one team profile, its ticket style guide, and its dictionary.",
+  "dependencies": ["dev-flow@dev-flow"]
+}

@@ -6,7 +6,13 @@ tmp=$(cd "$(mktemp -d)" && pwd -P)
 trap 'rm -rf "$tmp"' EXIT
 export XDG_CONFIG_HOME="$tmp/config"
 up=$tmp/config/dev-flow/profiles
-mkdir -p "$up"
+mkdir -p "$up" "$tmp/bin"
+cat > "$tmp/bin/claude" <<'EOF'
+#!/bin/sh
+cat "$FAKE_PLUGINS" 2>/dev/null || echo "[]"
+EOF
+chmod +x "$tmp/bin/claude"
+PATH="$tmp/bin:$PATH"
 check() { [ "$2" = "$3" ] || { echo "FAIL $1: got '$2', want '$3'" >&2; exit 1; }; }
 g() { git -c user.name=t -c user.email=t@t -c init.defaultBranch=main "$@"; }
 val() { echo "$1" | sed -n "s/^$2=//p"; }
@@ -20,18 +26,18 @@ printf -- '---\nname: dev-personal\n---\n' > "$up/dev-personal.md"
 check profile-user-fallback "$(sh "$here/profile.sh" /tmp/elsewhere)" "$up/dev-personal.md"
 rm "$up/dev-personal.md"
 check repo-id "$(sh "$here/repo-id.sh" /a/b)" b-a51458f8
-for f in "$plugin"/*.md "$here"/../examples/profiles/*.md; do
-  grep -q '^- Create' "$f" || continue
+for f in "$plugin"/*.md "$here"/../examples/profiles/*.md "$here"/../examples/profile-pack/dev-flow/profiles/*.md; do
   n=$(basename "$f")
-  for k in "Body format" Key; do check "$n-has-$k" "$(grep -c "^- $k:" "$f")" 1; done
   check "$n-contract" "$(grep -c '^contract: 1$' "$f")" 1
+  grep -q '^- Create' "$f" || continue
+  for k in "Body format" Key; do check "$n-has-$k" "$(grep -c "^- $k:" "$f")" 1; done
   check "$n-format" "$(sed -n 's/^- Body format: //p' "$f" | grep -cxE 'markdown|adf|text')" 1
 done
 
 ctx=$(cd "$here" && sh "$here/ctx.sh")
 check ctx-root "$(val "$ctx" ROOT)" "$(cd "$here" && git rev-parse --path-format=absolute --git-common-dir | sed 's|/\.git$||')"
 check ctx-style "$(val "$ctx" STYLE)" none
-check ctx-norepo "$(cd / && sh "$here/ctx.sh" | sed '/^MISSING=/,$d' | tr '\n' ' ')" "ROOT= PROFILE=dev-personal PROFILE_FILE=$plugin/dev-personal.md REPO_ID= STYLE=none REMOTE=origin MUX= MUX_OK=1 TABS=git=lazygit;hx=hx .;hunk=hunk diff {mb} --watch "
+check ctx-norepo "$(cd / && sh "$here/ctx.sh" | sed '/^MISSING=/,$d' | tr '\n' ' ')" "ROOT= PROFILE=dev-personal PROFILE_FILE=$plugin/dev-personal.md REPO_ID= STYLE=none SHARED_TERMS= REMOTE=origin MUX= MUX_OK=1 TABS=git=lazygit;hx=hx .;hunk=hunk diff {mb} --watch "
 check ctx-mux-unset "$(val "$(sh "$here/ctx.sh" 'mux=${user_config.mux}')" MUX)" ""
 check ctx-mux-none "$(val "$(sh "$here/ctx.sh" mux=none)" MUX_OK)" 1
 check ctx-mux-herdr-out "$(val "$(HERDR_ENV='' sh "$here/ctx.sh" mux=herdr)" MUX_OK)" 0
@@ -51,6 +57,17 @@ out=$(cd "$tmp/repo" && sh "$here/ctx.sh" tabs=a=b "profiles=$up")
 printf -- '---\nname: newer\ncontract: 2\npaths:\n  - %s/repo\n---\n' "$tmp" > "$up/newer.md"
 check ctx-contract "$(cd "$tmp/repo" && sh "$here/ctx.sh" "profiles=$up" >/dev/null 2>&1 && echo 0 || echo 1)" 1
 rm "$up/newer.md"
+pack=$tmp/pack/dev-flow
+mkdir -p "$pack/profiles" "$pack/dictionaries" "$tmp/u2" "$tmp/none"
+printf -- '---\nname: team\ncontract: 1\npaths:\n  - %s/repo\ndictionary: ../dictionaries/team.tsv\n---\n' "$tmp" > "$pack/profiles/team.md"
+: > "$pack/dictionaries/team.tsv"
+check pack-profile "$(sh "$here/profile.sh" "$tmp/repo" "$tmp/none" "$pack/profiles")" "$pack/profiles/team.md"
+printf -- '---\nname: team\npaths:\n  - /nowhere\n---\n' > "$tmp/u2/team.md"
+check pack-user-replaces "$(sh "$here/profile.sh" "$tmp/repo" "$tmp/u2" "$pack/profiles")" "$plugin/dev-personal.md"
+printf '[{"enabled":false,"projectEnabled":true,"installPath":"%s/pack"},{"enabled":false,"projectEnabled":false,"installPath":"/off"}]' "$tmp" > "$tmp/plugins.json"
+out=$(cd "$tmp/repo" && FAKE_PLUGINS=$tmp/plugins.json sh "$here/ctx.sh" "profiles=$tmp/none")
+check pack-ctx "$(val "$out" PROFILE) $(val "$out" SHARED_TERMS)" "team $pack/profiles/../dictionaries/team.tsv"
+out=$(cd "$tmp/repo" && sh "$here/ctx.sh" tabs=a=b "profiles=$up")
 check ctx-profile "$(val "$out" PROFILE) $(val "$out" TABS) $(val "$out" REMOTE)" "work x=y upstream"
 
 out=$(sh "$here/start.sh" "$tmp/repo" feature/API-1-a main "$tmp/data")

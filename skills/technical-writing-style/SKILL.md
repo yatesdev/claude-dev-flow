@@ -10,7 +10,7 @@ allowed-tools: Bash(sh ${CLAUDE_PLUGIN_ROOT}/scripts/*) Bash(python3 -I ${CLAUDE
 # Technical writing style
 
 `TOOLS` is `${CLAUDE_PLUGIN_ROOT}/skills/technical-writing-style`. `DATA` is `${CLAUDE_PLUGIN_DATA}/ste100`.
-Run `sh ${CLAUDE_PLUGIN_ROOT}/scripts/ctx.sh 'profiles=${user_config.profiles_dir}'`. If it gives an error, show the error. Stop. Keep `ROOT`, `PROFILE`, `REPO_ID`. Empty `ROOT`: there is no repo and no `TERMS`.
+Run `sh ${CLAUDE_PLUGIN_ROOT}/scripts/ctx.sh 'profiles=${user_config.profiles_dir}'`. If it gives an error, show the error. Stop. Keep `ROOT`, `PROFILE`, `REPO_ID`, `SHARED_TERMS`. Empty `ROOT`: there is no repo and no `TERMS`.
 
 | Name | Path |
 |---|---|
@@ -45,6 +45,6 @@ If chezmoi does not manage `BACKUP`, tell the user one time: `chezmoi add ${XDG_
 ## <file or text>
 
 1. `TEXT` = the file. For text, write it to a temporary file. No argument: ask for the text.
-2. Read `TOOLS/procedure.md` and do its steps with `DATA`, `PROFILE_TERMS`, `TERMS`, `TEXT`, `MAX`.
+2. Read `TOOLS/procedure.md` and do its steps with `DATA`, `SHARED_TERMS`, `PROFILE_TERMS`, `TERMS`, `TEXT`, `MAX`.
    `MAX` is 20 for procedures, 25 for other text.
 3. For a file, show the changes. Write them to the file only after the user agrees.

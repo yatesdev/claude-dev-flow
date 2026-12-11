@@ -50,8 +50,10 @@ A Claude Code plugin (`dev-flow`) made of Markdown skills and profiles. Only `te
   If the user did not set a value, the text stays `${user_config.KEY}`. In double quotation marks, Bash gives an error for it.
   `ctx.sh` reads that text as no value.
   `scripts/setup.sh` finds installed tools and prints JSON for `claude plugin configure dev-flow@dev-flow --values-stdin`.
-- Profile selection comes only from `scripts/profile.sh <ROOT> [<USER_DIR>]`. It reads the user folder first, then the plugin folder.
-  A user file with the same name replaces the plugin file. The first profile, other than `dev-personal`, with a `paths` glob
+- Profile selection comes only from `scripts/profile.sh <ROOT> [<USER_DIR> [<PACK_DIR>...]]`. It reads the user folder, then the
+  pack folders, then the plugin folder. The first file with a name wins. `ctx.sh` finds packs with `claude plugin list --json`
+  (`enabled` or `projectEnabled`, then `<installPath>/dev-flow/profiles`). `examples/profile-pack/` is an example pack.
+  Frontmatter `dictionary:` (relative to the profile file) gives `SHARED_TERMS`, linted before `PROFILE_TERMS`. The first profile, other than `dev-personal`, with a `paths` glob
   that agrees with ROOT (`~` expanded) is selected. Else `dev-personal` (the user file if there is one).
   It prints the file path. `PROFILE` is the file name, so a profile file name must be the same as its `name`.
 - Lint the scripts: `shellcheck -s sh scripts/*.sh skills/technical-writing-style/build/build.sh`. Default rules, no results.
@@ -60,7 +62,7 @@ A Claude Code plugin (`dev-flow`) made of Markdown skills and profiles. Only `te
 - Test the shared scripts: `sh scripts/test.sh`. Linux: run it in `debian:12-slim` (dash) and `alpine` (BusyBox). It tests the tmux adapter on a private server (`TMUX_TMPDIR`), not the herdr adapter.
 - `REPO_ID` comes only from `scripts/repo-id.sh <ROOT>`. Briefs and the repo dictionary use it, so a change moves both.
 - Skills get `ROOT PROFILE PROFILE_FILE REPO_ID STYLE MUX MUX_OK TABS` in one call from `scripts/ctx.sh` (run in the repo). It wraps `profile.sh` and `repo-id.sh`.
-  Its arguments are `key=value`: `mux`, `tabs`, `profiles`, `data`. Each skill that uses it gives `profiles`.
+  Its arguments are `key=value`: `mux`, `tabs`, `profiles`, `data`. `scripts/test.sh` puts a fake `claude` first on `PATH`. Each skill that uses it gives `profiles`.
 
 ## Runtime conventions the skills depend on
 

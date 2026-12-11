@@ -1,9 +1,11 @@
 #!/bin/sh
-[ $# -ge 1 ] || { echo "usage: profile.sh <ROOT> [<USER_PROFILES_DIR>]" >&2; exit 2; }
+[ $# -ge 1 ] || { echo "usage: profile.sh <ROOT> [<USER_PROFILES_DIR> [<PACK_PROFILES_DIR>...]]" >&2; exit 2; }
 root=$1
 user=${2:-${XDG_CONFIG_HOME:-$HOME/.config}/dev-flow/profiles}
 case $user in \~/*) user=$HOME/${user#??} ;; esac
 plugin=$(cd "$(dirname "$0")/../profiles" && pwd)
+shift $(($# < 2 ? $# : 2))
+set -- "$user" "$@" "$plugin"
 
 globs() {
   awk '
@@ -27,14 +29,18 @@ matches() {
   return 1
 }
 
-for f in "$user"/*.md "$plugin"/*.md; do
-  [ -f "$f" ] || continue
-  name=$(basename "$f" .md)
-  [ "$name" = dev-personal ] && continue
-  [ "${f%/*}" = "$plugin" ] && [ -f "$user/$name.md" ] && continue
-  if globs "$f" | matches; then
-    echo "$f"
-    exit 0
-  fi
+seen=' ' fallback=''
+for d; do
+  for f in "$d"/*.md; do
+    [ -f "$f" ] || continue
+    name=$(basename "$f" .md)
+    case $seen in *" $name "*) continue ;; esac
+    seen="$seen$name "
+    [ "$name" = dev-personal ] && { fallback=$f; continue; }
+    if globs "$f" | matches; then
+      echo "$f"
+      exit 0
+    fi
+  done
 done
-[ -f "$user/dev-personal.md" ] && echo "$user/dev-personal.md" || echo "$plugin/dev-personal.md"
+echo "$fallback"

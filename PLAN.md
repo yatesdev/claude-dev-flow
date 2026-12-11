@@ -9,12 +9,12 @@ Other users can use dev-flow. They set tools, tabs, profiles, and OS at the firs
 - Skills give `'${user_config.KEY}'` to scripts in single quotation marks. If the user did not set a value, the text stays `${user_config.KEY}`. Scripts read it as no value.
 - Mux adapter: `scripts/mux-<name>.sh check|open|tab|focus|tabs|remove`. `open ROOT WT LABEL FOCUS CMD` prints the workspace ID. `remove W WT`.
 - `scripts/setup.sh` finds the installed tools. It prints JSON for `claude plugin configure dev-flow@dev-flow --values-stdin`. Each slice adds its item.
-- Profile frontmatter keys: `name`, `paths`, `contract: 1`, and optional `writing-style`, `tabs`, `ticket-style`, `remote` (default `origin`).
+- Profile frontmatter keys: `name`, `paths`, `contract: 1`, and optional `writing-style`, `tabs`, `ticket-style`, `remote` (default `origin`), `dictionary`.
 - Profile lookup: `profiles_dir` first, then the plugin `profiles/`. A user file with the same name replaces the plugin file.
 - `scripts/ctx.sh` prints `KEY=VALUE` lines. A new key adds a line. Keys do not change their names.
 - Backup folder: `${XDG_DATA_HOME:-$HOME/.local/share}/claude-dev-flow`.
 - Tracker lines for tickets: `Create:`, `Body format:` (markdown, adf, text), `Key:`, optional `Payload:`, `Types:`, `Update:`, `Search:`. A line can name a command or an MCP tool.
-- Profile pack: a plugin with `dependencies: ["dev-flow"]` and profiles in `dev-flow/profiles/`. Data only, no skills. Profile lookup: `profiles_dir`, then enabled packs (`claude plugin list --json`: `enabled` or `projectEnabled`, and `installPath`), then the plugin `profiles/`.
+- Profile pack: a plugin with `dependencies: ["dev-flow@dev-flow"]` and profiles in `dev-flow/profiles/`. Data only, no skills. Profile lookup: `profiles_dir`, then enabled packs (`claude plugin list --json`: `enabled` or `projectEnabled`, and `installPath`), then the plugin `profiles/`.
 
 # Slices
 <!-- [x] done, [>] current, [ ] next -->
@@ -28,8 +28,8 @@ Other users can use dev-flow. They set tools, tabs, profiles, and OS at the firs
 8. [x] Ticket create and search come from the profile. `acli` and Jira are not necessary
 9. [x] Remote name from the profile: frontmatter `remote:`, default `origin`, in `review.sh`, the skills, and the Base commands
 10. [x] Profile contract version: frontmatter `contract: 1`. `ctx.sh` stops on a version that it does not know
-11. [>] Profile-pack mixin: a team plugin gives profiles, style guides, and dictionaries. A repo turns it on with `enabledPlugins`
-12. [ ] Code host from the profile: `Host` lines for the PR list and view in `review`. GitLab (`glab`) works
+11. [x] Profile-pack mixin: a team plugin gives profiles, style guides, and dictionaries. A repo turns it on with `enabledPlugins`
+12. [>] Code host from the profile: `Host` lines for the PR list and view in `review`. GitLab (`glab`) works
 13. [ ] Feedback source adapter: `scripts/comments-<name>.sh list|reply`. Hunk and GitHub PR review comments
 14. [ ] zellij terminal adapter: `scripts/mux-zellij.sh`, and `zellij` in the `mux` options
 15. [ ] Profile setup skill: asks for the tracker and branch style, writes a profile to `profiles_dir`, checks the contract
@@ -45,3 +45,4 @@ Slice 6 left: `review_comments` is not a `userConfig` item. `feedback` finds Hun
 Slice 7 left: no `/plugin marketplace add yatesdev/claude-dev-flow` install test from GitHub. The repo must be public for it.
 Slice 8 left: no ticket made through `gh` or an MCP tool in a test. The review skill works with GitHub only (`gh pr`).
 Future: slices 12 and 13 abstract `gh pr` and Hunk. Other fixed tools go to profile lines or adapters the same way.
+Slice 11 left: `ctx.sh` runs `claude plugin list` each time (0.6s). For a pack change, update the plugin, because `installPath` is the cache copy.
