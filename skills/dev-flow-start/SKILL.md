@@ -19,7 +19,6 @@ Run each step in order. Read IDs from command JSON. Do not predict them.
   If the test fails, tell the user you are not in herdr and stop.
 - Keep `ROOT`, `PROFILE`, `PROFILE_FILE`, `REPO_ID` from the output. `ROOT` is the primary checkout,
   also when this session is in a linked worktree. If `ROOT` is empty, stop: not a git repo.
-- `git -C "$ROOT" fetch --quiet origin`.
 
 ## 2. Choose the profile
 - Read `PROFILE_FILE`. Tell the user the profile in one line. Its sections (Tracker, Branch, Label, Base) drive
@@ -29,6 +28,8 @@ Run each step in order. Read IDs from command JSON. Do not predict them.
 - Ticket key comes from the request and matches the profile's key pattern.
   If none, follow the profile's "no ticket" rule, else ask for it.
 - Read it with the profile's Tracker command. Keep what the profile says to keep.
+- In the same message, run `git -C "$ROOT" fetch --quiet origin` as a parallel Bash call.
+  With no ticket, run the fetch alone. Step 5 needs the fetch to be complete.
 
 ## 4. Choose the branch name
 - Suggest a name in the profile's Branch format. Ask with AskUserQuestion: the suggestion

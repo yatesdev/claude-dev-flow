@@ -18,13 +18,14 @@ Do not post comments, reviews, or approvals on the PR.
 - `test "${HERDR_ENV:-}" = 1 && sh SCRIPTS/ctx.sh`. `SCRIPTS` is `../../scripts/`, relative to this skill's base directory.
   If the test fails, tell the user you are not in herdr and stop.
 - Keep `ROOT`, `PROFILE`, `PROFILE_FILE`, `REPO_ID` from the output. If `ROOT` is empty, stop: not a git repo.
-- `git -C "$ROOT" fetch --quiet origin`.
 
 ## 2. Choose the profile
 - Read `PROFILE_FILE`. Tell the user the profile in one line. Its Tracker and Label sections drive the steps below.
 
 ## 3. Find the PR
 The request gives a PR number, a PR URL, or a ticket key. If none, ask for one.
+- Run `git -C "$ROOT" fetch --quiet origin` as a parallel Bash call in the same message as the first `gh` command.
+  The branch search below and step 5 need the fetch to be complete.
 - PR number or URL: `N` = that value.
 - Ticket key: `gh pr list --state open --limit 200 --json number,title,headRefName,author | jq --arg k KEY '[.[] | select((.title + " " + .headRefName) | test($k))]'`.
   Do not use `--search KEY`: GitHub search does not match keys like `API-2025`.
