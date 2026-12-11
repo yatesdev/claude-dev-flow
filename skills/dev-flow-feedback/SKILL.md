@@ -7,7 +7,8 @@ allowed-tools: Bash(sh ${CLAUDE_PLUGIN_ROOT}/scripts/*)
 
 # Act on review feedback
 
-1. `hunk session comment list --repo . --type user --json`. Do each comment that has no reply from you.
+1. `hunk session comment list --repo . --type user --json`. If `hunk` is not installed, tell the user that this skill reads
+   comments from Hunk only. Stop. Do each comment that has no reply from you.
 2. For each comment, write one reply summary: what you did. Each summary ends with a period.
 3. `sh ${CLAUDE_PLUGIN_ROOT}/scripts/ctx.sh 'profiles=${user_config.profiles_dir}'`. Keep `PROFILE`, `REPO_ID`, `STYLE`.
    If `STYLE` is `ste` and `${CLAUDE_PLUGIN_DATA}/ste100/dictionary.tsv` is available:

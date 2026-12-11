@@ -35,3 +35,8 @@ Jira, through `acli`.
 ## Base
 `git -C "$ROOT" symbolic-ref --short refs/remotes/origin/HEAD | sed 's|^origin/||'`.
 This is the local branch, not its `origin/` copy.
+
+## Review
+Optional. The steps for the review brief, with a number for each step. Remove this section to use the default steps.
+1. Run `/code-review medium TARGET`. Do not use `--comment` or `--fix`.
+2. Show a short summary of the change, then the results.

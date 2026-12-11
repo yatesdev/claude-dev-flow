@@ -41,6 +41,11 @@ Do not post comments, reviews, or approvals on the PR.
    - `REUSED=1`: the worktree exists. Change the brief only if the PR changed.
    - If it fails, show the error and stop.
 5. **Brief.** Write `$BRIEF`. `TARGET` = `N`, or `HEAD_REF` with no PR.
+   `STEPS` = the steps of the profile `Review` section. If the profile has no `Review` section, `STEPS` is:
+   1. If the `ponytail:ponytail-review` skill is available, start a background subagent. It uses that skill on
+      `git diff MB...HEAD` and returns its findings.
+   2. At the same time, run `/code-review medium TARGET`. Do not use `--comment` or `--fix`.
+   3. Then show one report: a short summary of the change, `## Correctness` (code-review), and `## Over-engineering` (ponytail), if it ran.
    ```markdown
    # Review: <PR title, or KEY: summary>
    Profile: PROFILE
@@ -63,10 +68,8 @@ Do not post comments, reviews, or approvals on the PR.
    <all other context the user gave for this review, verbatim>
 
    ## Review steps
-   1. Start a background subagent. It uses the `ponytail:ponytail-review` skill on `git diff MB...HEAD` and returns its findings.
-   2. At the same time, run `/code-review medium TARGET`. Do not use `--comment` or `--fix`.
-   3. Then show one report: a short summary of the change, `## Correctness` (code-review), `## Over-engineering` (ponytail).
-   4. Wait for my go. Do not post to the PR.
+   <STEPS, with a number for each step>
+   Then wait for my go. Do not post to the PR.
    ```
 6. **Workspace.** `sh ${CLAUDE_PLUGIN_ROOT}/scripts/open.sh "$MUX" review "$ROOT" "$WT" "$LABEL" "$MB" --session-id "$SID" "$BRIEF" 'TABS'`.
    Keep `W`. If it prints `TABS=`, tell the user which tab is missing. If it prints `RUN=` and `TAB=`, give the user these commands.
