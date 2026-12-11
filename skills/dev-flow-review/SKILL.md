@@ -15,15 +15,13 @@ Run each step in order. Read IDs from command JSON. Do not predict them.
 Do not post comments, reviews, or approvals on the PR.
 
 ## 1. Check the environment
-- `test "${HERDR_ENV:-}" = 1`. If it fails, tell the user you are not in herdr and stop.
-- `ROOT=$(git rev-parse --path-format=absolute --git-common-dir | sed 's|/\.git$||')`.
-  If it fails, stop: not a git repo.
+- `test "${HERDR_ENV:-}" = 1 && sh SCRIPTS/ctx.sh`. `SCRIPTS` is `../../scripts/`, relative to this skill's base directory.
+  If the test fails, tell the user you are not in herdr and stop.
+- Keep `ROOT`, `PROFILE`, `PROFILE_FILE`, `REPO_ID` from the output. If `ROOT` is empty, stop: not a git repo.
 - `git -C "$ROOT" fetch --quiet origin`.
 
 ## 2. Choose the profile
-- `PROFILE=$(sh SCRIPTS/profile.sh "$ROOT")`. `SCRIPTS` is `../../scripts/`, relative to this skill's base directory.
-  The profile is `../../profiles/$PROFILE.md`, relative to this skill's base directory.
-- Tell the user the profile in one line. Its Tracker and Label sections drive the steps below.
+- Read `PROFILE_FILE`. Tell the user the profile in one line. Its Tracker and Label sections drive the steps below.
 
 ## 3. Find the PR
 The request gives a PR number, a PR URL, or a ticket key. If none, ask for one.
@@ -60,7 +58,6 @@ description, and acceptance criteria.
 - `MB=$(git -C "$WT" merge-base "origin/BASE_REF" HEAD)`.
 
 ## 6. Write the brief
-`REPO_ID=$(sh SCRIPTS/repo-id.sh "$ROOT")`. `SCRIPTS` is `../../scripts/`, relative to this skill's base directory.
 `BRIEF="${CLAUDE_PLUGIN_DATA}/$REPO_ID/$SLUG.md"`. Make its directory if missing.
 Write the brief to `$BRIEF`.
 `SID=$(uuidgen | tr A-Z a-z)`. Content:

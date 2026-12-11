@@ -12,11 +12,9 @@ description: >-
    not handled yet.
 2. Write one reply summary for each comment: what you did.
 3. Choose the writing style:
-   - `ROOT=$(git rev-parse --path-format=absolute --git-common-dir | sed 's|/\.git$||')`.
-     `REPO_ID=$(sh SCRIPTS/repo-id.sh "$ROOT")`. `SCRIPTS` is `../../scripts/`, relative to this skill's base directory.
-   - `PROFILE=$(sh SCRIPTS/profile.sh "$ROOT")`. `SCRIPTS` is `../../scripts/`, relative to this skill's base directory.
-     The profile is `../../profiles/$PROFILE.md`, relative to this skill's base directory.
-   - If the profile's frontmatter `writing-style` is `ste`: write all summaries to one temporary file,
+   - `sh SCRIPTS/ctx.sh`. `SCRIPTS` is `../../scripts/`, relative to this skill's base directory.
+     Keep `PROFILE`, `REPO_ID`, `STYLE` from the output.
+   - If `STYLE` is `ste`: write all summaries to one temporary file,
      one summary on each line, and each summary ends with a period. Read `../technical-writing-style/procedure.md`, relative to this skill's base
      directory, and do its steps with `DATA=${CLAUDE_PLUGIN_DATA}/ste100`,
      `PROFILE_TERMS=${CLAUDE_PLUGIN_DATA}/profile-$PROFILE/profile-dictionary.tsv`,

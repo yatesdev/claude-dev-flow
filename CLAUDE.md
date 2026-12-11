@@ -38,6 +38,7 @@ A Claude Code plugin (`dev-flow`) made of Markdown skills and profiles. Only `te
   glob that matches ROOT (`~` expanded), else `dev-personal`. It prints the file name, so a profile file name must equal its `name`.
 - Test the shared scripts: `sh scripts/test.sh`.
 - `REPO_ID` comes only from `scripts/repo-id.sh <ROOT>`. Briefs and the repo dictionary use it, so a change moves both.
+- Skills get `ROOT PROFILE PROFILE_FILE REPO_ID STYLE` in one call from `scripts/ctx.sh` (run in the repo). It wraps `profile.sh` and `repo-id.sh`.
 
 ## Runtime conventions the skills depend on
 

@@ -18,13 +18,10 @@ Read `style-guide.md` (same folder) before drafting. It is the source of truth f
 structure, voice, and AC phrasing.
 
 ## 1. Choose the profile
-- `ROOT=$(git rev-parse --path-format=absolute --git-common-dir | sed 's|/\.git$||')`.
-  If it fails, use the current directory.
-- `PROFILE=$(sh SCRIPTS/profile.sh "$ROOT")`. `SCRIPTS` is `../../scripts/`, relative to this skill's base directory.
-  The profile is `../../profiles/$PROFILE.md`, relative to this skill's base directory.
-- If the profile is not `dev-incremental`, tell the user this skill is for Jira repos only and stop.
-- `STYLE` = the profile's frontmatter `writing-style`. If it is missing, `STYLE` is `none`.
-- `REPO_ID=$(sh SCRIPTS/repo-id.sh "$ROOT")`. `SCRIPTS` is `../../scripts/`, relative to this skill's base directory.
+- `sh SCRIPTS/ctx.sh`. `SCRIPTS` is `../../scripts/`, relative to this skill's base directory.
+  Keep `PROFILE`, `PROFILE_FILE`, `REPO_ID`, `STYLE` from the output.
+- If `PROFILE` is not `dev-incremental`, tell the user this skill is for Jira repos only and stop.
+- Read `PROFILE_FILE`.
 
 ## 2. Get the inputs
 From the request, find:
