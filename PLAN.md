@@ -33,3 +33,4 @@ Slice 5 left: no install for a missing tool. The skill gives the command only. T
 Slice 6 left: `review_comments` is not a `userConfig` item. `feedback` finds Hunk with `command -v`. No GitHub PR comment source.
 Slice 7 left: no `/plugin marketplace add yatesdev/claude-dev-flow` install test from GitHub. The repo must be public for it.
 Slice 8 left: no ticket made through `gh` or an MCP tool in a test. The review skill works with GitHub only (`gh pr`).
+Future: abstract the other hard-coded tools the same way. `gh pr` in `review` (code host) and `hunk` in `feedback` go to profile lines or adapters.
