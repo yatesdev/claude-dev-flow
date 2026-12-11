@@ -2,15 +2,15 @@
 name: dev-flow-ticket
 description: >-
   Draft a Jira ticket (story, task, improvement, bug, spike, epic) in the house style and create it with acli after approval. dev-incremental repos only. Use for "/dev-flow-ticket" or "write a ticket".
+allowed-tools: Bash(sh ${CLAUDE_PLUGIN_ROOT}/scripts/*)
 ---
 
 # Draft and create a Jira ticket
 
 Do the steps in sequence. Read keys and URLs from command JSON. Do not predict them.
 Do not create or change data in Jira before the user approves the draft (step 5).
-`SCRIPTS` is `../../scripts/`, relative to this skill's base directory.
 
-1. **Context.** `sh SCRIPTS/ctx.sh`. Keep `PROFILE`, `PROFILE_FILE`, `REPO_ID`, `STYLE`.
+1. **Context.** `sh ${CLAUDE_PLUGIN_ROOT}/scripts/ctx.sh`. Keep `PROFILE`, `PROFILE_FILE`, `REPO_ID`, `STYLE`.
    If `PROFILE` is not `dev-incremental`, tell the user that this skill is for Jira repos only. Stop.
    Read `PROFILE_FILE` and `style-guide.md` (same folder). The style guide gives the voice and the AC phrasing.
 2. **Inputs.** Find these in the request:
@@ -52,11 +52,10 @@ Do not create or change data in Jira before the user approves the draft (step 5)
      `/dev-flow:technical-writing-style setup <path to the ASD-STE100 PDF>`.
    - Write the summary and body to a temporary file `TEXT`. Do not read `procedure.md`.
    - Start an Agent with `model: haiku` and this prompt, with absolute paths:
-     "Read PROCEDURE and do its steps on TEXT with `DATA=${CLAUDE_PLUGIN_DATA}/ste100`,
+     "Read ${CLAUDE_PLUGIN_ROOT}/skills/technical-writing-style/procedure.md and do its steps on TEXT with `DATA=${CLAUDE_PLUGIN_DATA}/ste100`,
      `PROFILE_TERMS=${CLAUDE_PLUGIN_DATA}/profile-dev-incremental/profile-dictionary.tsv`,
      `TERMS=${CLAUDE_PLUGIN_DATA}/$REPO_ID/repo-dictionary.tsv`, `MAX=25`, `IGNORE` = "Verify that" and "TBD".
      Write the corrected text to TEXT. Return only the results that stay, each with its cause, and the term commands."
-     `PROCEDURE` is `../technical-writing-style/procedure.md`, relative to this skill's base directory.
    - Read `TEXT` and use it as the draft. Give the results that stay and the term commands.
 
    After the block, give in one line the facts that you assumed. Do not explain the style.

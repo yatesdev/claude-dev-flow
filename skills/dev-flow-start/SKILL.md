@@ -3,13 +3,14 @@ name: dev-flow-start
 description: >-
   Start work on a ticket in a new git worktree and herdr workspace (claude, git, hx, hunk tabs). Use for "/dev-flow-start", "start a worktree for API-123", "start work on issue 42", or to open a workspace for an existing worktree.
 model: sonnet
+allowed-tools: Bash(sh ${CLAUDE_PLUGIN_ROOT}/scripts/*)
 ---
 
 # Start a ticket workspace
 
-Do the steps in sequence. `SCRIPTS` is `../../scripts/`, relative to this skill's base directory.
+Do the steps in sequence.
 
-1. **Context.** `test "${HERDR_ENV:-}" = 1 && sh SCRIPTS/ctx.sh`.
+1. **Context.** `test "${HERDR_ENV:-}" = 1 && sh ${CLAUDE_PLUGIN_ROOT}/scripts/ctx.sh`.
    - Test fails: tell the user you are not in herdr. Stop.
    - Keep `ROOT`, `PROFILE`, `PROFILE_FILE`. Empty `ROOT`: not a git repo. Stop.
    - Read `PROFILE_FILE`. Its Tracker, Branch, Label, and Base sections control the steps below. Give the profile in one line.
@@ -25,7 +26,7 @@ Do the steps in sequence. `SCRIPTS` is `../../scripts/`, relative to this skill'
    - No match: `BASE` = `DEFAULT`. Tell the user. Do not ask.
    - Matches: ask with AskUserQuestion. Options: `DEFAULT` (Recommended), then a maximum of 3 matches, blockers first.
      Label: ticket key and link type. Description: last commit date.
-5. **Worktree.** `sh SCRIPTS/start.sh "$ROOT" BRANCH "$BASE" "${CLAUDE_PLUGIN_DATA}"`.
+5. **Worktree.** `sh ${CLAUDE_PLUGIN_ROOT}/scripts/start.sh "$ROOT" BRANCH "$BASE" "${CLAUDE_PLUGIN_DATA}"`.
    Keep `WT`, `BRIEF`, `BRIEF_EXISTS`, `SID`, `SESSION_FLAG`, `MB`. Tell the user each `NOTE=`.
    If it fails, show the error and stop. Do not overwrite a worktree.
 6. **Brief.** Write `$BRIEF`. If `BRIEF_EXISTS` is 1, keep it and add only new user context.
@@ -48,7 +49,7 @@ Do the steps in sequence. `SCRIPTS` is `../../scripts/`, relative to this skill'
    ## Context from the user
    <all other context the user gave for this task, verbatim>
    ```
-7. **Workspace.** `sh SCRIPTS/open.sh start "$ROOT" "$WT" "$LABEL" "$MB" "$SESSION_FLAG" "$SID" "$BRIEF"`.
+7. **Workspace.** `sh ${CLAUDE_PLUGIN_ROOT}/scripts/open.sh start "$ROOT" "$WT" "$LABEL" "$MB" "$SESSION_FLAG" "$SID" "$BRIEF"`.
    Keep `W`. If it prints `TABS=`, tell the user which tab is missing.
 8. **Report** in a maximum of 4 lines: profile, branch and base, `WT`, `BRIEF`, and:
    "If the claude tab shows a different session, run `claude --resume SID` in it. Agents view: `claude agents --cwd WT`."

@@ -4,12 +4,13 @@ description: >-
   Lint text against ASD-STE100 and correct it. "setup <pdf>" builds the STE data. "term [--profile] add|remove|list" edits a dictionary.
 disable-model-invocation: true
 argument-hint: "setup <pdf> | term [--profile] add|remove|list ... | <file or text>"
+allowed-tools: Bash(sh ${CLAUDE_PLUGIN_ROOT}/scripts/*) Bash(python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/technical-writing-style/*)
 ---
 
 # Technical writing style
 
-`TOOLS` is this skill's base directory. `DATA` is `${CLAUDE_PLUGIN_DATA}/ste100`.
-Run `sh ../../scripts/ctx.sh` (relative to `TOOLS`). Keep `ROOT`, `PROFILE`, `REPO_ID`. Empty `ROOT`: there is no repo and no `TERMS`.
+`TOOLS` is `${CLAUDE_PLUGIN_ROOT}/skills/technical-writing-style`. `DATA` is `${CLAUDE_PLUGIN_DATA}/ste100`.
+Run `sh ${CLAUDE_PLUGIN_ROOT}/scripts/ctx.sh`. Keep `ROOT`, `PROFILE`, `REPO_ID`. Empty `ROOT`: there is no repo and no `TERMS`.
 
 | Name | Path |
 |---|---|
@@ -31,10 +32,10 @@ Do not put the data in a repo. The ASD-STE100 text has copyright.
 The profile dictionary is for words of all repos of the profile. The repo dictionary is for words of one repo. A repo row overrides a profile row.
 No `--profile` and no repo: stop.
 
-- `add WORD POS STATUS [USE_INSTEAD] [NOTE]`: `python3 -I "TOOLS/terms.py" --file "TERMS" --backup "BACKUP" add WORD POS STATUS "USE_INSTEAD" "NOTE"`.
+- `add WORD POS STATUS [USE_INSTEAD] [NOTE]`: `python3 -I TOOLS/terms.py --file "TERMS" --backup "BACKUP" add WORD POS STATUS "USE_INSTEAD" "NOTE"`.
   `STATUS`: `TN` (technical noun), `TV` (technical verb), or `N` (not approved, `USE_INSTEAD` is necessary). Quote words with spaces.
-- `remove WORD [POS]`: `python3 -I "TOOLS/terms.py" --file "TERMS" --backup "BACKUP" remove WORD POS`.
-- `list`: `python3 -I "TOOLS/terms.py" --file "TERMS" list`.
+- `remove WORD [POS]`: `python3 -I TOOLS/terms.py --file "TERMS" --backup "BACKUP" remove WORD POS`.
+- `list`: `python3 -I TOOLS/terms.py --file "TERMS" list`.
 
 After `add` or `remove`: `chezmoi source-path "BACKUP" >/dev/null 2>&1 && chezmoi re-add "BACKUP"`.
 If chezmoi does not manage `BACKUP`, tell the user one time: `chezmoi add ~/.local/share/claude-dev-flow`.

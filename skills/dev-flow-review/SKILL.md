@@ -3,14 +3,15 @@ name: dev-flow-review
 description: >-
   Open a PR or ticket for review in a git worktree and herdr workspace (claude, git, hx, hunk tabs). Use for "/dev-flow-review", "review PR 123 in a worktree", or "check out API-123 for review".
 model: sonnet
+allowed-tools: Bash(sh ${CLAUDE_PLUGIN_ROOT}/scripts/*)
 ---
 
 # Start a review workspace
 
-Do the steps in sequence. `SCRIPTS` is `../../scripts/`, relative to this skill's base directory.
+Do the steps in sequence.
 Do not post comments, reviews, or approvals on the PR.
 
-1. **Context.** `test "${HERDR_ENV:-}" = 1 && sh SCRIPTS/ctx.sh`.
+1. **Context.** `test "${HERDR_ENV:-}" = 1 && sh ${CLAUDE_PLUGIN_ROOT}/scripts/ctx.sh`.
    - Test fails: tell the user you are not in herdr. Stop.
    - Keep `ROOT`, `PROFILE`, `PROFILE_FILE`. Empty `ROOT`: not a git repo. Stop.
    - Read `PROFILE_FILE`. Give the profile in one line.
@@ -28,7 +29,7 @@ Do not post comments, reviews, or approvals on the PR.
    - `KEY` = the key from the request, or the first profile key match in the title or `HEAD_REF`.
 3. **Ticket.** If there is a `KEY`, read it with the profile Tracker command. Keep summary, description, and acceptance criteria.
 4. **Worktree.** `LABEL` = `review-` + the profile Label rule on `HEAD_REF`.
-   `sh SCRIPTS/review.sh "$ROOT" HEAD_REF BASE_REF "${CLAUDE_PLUGIN_DATA}" N same`.
+   `sh ${CLAUDE_PLUGIN_ROOT}/scripts/review.sh "$ROOT" HEAD_REF BASE_REF "${CLAUDE_PLUGIN_DATA}" N same`.
    Fork PR (`isCrossRepository` true): `fork`, not `same`. No PR: no `N same`.
    - Keep `WT`, `BRIEF`, `SID`, `MB`, `CREATED_BRANCH`. Tell the user each `NOTE=`.
    - `REUSED=1`: the worktree exists. Change the brief only if the PR changed.
@@ -61,7 +62,7 @@ Do not post comments, reviews, or approvals on the PR.
    3. Then show one report: a short summary of the change, `## Correctness` (code-review), `## Over-engineering` (ponytail).
    4. Wait for my go. Do not post to the PR.
    ```
-6. **Workspace.** `sh SCRIPTS/open.sh review "$ROOT" "$WT" "$LABEL" "$MB" --session-id "$SID" "$BRIEF"`.
+6. **Workspace.** `sh ${CLAUDE_PLUGIN_ROOT}/scripts/open.sh review "$ROOT" "$WT" "$LABEL" "$MB" --session-id "$SID" "$BRIEF"`.
    Keep `W`. If it prints `TABS=`, tell the user which tab is missing.
 7. **Report** in a maximum of 4 lines: profile, PR and branch, `WT`, `BRIEF`, and:
    "If the claude tab shows a different session, run `claude --resume SID` in it. Agents view: `claude agents --cwd WT`."

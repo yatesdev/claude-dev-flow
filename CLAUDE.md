@@ -28,8 +28,9 @@ A Claude Code plugin (`dev-flow`) made of Markdown skills and profiles. Only `te
   `~/.local/share/claude-dev-flow/profile-dictionary/<name>.tsv`. Lint order: STE, then profile, then repo; a later file overrides.
 - `profiles/*.md`: per-context rules. Frontmatter `paths` globs select a profile against the repo root.
   Selection: first non-`dev-personal` profile whose glob matches, else `dev-personal` (the `"*"` fallback).
-- Skills find profiles and scripts by the relative paths `../../profiles/` and `../../scripts/` from the skill's base directory.
-  Moving any of these directories breaks this.
+- Skills call scripts as `${CLAUDE_PLUGIN_ROOT}/scripts/...` and `${CLAUDE_PLUGIN_ROOT}/skills/technical-writing-style/...`.
+  Claude Code substitutes it in skill Markdown only. `allowed-tools` pre-approves these paths. Moving the directories breaks this.
+  Scripts find `profiles/` relative to themselves.
 - Contract between skills and profiles: every profile must have the sections `Tracker`, `Branch`, `Label`, `Base`.
   `Tracker` must give a key pattern, a read command, what to keep, and related keys. A new profile needs all of these.
 - Optional profile frontmatter `writing-style: ste|none` (missing means none). `ste` makes `ticket` and `feedback` run the
