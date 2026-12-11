@@ -7,7 +7,7 @@ Claude Code plugin for a ticket workflow in git worktrees. macOS and Linux.
 | `dev-flow:dev-flow-start` | Ticket worktree and a terminal workspace (claude tab, then your tabs) |
 | `dev-flow:dev-flow-review` | PR or ticket review worktree and a terminal workspace |
 | `dev-flow:dev-flow-feedback` | Do the Hunk review comments and reply in Hunk |
-| `dev-flow:dev-flow-ticket` | Draft a Jira ticket from a style guide and create it with `acli` |
+| `dev-flow:dev-flow-ticket` | Draft a ticket from a style guide and create it in the profile tracker (Jira, GitHub, or other) |
 | `dev-flow:technical-writing-style` | Lint and correct text to ASD-STE100 Simplified Technical English |
 
 ## Install
@@ -52,7 +52,10 @@ A repo uses the first profile whose `paths` agree with its root, else `dev-perso
 Put your profiles in `~/.config/dev-flow/profiles/`. `examples/profiles/dev-jira.md` is a Jira example.
 
 `dev-flow-ticket` uses the style guide that the profile gives with `ticket-style:`, else `skills/dev-flow-ticket/style-guide.md`.
-To make a guide from your Jira tickets, do the steps in `skills/dev-flow-ticket/build-style-guide.md`.
+To make a guide from your tickets, do the steps in `skills/dev-flow-ticket/build-style-guide.md`.
+
+The profile Tracker lines give the tracker commands: `Read:`, `Create:`, `Body format:`, `Payload:`, `Key:`, `Update:`, `Search:`.
+A line can give a command (`acli`, `gh`, a different CLI) or an MCP tool. `dev-personal` uses GitHub issues. `examples/profiles/dev-jira.md` uses `acli`.
 
 ## Change the plugin
 

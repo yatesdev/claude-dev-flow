@@ -20,6 +20,12 @@ printf -- '---\nname: dev-personal\n---\n' > "$up/dev-personal.md"
 check profile-user-fallback "$(sh "$here/profile.sh" /tmp/elsewhere)" "$up/dev-personal.md"
 rm "$up/dev-personal.md"
 check repo-id "$(sh "$here/repo-id.sh" /a/b)" b-a51458f8
+for f in "$plugin"/*.md "$here"/../examples/profiles/*.md; do
+  grep -q '^- Create' "$f" || continue
+  n=$(basename "$f")
+  for k in "Body format" Key; do check "$n-has-$k" "$(grep -c "^- $k:" "$f")" 1; done
+  check "$n-format" "$(sed -n 's/^- Body format: //p' "$f" | grep -cxE 'markdown|adf|text')" 1
+done
 
 ctx=$(cd "$here" && sh "$here/ctx.sh")
 check ctx-root "$(val "$ctx" ROOT)" "$(cd "$here" && git rev-parse --path-format=absolute --git-common-dir | sed 's|/\.git$||')"

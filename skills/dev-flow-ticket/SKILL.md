@@ -1,28 +1,30 @@
 ---
 name: dev-flow-ticket
 description: >-
-  Draft a Jira ticket (story, task, improvement, bug, spike, epic) in the profile style guide and create it with acli after approval. Only for profiles with a Tracker `Create:` line. Use for "/dev-flow-ticket" or "write a ticket".
+  Draft a ticket (story, task, bug, spike, epic) in the profile style guide and create it in the profile tracker after approval. Only for profiles with a Tracker `Create:` line. Use for "/dev-flow-ticket" or "write a ticket".
 allowed-tools: Bash(sh ${CLAUDE_PLUGIN_ROOT}/scripts/*)
 ---
 
-# Draft and create a Jira ticket
+# Draft and create a ticket
 
-Do the steps in sequence. Read keys and URLs from command JSON. Do not predict them.
-Do not create or change data in Jira before the user approves the draft (step 5).
+Do the steps in sequence. Read keys and URLs from the tracker output. Do not predict them.
+Do not create or change data in the tracker before the user approves the draft (step 5).
 
 1. **Context.** `sh ${CLAUDE_PLUGIN_ROOT}/scripts/ctx.sh 'profiles=${user_config.profiles_dir}'`. Keep `PROFILE`, `PROFILE_FILE`, `REPO_ID`, `STYLE`.
    Read `PROFILE_FILE`. If its Tracker section has no `Create:` line, tell the user that this profile cannot make tickets. Stop.
+   The Tracker lines `Create:`, `Body format:`, `Payload:`, `Key:`, `Types:`, and `Update:` control steps 2 and 6.
+   A line can give a command or an MCP tool. Do what the line says.
    `GUIDE` = the profile frontmatter `ticket-style`, a path relative to the folder of `PROFILE_FILE`.
    If there is no `ticket-style`, `GUIDE` is `style-guide.md` in this folder.
    Read `GUIDE`. It gives the draft rules, the voice, the phrasing, and the `Required phrases:` line.
 2. **Inputs.** Find these in the request:
-   - Project key, or the project of a related key.
-   - Type: Improvement, Task, Bug, New Feature, SPIKE, Epic.
+   - Project, if the profile `Create:` or `Payload:` line uses one. Use the project of a related key if there is one.
+   - Type: one of the profile `Types:` line. With no `Types:` line: Task, Bug, Feature, Spike, Epic.
    - Mode: `prescriptive` or `spec` (step 3). The type does not set the mode.
    - Current state, problem, and evidence (numbers, errors, links).
    - Intent and scope: what we want, and what this ticket does not include.
    - AC inputs: the result that shows the work is complete. For `prescriptive`, the exact values.
-   - Links, parent epic.
+   - Links, parent.
    - The necessary fields that the profile Tracker section gives, with their values and defaults.
 
    Ask all blocking questions in one AskUserQuestion call, maximum 10:
@@ -50,20 +52,17 @@ Do not create or change data in Jira before the user approves the draft (step 5)
    - Read `TEXT` and use it as the draft. Give the results that stay and the term commands.
 
    After the block, give in one line the facts that you assumed. Do not explain the style.
-5. **Approval.** AskUserQuestion: "Create PROJECT TYPE ticket with NECESSARY FIELD VALUES?"
+5. **Approval.** AskUserQuestion: "Create TYPE ticket in PROJECT with NECESSARY FIELD VALUES?"
    Options: Create (Recommended), Edit (get the changes, draft again, ask again), Draft only (stop).
 6. **Create.**
-   - Change the body to ADF JSON: `{"type":"doc","version":1,"content":[...]}`.
-     Heading: `paragraph` with one `text` node, mark `strong`. Bullet: `bulletList` > `listItem` > `paragraph`.
-     Sub-bullet: a nested `bulletList` in the `listItem`. Backticks: mark `code`. Link: mark `link` with `attrs.href`.
-   - `DIR=$(mktemp -d)`. Write the ADF to `ADF="$DIR/description.json"`.
-   - `ATTRS` = the `additionalAttributes` JSON that the profile gives for the necessary field values. With no necessary fields, `{}`.
-   - Write `TICKET="$DIR/ticket.json"` with `jq`, so quotes and `&` stay valid:
-     `jq -n --arg p PROJECT --arg t TYPE --arg s "SUMMARY" --slurpfile d "$ADF" --argjson a 'ATTRS' '{projectKey:$p, type:$t, summary:$s, description:$d[0]} + if $a == {} then {} else {additionalAttributes:$a} end' > "$TICKET"`.
-   - Run the profile Tracker `Create:` command. With a parent, add `--parent PARENT`.
-     This is not tested with `--from-json`. If acli refuses it, show the error.
+   - `DIR=$(mktemp -d)`. Write the body to `BODY` in `DIR`, in the profile `Body format:`.
+     `markdown`: the body as it is, in `body.md`. `text`: the body without Markdown marks, in `body.txt`.
+     `adf`: read `adf.md` (same folder) and write the ADF JSON to `body.json`.
+   - If the profile has a `Payload:` line, make the input as it says. Use `jq` for JSON, so quotes and `&` stay valid.
+   - Do the profile `Create:` step. Give the parent as the profile says.
    - If it fails, show the error and the draft. Do not try again with a different format.
-   - Read the new key from the JSON. If the draft has `<key>`, replace it, then
-     `acli jira workitem edit --key KEY --description-file "$ADF" --yes`.
-7. **Report** in 2 lines: the key and its browse URL from the JSON, and "Start work on it: `/dev-flow-start KEY`".
+   - Get `KEY` and its URL as the profile `Key:` line says.
+   - If the draft has `<key>`, replace it with `KEY` in `BODY`. Then do the profile `Update:` step.
+     With no `Update:` line, tell the user to change `<key>` in the tracker.
+7. **Report** in 2 lines: `KEY` and its URL, and "Start work on it: `/dev-flow-start KEY`".
    Do not start it.

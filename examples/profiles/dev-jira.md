@@ -11,13 +11,21 @@ An example profile for Jira through `acli`. Copy it to your profiles folder (def
 Change `name` and the file name together. Change `paths` to the folders that contain your repos.
 Optional frontmatter: `tabs: "git=lazygit;nvim=nvim ."` gives the tabs for these repos.
 `ticket-style: ../ticket-styles/dev-jira.md` selects a ticket style guide, relative to this file.
+With a different tool, change the Tracker lines. A line can give an MCP tool, for example
+`Create: use the MCP tool that makes a Jira issue, with the project, type, summary, and BODY`.
 
 ## Tracker
 Jira, through `acli`.
 - Key pattern: `[A-Z]+-[0-9]+` (example: `ABC-123`).
 - Read: `acli jira workitem view KEY --fields summary,description,status,issuetype,issuelinks,parent --json`
-- Create (dev-flow-ticket only): `acli jira workitem create --from-json "$TICKET" --json`.
-  `$TICKET` has `projectKey`, `type`, `summary`, `description` (ADF), and `additionalAttributes`.
+- Create (dev-flow-ticket only): `acli jira workitem create --from-json "$TICKET" --json`. With a parent, add `--parent PARENT`.
+- Body format: adf
+- Types: Story, Task, Bug, Epic.
+- Payload: `ATTRS` = the `additionalAttributes` JSON for the necessary fields, else `{}`. `TICKET="$DIR/ticket.json"`:
+  `jq -n --arg p PROJECT --arg t TYPE --arg s "SUMMARY" --slurpfile d "$BODY" --argjson a 'ATTRS' '{projectKey:$p, type:$t, summary:$s, description:$d[0]} + if $a == {} then {} else {additionalAttributes:$a} end' > "$TICKET"`.
+- Key: the new key and its browse URL, from the JSON output.
+- Update: `acli jira workitem edit --key KEY --description-file "$BODY" --yes`.
+- Search (style guide): `acli jira workitem search --jql "reporter = currentUser() ORDER BY created DESC" --fields "key,issuetype,summary,description" --paginate --json`.
 - Required on create: none. If your Jira has a required custom field, give its ID, its values, the default for each project,
   and its `additionalAttributes` JSON (example: `{"customfield_10000": [{"value": "Team A"}]}`).
 - Keep: `.fields.summary`, `.fields.description`, acceptance criteria from the description, `.fields.parent.key`.

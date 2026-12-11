@@ -12,6 +12,7 @@ Other users can use dev-flow. They set tools, tabs, profiles, and OS at the firs
 - Profile lookup: `profiles_dir` first, then the plugin `profiles/`. A user file with the same name replaces the plugin file.
 - `scripts/ctx.sh` prints `KEY=VALUE` lines. A new key adds a line. Keys do not change their names.
 - Backup folder: `${XDG_DATA_HOME:-$HOME/.local/share}/claude-dev-flow`.
+- Tracker lines for tickets: `Create:`, `Body format:` (markdown, adf, text), `Key:`, optional `Payload:`, `Types:`, `Update:`, `Search:`. A line can name a command or an MCP tool.
 
 # Slices
 <!-- [x] done, [>] current, [ ] next -->
@@ -22,6 +23,7 @@ Other users can use dev-flow. They set tools, tabs, profiles, and OS at the firs
 5. [x] macOS and Linux: `sha1sum` and UUID alternatives, a check for missing tools, install commands for each OS
 6. [x] Review and feedback tools: the profile gives the review steps. `feedback` stops if Hunk is not installed
 7. [x] Backup copies and plugin data: XDG backup folder, `backup_sync`, neutral manifests, README install steps
+8. [x] Ticket create and search come from the profile. `acli` and Jira are not necessary
 
 # Handoff
 Slice 1 left: no Rex adapter. Nobody made sure that its CLI is correct. The herdr adapter has no test, because a test must have a live herdr session.
@@ -30,3 +32,4 @@ Slice 4 left: no test makes a ticket. Nobody made sure that `acli` accepts a tic
 Slice 5 left: no install for a missing tool. The skill gives the command only. Tests ran on macOS, Debian (dash), and Alpine (BusyBox).
 Slice 6 left: `review_comments` is not a `userConfig` item. `feedback` finds Hunk with `command -v`. No GitHub PR comment source.
 Slice 7 left: no `/plugin marketplace add yatesdev/claude-dev-flow` install test from GitHub. The repo must be public for it.
+Slice 8 left: no ticket made through `gh` or an MCP tool in a test. The review skill works with GitHub only (`gh pr`).
