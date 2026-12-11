@@ -1,12 +1,7 @@
 ---
 name: dev-flow-review
 description: >-
-  Review a PR or ticket: fetch its branch into a git worktree under
-  <repo>/.claude/worktrees/review-* and open it as a herdr workspace with four tabs:
-  claude (seeded with a review brief), git (lazygit), hx, and hunk (PR diff). Ticket
-  source comes from the dev-flow profile for the repo. Use when the user runs
-  "/dev-flow-review", asks to "review PR 123 in a worktree", "check out API-123 for
-  review", or gives a PR or ticket and asks for a review workspace.
+  Open a PR or ticket for review in a git worktree and herdr workspace (claude, git, hx, hunk tabs). Use for "/dev-flow-review", "review PR 123 in a worktree", or "check out API-123 for review".
 model: sonnet
 ---
 

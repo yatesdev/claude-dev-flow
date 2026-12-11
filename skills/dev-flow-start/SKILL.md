@@ -1,13 +1,7 @@
 ---
 name: dev-flow-start
 description: >-
-  Start work on a ticket: create a git worktree under <repo>/.claude/worktrees/ and open
-  it as a herdr workspace with four tabs: claude (seeded with a ticket brief), git
-  (lazygit), hx, and hunk (branch diff). Ticket source and branch rules come from the
-  dev-flow profile for the repo (dev-incremental: Jira; dev-personal: GitHub issue or
-  none). Also opens a workspace for an existing worktree. Use when the user runs
-  "/dev-flow-start", asks to "start a worktree for TICKET", "spin up a workspace for
-  API-123", "start work on issue 42", or gives a ticket and asks for a new workspace.
+  Start work on a ticket in a new git worktree and herdr workspace (claude, git, hx, hunk tabs). Use for "/dev-flow-start", "start a worktree for API-123", "start work on issue 42", or to open a workspace for an existing worktree.
 model: sonnet
 ---
 

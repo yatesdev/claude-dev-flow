@@ -1,12 +1,7 @@
 ---
 name: dev-flow-ticket
 description: >-
-  Draft a Jira ticket (story, task, improvement, bug, spike, epic) in myates's house
-  style, then create it with acli after the user approves. Two AC modes: "prescriptive"
-  (concrete implementation AC) and "spec" (outcome-level AC, implementation left open).
-  Only for repos on the dev-incremental profile. Use when the user runs
-  "/dev-flow-ticket", asks to write, draft, or create a ticket, story, bug report,
-  spike, or epic, or wants a ticket before "/dev-flow-start".
+  Draft a Jira ticket (story, task, improvement, bug, spike, epic) in the house style and create it with acli after approval. dev-incremental repos only. Use for "/dev-flow-ticket" or "write a ticket".
 ---
 
 # Draft and create a Jira ticket

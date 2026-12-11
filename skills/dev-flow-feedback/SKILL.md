@@ -1,9 +1,7 @@
 ---
 name: dev-flow-feedback
 description: >-
-  Read new review comments from the user's Hunk session and act on them, then reply in
-  Hunk. Use when the user runs "/dev-flow-feedback", says "check hunk", "check my review
-  comments", "address the feedback", or asks you to act on Hunk comments.
+  Do the review comments from the Hunk session, then reply in Hunk. Use for "/dev-flow-feedback", "check hunk", or "address the feedback".
 ---
 
 # Act on review feedback

@@ -1,10 +1,7 @@
 ---
 name: technical-writing-style
 description: >-
-  Lint prose against ASD-STE100 Simplified Technical English and correct it. Run with
-  "setup <pdf>" one time to build the STE data from the ASD-STE100 PDF. Run with
-  "term [--profile] add|remove|list" to edit the dictionary of the current repo or of its
-  profile. Run with a file path or text to correct that text.
+  Lint text against ASD-STE100 and correct it. "setup <pdf>" builds the STE data. "term [--profile] add|remove|list" edits a dictionary.
 disable-model-invocation: true
 argument-hint: "setup <pdf> | term [--profile] add|remove|list ... | <file or text>"
 ---
