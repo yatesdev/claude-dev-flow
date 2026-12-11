@@ -7,6 +7,7 @@ description: >-
   source comes from the dev-flow profile for the repo. Use when the user runs
   "/dev-flow-review", asks to "review PR 123 in a worktree", "check out API-123 for
   review", or gives a PR or ticket and asks for a review workspace.
+model: sonnet
 ---
 
 # Start a review workspace

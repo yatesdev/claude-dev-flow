@@ -8,6 +8,7 @@ description: >-
   none). Also opens a workspace for an existing worktree. Use when the user runs
   "/dev-flow-start", asks to "start a worktree for TICKET", "spin up a workspace for
   API-123", "start work on issue 42", or gives a ticket and asks for a new workspace.
+model: sonnet
 ---
 
 # Start a ticket workspace
