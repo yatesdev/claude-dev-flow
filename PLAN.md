@@ -25,7 +25,15 @@ Other users can use dev-flow. They set tools, tabs, profiles, and OS at the firs
 6. [x] Review and feedback tools: the profile gives the review steps. `feedback` stops if Hunk is not installed
 7. [x] Backup copies and plugin data: XDG backup folder, `backup_sync`, neutral manifests, README install steps
 8. [x] Ticket create and search come from the profile. `acli` and Jira are not necessary
-9. [>] Profile-pack mixin: a team plugin gives profiles, style guides, and dictionaries. A repo turns it on with `enabledPlugins`
+9. [>] Remote name from the profile: a `Remote:` line, default `origin`, in `start.sh`, `review.sh`, and the skill `fetch` calls
+10. [ ] Profile contract version: frontmatter `contract: 1`. `ctx.sh` stops on a version that it does not know
+11. [ ] Profile-pack mixin: a team plugin gives profiles, style guides, and dictionaries. A repo turns it on with `enabledPlugins`
+12. [ ] Code host from the profile: `Host` lines for the PR list and view in `review`. GitLab (`glab`) works
+13. [ ] Feedback source adapter: `scripts/comments-<name>.sh list|reply`. Hunk and GitHub PR review comments
+14. [ ] zellij terminal adapter: `scripts/mux-zellij.sh`, and `zellij` in the `mux` options
+15. [ ] Profile setup skill: asks for the tracker and branch style, writes a profile to `profiles_dir`, checks the contract
+16. [ ] Cleanup skill: after a merge, removes the workspace, worktree, local branch, and brief
+17. [ ] Skill evals with `claude plugin eval`: ticket create, first-use setup, and start with a fake tracker
 
 # Handoff
 Slice 1 left: no Rex adapter. Nobody made sure that its CLI is correct. The herdr adapter has no test, because a test must have a live herdr session.
@@ -35,4 +43,4 @@ Slice 5 left: no install for a missing tool. The skill gives the command only. T
 Slice 6 left: `review_comments` is not a `userConfig` item. `feedback` finds Hunk with `command -v`. No GitHub PR comment source.
 Slice 7 left: no `/plugin marketplace add yatesdev/claude-dev-flow` install test from GitHub. The repo must be public for it.
 Slice 8 left: no ticket made through `gh` or an MCP tool in a test. The review skill works with GitHub only (`gh pr`).
-Future: abstract the other hard-coded tools the same way. `gh pr` in `review` (code host) and `hunk` in `feedback` go to profile lines or adapters.
+Future: slices 12 and 13 abstract `gh pr` and Hunk. Other fixed tools go to profile lines or adapters the same way.
