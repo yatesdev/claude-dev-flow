@@ -13,7 +13,8 @@ A Claude Code plugin (`dev-flow`) made of Markdown skills and profiles. Only `te
 ## Architecture
 
 - `skills/*/SKILL.md`: the five skills. `start` and `review` are step-by-step shell runbooks; `feedback` is a short Hunk loop;
-  `ticket` drafts a Jira ticket from `style-guide.md` and creates it after approval.
+  `ticket` drafts a Jira ticket from the profile `ticket-style:` guide (default `style-guide.md`) and creates it after approval.
+  `build-style-guide.md` tells a user how to make a guide from their Jira history.
 - `skills/technical-writing-style/`: STE lint and correction. `SKILL.md` has `disable-model-invocation: true`, so the Skill tool
   refuses it. Other skills read `../technical-writing-style/procedure.md` and pass `DATA`, `PROFILE_TERMS`, `TERMS`, `TEXT`, `MAX`, `IGNORE` to it.
   Callers: `ticket` (summary and body before approval), `feedback` (reply summaries before posting).
@@ -71,7 +72,8 @@ A Claude Code plugin (`dev-flow`) made of Markdown skills and profiles. Only `te
   Claude Code substitutes `${CLAUDE_PLUGIN_DATA}` in skill Markdown only; it is not an env var in Bash.
   `claude plugin uninstall` deletes it unless `--keep-data` is given.
 - Hunk tab diffs from the merge-base with the base ref, so stacked branches show only their own changes.
-- `ticket` runs only on `dev-incremental`. Its create command is the Tracker `Create:` line, which other profiles do not need.
+- `ticket` runs only on a profile with a Tracker `Create:` line. Necessary fields and their `additionalAttributes` come from
+  the profile. The guide gives a `Required phrases:` line, which `ticket` gives to the STE procedure as `IGNORE`.
   It sends the description as ADF JSON, because `acli` reads plain text or ADF, not Markdown.
 
 ## Writing style for skills and profiles
