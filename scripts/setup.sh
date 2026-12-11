@@ -3,7 +3,8 @@ has() { command -v "$1" >/dev/null; }
 first() { for t in "$@"; do has "$t" && { echo "$t"; return; }; done; }
 if [ "${HERDR_ENV:-}" = 1 ]; then mux=herdr
 elif [ -n "${TMUX:-}" ]; then mux=tmux
-else mux=$(first herdr tmux); mux=${mux:-none}
+elif [ -n "${ZELLIJ:-}" ]; then mux=zellij
+else mux=$(first herdr tmux zellij); mux=${mux:-none}
 fi
 tabs=
 g=$(first lazygit gitui tig); [ -z "$g" ] || tabs="$tabs;git=$g"

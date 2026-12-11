@@ -25,6 +25,7 @@ while IFS= read -r spec; do
 done <<EOF
 $specs
 EOF
+sh "$m" start "$w"
 [ "$mode" = review ] || sh "$m" focus "$w"
 echo "W=$w"
 got=$(sh "$m" tabs "$w")

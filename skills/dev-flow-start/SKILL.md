@@ -1,7 +1,7 @@
 ---
 name: dev-flow-start
 description: >-
-  Start work on a ticket in a new git worktree and terminal workspace, herdr or tmux (claude, git, hx, hunk tabs). Use for "/dev-flow-start", "start a worktree for API-123", "start work on issue 42", or to open a workspace for an existing worktree.
+  Start work on a ticket in a new git worktree and terminal workspace, herdr, tmux, or zellij (claude, git, hx, hunk tabs). Use for "/dev-flow-start", "start a worktree for API-123", "start work on issue 42", or to open a workspace for an existing worktree.
 model: sonnet
 allowed-tools: Bash(sh ${CLAUDE_PLUGIN_ROOT}/scripts/*)
 ---

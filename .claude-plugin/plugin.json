@@ -13,6 +13,7 @@
       "options": [
         "herdr",
         "tmux",
+        "zellij",
         "none"
       ],
       "required": true

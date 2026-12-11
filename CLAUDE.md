@@ -45,7 +45,9 @@ A Claude Code plugin (`dev-flow`) made of Markdown skills and profiles. Only `te
 - `start` and `review` repeat the same environment check (step 1). Change both together.
 - Fixed shell work is in scripts, so the model makes fewer calls: `start.sh` and `review.sh` create the worktree and
   print `WT BRIEF SID MB`; `open.sh <MUX> start|review` opens the workspace and tabs. The model only decides and writes the brief.
-- Terminal tools are adapters: `scripts/mux-<name>.sh check|open|tab|focus|tabs|remove`. `open.sh` uses them. With `none`, it prints `RUN=` and `TAB=` lines.
+- Terminal tools are adapters: `scripts/mux-<name>.sh check|open|tab|start|focus|tabs|remove`. `open.sh` runs `start` after
+  the last `tab`. An adapter can ignore a verb. zellij makes the session at `start`, from one layout, because a background
+  zellij session with no client does not add tabs. `open.sh` uses them. With `none`, it prints `RUN=` and `TAB=` lines.
   A new tool needs one adapter file and an entry in the `mux` `options` in `plugin.json`.
 - User values are `userConfig` in `plugin.json`. Skills give `'${user_config.KEY}'` to scripts in single quotation marks.
   If the user did not set a value, the text stays `${user_config.KEY}`. In double quotation marks, Bash gives an error for it.

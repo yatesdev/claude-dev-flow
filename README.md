@@ -19,7 +19,7 @@ In Claude Code:
 /plugin install dev-flow@dev-flow
 ```
 
-The install dialog asks for the terminal tool (`herdr`, `tmux`, or `none`). To change the values after the install:
+The install dialog asks for the terminal tool (`herdr`, `tmux`, `zellij`, or `none`). To change the values after the install:
 `/plugin configure dev-flow@dev-flow`.
 
 From a shell, `claude plugin install` does not show the dialog. Give the values with `--config`:
@@ -37,7 +37,7 @@ The default tabs use `lazygit`, `hx`, and `hunk`. Change the `tabs` value to use
 
 | Option | Values |
 |---|---|
-| `mux` | `herdr`, `tmux`, `none` (prints the commands) |
+| `mux` | `herdr`, `tmux`, `zellij`, `none` (prints the commands) |
 | `tabs` | `label=command` pairs, with `;` between them. `{mb}` is the merge-base. Default: `git=lazygit;hx=hx .;hunk=hunk diff {mb} --watch` |
 | `profiles_dir` | Your profiles folder. Default: `~/.config/dev-flow/profiles` |
 | `backup_sync` | `none`, `chezmoi` (re-adds the dictionary copies) |

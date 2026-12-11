@@ -2,12 +2,12 @@
 Other users can use dev-flow. They set tools, tabs, profiles, and OS at the first install, not in the code.
 
 # Contracts
-- `userConfig` items: `mux` (herdr, tmux, none. Rex comes with its adapter), `tabs`, `profiles_dir`, `backup_sync` (none, chezmoi).
+- `userConfig` items: `mux` (herdr, tmux, zellij, none. Rex comes with its adapter), `tabs`, `profiles_dir`, `backup_sync` (none, chezmoi).
 - `mux` is necessary and has no default. Thus `/plugin install` shows the dialog.
 - `tabs` is one string: `label=cmd;label=cmd`. `{mb}` is the merge-base. The `claude` tab is always first. Values cannot contain `'`.
 - Tabs order: `${CLAUDE_PLUGIN_DATA}/<REPO_ID>/tabs`, then profile frontmatter `tabs:`, then `userConfig.tabs`, then the built-in default.
 - Skills give `'${user_config.KEY}'` to scripts in single quotation marks. If the user did not set a value, the text stays `${user_config.KEY}`. Scripts read it as no value.
-- Mux adapter: `scripts/mux-<name>.sh check|open|tab|focus|tabs|remove`. `open ROOT WT LABEL FOCUS CMD` prints the workspace ID. `remove W WT`.
+- Mux adapter: `scripts/mux-<name>.sh check|open|tab|start|focus|tabs|remove`. `open ROOT WT LABEL FOCUS CMD` prints the workspace ID. `remove W WT`.
 - `scripts/setup.sh` finds the installed tools. It prints JSON for `claude plugin configure dev-flow@dev-flow --values-stdin`. Each slice adds its item.
 - Profile frontmatter keys: `name`, `paths`, `contract: 1`, and optional `writing-style`, `tabs`, `ticket-style`, `remote` (default `origin`), `dictionary`.
 - Profile lookup: `profiles_dir` first, then the plugin `profiles/`. A user file with the same name replaces the plugin file.
@@ -33,8 +33,8 @@ Other users can use dev-flow. They set tools, tabs, profiles, and OS at the firs
 11. [x] Profile-pack mixin: a team plugin gives profiles, style guides, and dictionaries. A repo turns it on with `enabledPlugins`
 12. [x] Code host from the profile: `Host` lines for the PR list and view in `review`. GitLab (`glab`) works
 13. [x] Feedback source adapter: `scripts/comments-<name>.sh list|reply`. Hunk and GitHub PR review comments
-14. [>] zellij terminal adapter: `scripts/mux-zellij.sh`, and `zellij` in the `mux` options
-15. [ ] Profile setup skill: asks for the tracker and branch style, writes a profile to `profiles_dir`, checks the contract
+14. [x] zellij terminal adapter: `scripts/mux-zellij.sh`, and `zellij` in the `mux` options
+15. [>] Profile setup skill: asks for the tracker and branch style, writes a profile to `profiles_dir`, checks the contract
 16. [ ] Cleanup skill: after a merge, removes the workspace, worktree, local branch, and brief
 17. [ ] Skill evals with `claude plugin eval`: ticket create, first-use setup, and start with a fake tracker
 
@@ -50,3 +50,4 @@ Future: slices 12 and 13 abstract `gh pr` and Hunk. Other fixed tools go to prof
 Slice 11 left: `ctx.sh` runs `claude plugin list` each time (0.6s). For a pack change, update the plugin, because `installPath` is the cache copy.
 Slice 12 left: no test of the GitLab example on a GitLab server. `glab` flags are from v1.40.
 Slice 13 left: GitHub replies go only to top-level comments (the API has no reply to a reply). No GitLab comment source.
+Slice 14 left: zellij had tests in Docker only (zellij 0.46.1, Debian). The tab commands run in `sh -c`, not in the login shell.

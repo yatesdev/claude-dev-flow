@@ -1,7 +1,7 @@
 ---
 name: dev-flow-review
 description: >-
-  Open a PR or ticket for review in a git worktree and terminal workspace, herdr or tmux (claude, git, hx, hunk tabs). Use for "/dev-flow-review", "review PR 123 in a worktree", or "check out API-123 for review".
+  Open a PR or ticket for review in a git worktree and terminal workspace, herdr, tmux, or zellij (claude, git, hx, hunk tabs). Use for "/dev-flow-review", "review PR 123 in a worktree", or "check out API-123 for review".
 model: sonnet
 allowed-tools: Bash(sh ${CLAUDE_PLUGIN_ROOT}/scripts/*)
 ---

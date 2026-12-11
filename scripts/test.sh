@@ -45,6 +45,7 @@ check ctx-tabs-user "$(val "$(cd / && sh "$here/ctx.sh" tabs=a=b)" TABS)" a=b
 check ctx-missing "$(val "$(cd / && sh "$here/ctx.sh" mux=nomux0 'tabs=x=nocmd0 .;y=git log')" MISSING)" "nomux0 nocmd0"
 check setup-herdr "$(HERDR_ENV=1 sh "$here/setup.sh" | jq -r .mux)" herdr
 check setup-tmux "$(HERDR_ENV='' TMUX=x sh "$here/setup.sh" | jq -r .mux)" tmux
+check setup-zellij "$(HERDR_ENV='' TMUX='' ZELLIJ=0 sh "$here/setup.sh" | jq -r .mux)" zellij
 
 g init -q "$tmp/origin"
 g -C "$tmp/origin" commit -q --allow-empty -m one
@@ -128,5 +129,17 @@ if command -v tmux >/dev/null; then
   mt remove "$w" "$wt"
   check tmux-removed "$([ -e "$wt" ] && echo 1 || echo 0)" 0
   env -u TMUX TMUX_TMPDIR="$tmp" tmux kill-server 2>/dev/null || true
+fi
+if command -v zellij >/dev/null; then
+  g -C "$tmp/repo" worktree add -q "$tmp/zwt" -b zj
+  mz() { env -u ZELLIJ sh "$here/mux-zellij.sh" "$@"; }
+  w=$(mz open "$tmp/repo" "$tmp/zwt" "API-2.b" 0 "pwd > $tmp/zc")
+  mz tab "$w" "$tmp/zwt" git true
+  mz start "$w"
+  check zellij-tabs "$(mz tabs "$w")" "claude git "
+  i=0; until [ -s "$tmp/zc" ] || [ $i -ge 50 ]; do sleep 0.1; i=$((i + 1)); done
+  check zellij-cwd "$(cat "$tmp/zc")" "$tmp/zwt"
+  mz remove "$w" "$tmp/zwt"
+  check zellij-removed "$([ -e "$tmp/zwt" ] && echo 1 || echo 0)" 0
 fi
 echo ok
