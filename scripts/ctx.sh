@@ -13,6 +13,8 @@ done
 root=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null | sed 's|/\.git$||')
 file=$(sh "$here/profile.sh" "$root" ${profiles:+"$profiles"})
 front() { awk -v k="$1:" '/^---$/ { n++; next } n == 1 && $1 == k { sub(/^[^:]*: */, ""); gsub(/^"|"$/, ""); print }' "$file"; }
+contract=$(front contract)
+[ "${contract:-1}" = 1 ] || { echo "$file has contract $contract. This plugin knows contract 1." >&2; exit 1; }
 style=$(front writing-style)
 repo_id=$([ -n "$root" ] && sh "$here/repo-id.sh" "$root")
 repo_tabs=$([ -n "$data" ] && [ -n "$repo_id" ] && head -1 "$data/$repo_id/tabs" 2>/dev/null)

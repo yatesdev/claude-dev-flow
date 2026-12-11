@@ -11,7 +11,7 @@ allowed-tools: Bash(sh ${CLAUDE_PLUGIN_ROOT}/scripts/*)
 Do the steps in sequence.
 Do not post comments, reviews, or approvals on the PR.
 
-1. **Context.** `sh ${CLAUDE_PLUGIN_ROOT}/scripts/ctx.sh 'mux=${user_config.mux}' 'tabs=${user_config.tabs}' 'profiles=${user_config.profiles_dir}' "data=${CLAUDE_PLUGIN_DATA}"`. Do not remove the single quotation marks.
+1. **Context.** `sh ${CLAUDE_PLUGIN_ROOT}/scripts/ctx.sh 'mux=${user_config.mux}' 'tabs=${user_config.tabs}' 'profiles=${user_config.profiles_dir}' "data=${CLAUDE_PLUGIN_DATA}"`. Do not remove the single quotation marks. If it gives an error, show the error. Stop.
    - If `MUX` has no value, this is the first use. `sh ${CLAUDE_PLUGIN_ROOT}/scripts/setup.sh` gives the values that it found, in JSON. Show them.
      Ask with AskUserQuestion: Keep (Recommended), Change (the user gives the values), Only this time.
      Keep or Change: `printf '%s' 'JSON' | claude plugin configure dev-flow@dev-flow --values-stdin`.

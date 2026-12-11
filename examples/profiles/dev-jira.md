@@ -1,5 +1,6 @@
 ---
 name: dev-jira
+contract: 1
 paths:
   - ~/development/work/**
 writing-style: none

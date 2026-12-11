@@ -24,6 +24,7 @@ for f in "$plugin"/*.md "$here"/../examples/profiles/*.md; do
   grep -q '^- Create' "$f" || continue
   n=$(basename "$f")
   for k in "Body format" Key; do check "$n-has-$k" "$(grep -c "^- $k:" "$f")" 1; done
+  check "$n-contract" "$(grep -c '^contract: 1$' "$f")" 1
   check "$n-format" "$(sed -n 's/^- Body format: //p' "$f" | grep -cxE 'markdown|adf|text')" 1
 done
 
@@ -47,6 +48,9 @@ g -C "$tmp/origin" commit -q --allow-empty -m two
 g -C "$tmp/repo" fetch -q upstream
 
 out=$(cd "$tmp/repo" && sh "$here/ctx.sh" tabs=a=b "profiles=$up")
+printf -- '---\nname: newer\ncontract: 2\npaths:\n  - %s/repo\n---\n' "$tmp" > "$up/newer.md"
+check ctx-contract "$(cd "$tmp/repo" && sh "$here/ctx.sh" "profiles=$up" >/dev/null 2>&1 && echo 0 || echo 1)" 1
+rm "$up/newer.md"
 check ctx-profile "$(val "$out" PROFILE) $(val "$out" TABS) $(val "$out" REMOTE)" "work x=y upstream"
 
 out=$(sh "$here/start.sh" "$tmp/repo" feature/API-1-a main "$tmp/data")

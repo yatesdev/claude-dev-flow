@@ -1,5 +1,6 @@
 ---
 name: dev-personal
+contract: 1
 paths:
   - "*"
 ---

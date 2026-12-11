@@ -10,7 +10,7 @@ allowed-tools: Bash(sh ${CLAUDE_PLUGIN_ROOT}/scripts/*) Bash(python3 -I ${CLAUDE
 # Technical writing style
 
 `TOOLS` is `${CLAUDE_PLUGIN_ROOT}/skills/technical-writing-style`. `DATA` is `${CLAUDE_PLUGIN_DATA}/ste100`.
-Run `sh ${CLAUDE_PLUGIN_ROOT}/scripts/ctx.sh 'profiles=${user_config.profiles_dir}'`. Keep `ROOT`, `PROFILE`, `REPO_ID`. Empty `ROOT`: there is no repo and no `TERMS`.
+Run `sh ${CLAUDE_PLUGIN_ROOT}/scripts/ctx.sh 'profiles=${user_config.profiles_dir}'`. If it gives an error, show the error. Stop. Keep `ROOT`, `PROFILE`, `REPO_ID`. Empty `ROOT`: there is no repo and no `TERMS`.
 
 | Name | Path |
 |---|---|

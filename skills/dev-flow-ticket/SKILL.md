@@ -10,7 +10,7 @@ allowed-tools: Bash(sh ${CLAUDE_PLUGIN_ROOT}/scripts/*)
 Do the steps in sequence. Read keys and URLs from the tracker output. Do not predict them.
 Do not create or change data in the tracker before the user approves the draft (step 5).
 
-1. **Context.** `sh ${CLAUDE_PLUGIN_ROOT}/scripts/ctx.sh 'profiles=${user_config.profiles_dir}'`. Keep `PROFILE`, `PROFILE_FILE`, `REPO_ID`, `STYLE`.
+1. **Context.** `sh ${CLAUDE_PLUGIN_ROOT}/scripts/ctx.sh 'profiles=${user_config.profiles_dir}'`. If it gives an error, show the error. Stop. Keep `PROFILE`, `PROFILE_FILE`, `REPO_ID`, `STYLE`.
    Read `PROFILE_FILE`. If its Tracker section has no `Create:` line, tell the user that this profile cannot make tickets. Stop.
    The Tracker lines `Create:`, `Body format:`, `Payload:`, `Key:`, `Types:`, and `Update:` control steps 2 and 6.
    A line can give a command or an MCP tool. Do what the line says.
