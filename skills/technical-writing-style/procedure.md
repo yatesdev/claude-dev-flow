@@ -23,19 +23,20 @@ If `DATA/dictionary.tsv` is not available, stop. Tell the user to do
 
 ## 2. Lint
 
-Run `python3 -I "TOOLS/lint.py" --data "DATA" --terms "PROFILE_TERMS" --terms "TERMS" --max-words MAX "TEXT"`.
+Run `python3 -I "TOOLS/lint.py" --explain --data "DATA" --terms "PROFILE_TERMS" --terms "TERMS" --max-words MAX "TEXT"`.
 Keep this order: the last `--terms` file overrides the files before it.
 Add `--ignore "PHRASE"` one time for each phrase in `IGNORE`. The lint gives no results for these phrases.
 If there is no `TERMS`, do not use `--terms`. The lint skips a `TERMS` file that is not available.
 Each output line is one result, with tab characters between the fields: line, type, word, alternative.
+After the results, `entry` lines give the full dictionary entry with examples, and `rule` lines give the rules that the results cite.
+Use these lines. Do not run `grep` for the same data.
 Exit code 0 shows that there are no results, or only `unknown` results.
 
 ## 3. Correct
 
 Correct each result as its type shows:
 - `not-approved`: The result gives the part of speech that is not approved. If the text uses the word as a different part of speech,
-  do as for `unknown`. If not, use an alternative. To see the full entry and its examples, run
-  `grep -i -P '^WORD\t' "DATA/dictionary.tsv"`. If no word-for-word replacement is correct, write a different sentence (rule 9.1).
+  do as for `unknown`. If not, use an alternative. The `entry` lines give the examples. If no word-for-word replacement is correct, write a different sentence (rule 9.1).
 - `tn-only`: Keep the word only if it is a technical noun or a technical verb. If not, use an alternative.
 - `pos`: The word is approved only as the given part of speech. If the text uses it as a different part of speech, replace it.
 - `form`: Use a verb form that the dictionary gives, or write a different sentence.
@@ -44,15 +45,15 @@ Correct each result as its type shows:
 - `contraction`: Write the words in full.
 - `unknown`: Keep the word if it is a technical noun or a technical verb (rules 1.5, 1.12). If not, replace it with an approved word.
 
-To read a rule, run `grep '^R5.1 ' "DATA/rules.md"`. For the full rule and its examples, run
-`awk '/^## R5.1 /,/^## R5.2 /' "DATA/rules-detail.md"`. Read only the rules that a result gives.
+Use the `rule` lines. Only if a rule is not clear, read its full text and examples with
+`awk '/^## R5.1 /,/^## R5.2 /' "DATA/rules-detail.md"`.
 
 Do not change code, commands, identifiers, text in quotation marks, names, ticket keys, or URLs.
 Do not change the meaning. If a correction changes the meaning, keep the initial text and tell the user.
 
 ## 4. Lint again
 
-Do step 2 again. Do steps 3 and 4 a maximum of two times.
+Do step 2 again one time, without `--explain`. Correct the results that are not `unknown`. Do not lint a third time.
 Then give the corrected text. Give the results that stay, and the cause for each.
 
 If you kept an `unknown` word because it is a technical noun or verb, give the user the command to add it.

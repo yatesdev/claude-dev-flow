@@ -163,6 +163,21 @@ def lint(lines, ok, bad, max_words, ignore=()):
     return out
 
 
+def explain(data, rows):
+    words = {r[2] for r in rows if r[1] in ('not-approved', 'pos', 'tn-only')}
+    with open(os.path.join(data, 'dictionary.tsv')) as f:
+        for line in f:
+            if line.split('\t', 1)[0].lower() in words:
+                print('entry\t' + line.rstrip('\n'))
+    codes = {c for r in rows for c in re.findall(r'R\d+\.\d+', r[3])}
+    path = os.path.join(data, 'rules.md')
+    if codes and os.path.exists(path):
+        with open(path) as f:
+            for line in f:
+                if line.split(' ', 1)[0] in codes:
+                    print('rule\t' + line.rstrip('\n'))
+
+
 def main():
     ap = argparse.ArgumentParser(description='Lint prose against ASD-STE100.')
     ap.add_argument('--data', required=True)
@@ -170,6 +185,8 @@ def main():
                     help='profile or repo dictionary; repeatable, a later file overrides; a missing file is skipped')
     ap.add_argument('--max-words', type=int, default=25)
     ap.add_argument('--ignore', action='append', default=[], help='phrase the house style requires; repeatable')
+    ap.add_argument('--explain', action='store_true',
+                    help='after the results, print the dictionary entries and rule lines that they cite')
     ap.add_argument('file', nargs='?')
     a = ap.parse_args()
     ok, bad = load(a.data)
@@ -188,6 +205,8 @@ def main():
             rows.append(r)
     for r in sorted(rows, key=lambda r: r[0]):
         print('\t'.join(map(str, r)))
+    if a.explain:
+        explain(a.data, rows)
     sys.exit(1 if any(r[1] != 'unknown' for r in rows) else 0)
 
 

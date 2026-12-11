@@ -28,6 +28,8 @@ def lint(text, *args, terms=None, profile=None):
     with tempfile.TemporaryDirectory() as d:
         with open(os.path.join(d, 'dictionary.tsv'), 'w') as f:
             f.write(FIXTURE)
+        with open(os.path.join(d, 'rules.md'), 'w') as f:
+            f.write('# rules\nR8.1 No semicolons.\nR4.2 Write in full.\n')
         for name, body in (('repo.tsv', terms), ('profile.tsv', profile)):
             if body:
                 with open(os.path.join(d, name), 'w') as f:
@@ -108,6 +110,11 @@ def test():
     assert ('1', 'not-approved', 'job') in rows and 'TASK (n)' in out, out
     _, rows, out = lint('Remove the screw.\n', '--terms', '/nonexistent.tsv')
     assert not rows, out
+
+    _, _, out = lint('Utilize the screw; now.\n', '--explain')
+    assert 'entry\tutilize\tv\tN\t\tUSE (v)' in out, out
+    assert 'rule\tR8.1 No semicolons.' in out, out
+    assert not any(l.startswith('entry\tscrew') for l in out.splitlines()), out
 
 
 def terms(*args):
