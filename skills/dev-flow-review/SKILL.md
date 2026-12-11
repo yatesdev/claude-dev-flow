@@ -1,7 +1,7 @@
 ---
 name: dev-flow-review
 description: >-
-  Open a PR or ticket for review in a git worktree and herdr workspace (claude, git, hx, hunk tabs). Use for "/dev-flow-review", "review PR 123 in a worktree", or "check out API-123 for review".
+  Open a PR or ticket for review in a git worktree and terminal workspace, herdr or tmux (claude, git, hx, hunk tabs). Use for "/dev-flow-review", "review PR 123 in a worktree", or "check out API-123 for review".
 model: sonnet
 allowed-tools: Bash(sh ${CLAUDE_PLUGIN_ROOT}/scripts/*)
 ---
@@ -11,9 +11,13 @@ allowed-tools: Bash(sh ${CLAUDE_PLUGIN_ROOT}/scripts/*)
 Do the steps in sequence.
 Do not post comments, reviews, or approvals on the PR.
 
-1. **Context.** `test "${HERDR_ENV:-}" = 1 && sh ${CLAUDE_PLUGIN_ROOT}/scripts/ctx.sh`.
-   - Test fails: tell the user you are not in herdr. Stop.
-   - Keep `ROOT`, `PROFILE`, `PROFILE_FILE`. Empty `ROOT`: not a git repo. Stop.
+1. **Context.** `sh ${CLAUDE_PLUGIN_ROOT}/scripts/ctx.sh '${user_config.mux}'`. Keep the single quotes.
+   - `MUX` empty: first use. `sh ${CLAUDE_PLUGIN_ROOT}/scripts/setup.sh` gives the values it found as JSON. Show them.
+     Ask with AskUserQuestion: Save (Recommended), Change (get the values from the user), This run only.
+     Save or Change: `printf '%s' 'JSON' | claude plugin configure dev-flow@dev-flow --values-stdin`.
+     Then run `ctx.sh` again with the `mux` value as its argument.
+   - `MUX_OK=0`: tell the user that this session is not in `MUX`. Stop.
+   - Keep `MUX`, `ROOT`, `PROFILE`, `PROFILE_FILE`. Empty `ROOT`: not a git repo. Stop.
    - Read `PROFILE_FILE`. Give the profile in one line.
 2. **PR.** The request gives a PR number, a PR URL, or a ticket key. If not, ask.
    Send `git -C "$ROOT" fetch --quiet origin` as a parallel Bash call with the first `gh` call.
@@ -62,10 +66,11 @@ Do not post comments, reviews, or approvals on the PR.
    3. Then show one report: a short summary of the change, `## Correctness` (code-review), `## Over-engineering` (ponytail).
    4. Wait for my go. Do not post to the PR.
    ```
-6. **Workspace.** `sh ${CLAUDE_PLUGIN_ROOT}/scripts/open.sh review "$ROOT" "$WT" "$LABEL" "$MB" --session-id "$SID" "$BRIEF"`.
-   Keep `W`. If it prints `TABS=`, tell the user which tab is missing.
+6. **Workspace.** `sh ${CLAUDE_PLUGIN_ROOT}/scripts/open.sh "$MUX" review "$ROOT" "$WT" "$LABEL" "$MB" --session-id "$SID" "$BRIEF"`.
+   Keep `W`. If it prints `TABS=`, tell the user which tab is missing. If it prints `RUN=`, give the user that command.
 7. **Report** in a maximum of 4 lines: profile, PR and branch, `WT`, `BRIEF`, and:
    "If the claude tab shows a different session, run `claude --resume SID` in it. Agents view: `claude agents --cwd WT`."
 
-**Cleanup**, only when the user asks: `herdr worktree remove --workspace "$W"`.
+**Cleanup**, only when the user asks: `sh ${CLAUDE_PLUGIN_ROOT}/scripts/mux-$MUX.sh remove "$W" "$WT"`.
+With `MUX` none: `git -C "$ROOT" worktree remove "$WT"`.
 Then `git -C "$ROOT" branch -D CREATED_BRANCH`, only if the script gave `CREATED_BRANCH`.

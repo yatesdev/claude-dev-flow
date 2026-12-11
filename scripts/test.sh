@@ -9,7 +9,12 @@ check repo-id "$(sh "$here/repo-id.sh" /a/b)" "b-$(printf %s /a/b | shasum | cut
 ctx=$(cd "$here" && sh "$here/ctx.sh")
 check ctx-root "$(echo "$ctx" | sed -n 's/^ROOT=//p')" "$(cd "$here" && git rev-parse --path-format=absolute --git-common-dir | sed 's|/\.git$||')"
 check ctx-style "$(echo "$ctx" | sed -n 's/^STYLE=//p')" none
-check ctx-norepo "$(cd / && sh "$here/ctx.sh" | tr '\n' ' ')" "ROOT= PROFILE=dev-personal PROFILE_FILE=$(cd "$here/../profiles" && pwd)/dev-personal.md REPO_ID= STYLE=none "
+check ctx-norepo "$(cd / && sh "$here/ctx.sh" | tr '\n' ' ')" "ROOT= PROFILE=dev-personal PROFILE_FILE=$(cd "$here/../profiles" && pwd)/dev-personal.md REPO_ID= STYLE=none MUX= MUX_OK=1 "
+check ctx-mux-unset "$(sh "$here/ctx.sh" '${user_config.mux}' | sed -n 's/^MUX=//p')" ""
+check ctx-mux-none "$(sh "$here/ctx.sh" none | sed -n 's/^MUX_OK=//p')" 1
+check ctx-mux-herdr-out "$(HERDR_ENV= sh "$here/ctx.sh" herdr | sed -n 's/^MUX_OK=//p')" 0
+check setup-herdr "$(HERDR_ENV=1 sh "$here/setup.sh")" '{"mux":"herdr"}'
+check setup-tmux "$(HERDR_ENV= TMUX=x sh "$here/setup.sh")" '{"mux":"tmux"}'
 
 tmp=$(cd "$(mktemp -d)" && pwd -P)
 trap 'rm -rf "$tmp"' EXIT
@@ -40,4 +45,18 @@ check review-created "$(val "$out" CREATED_BRANCH)" feature/x
 check review-head "$(git -C "$(val "$out" WT)" rev-parse HEAD)" "$(git -C "$tmp/origin" rev-parse feature/x)"
 check review-mb "$(val "$out" MB)" "$(git -C "$tmp/repo" rev-parse origin/main)"
 check review-reuse "$(val "$(sh "$here/review.sh" "$tmp/repo" feature/x main "$tmp/data")" REUSED)" 1
+
+wt=$tmp/repo/.claude/worktrees/feature-API-1-a
+check open-none "$(sh "$here/open.sh" none start "$tmp/repo" "$wt" L mb --session-id s b | cut -c1-8)" 'RUN=cd "'
+
+if command -v tmux >/dev/null; then
+  mt() { env -u TMUX TMUX_TMPDIR="$tmp" sh "$here/mux-tmux.sh" "$@"; }
+  w=$(mt open "$tmp/repo" "$wt" "API-1.a" 0 true)
+  check tmux-open "$w" API-1-a
+  mt tab "$w" "$wt" git true
+  check tmux-tabs "$(mt tabs "$w")" "claude git "
+  mt remove "$w" "$wt"
+  check tmux-removed "$([ -e "$wt" ] && echo 1 || echo 0)" 0
+  env -u TMUX TMUX_TMPDIR="$tmp" tmux kill-server 2>/dev/null || true
+fi
 echo ok

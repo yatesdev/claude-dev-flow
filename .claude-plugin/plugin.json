@@ -1,8 +1,17 @@
 {
   "name": "dev-flow",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Ticket workspaces, review workspaces, and review feedback, with per-context profiles (dev-incremental, dev-personal).",
   "author": {
     "name": "Mike Yates"
+  },
+  "userConfig": {
+    "mux": {
+      "type": "string",
+      "title": "Terminal workspace tool",
+      "description": "Tool that opens the worktree tabs. none prints the command to run.",
+      "options": ["herdr", "tmux", "none"],
+      "required": true
+    }
   }
 }

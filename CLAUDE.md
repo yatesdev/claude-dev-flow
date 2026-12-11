@@ -37,18 +37,23 @@ A Claude Code plugin (`dev-flow`) made of Markdown skills and profiles. Only `te
   STE procedure. `dev-incremental` sets `ste`.
 - `start` and `review` repeat the same environment check (step 1). Change both together.
 - Fixed shell work is in scripts, so the model makes fewer calls: `start.sh` and `review.sh` create the worktree and
-  print `WT BRIEF SID MB`; `open.sh start|review` opens the herdr workspace and tabs. The model only decides and writes the brief.
+  print `WT BRIEF SID MB`; `open.sh <MUX> start|review` opens the workspace and tabs. The model only decides and writes the brief.
+- Terminal tools are adapters: `scripts/mux-<name>.sh check|open|tab|focus|tabs|remove`. `open.sh` calls them; `none` prints `RUN=`.
+  A new tool needs one adapter file and an entry in the `mux` `options` in `plugin.json`.
+- User settings are `userConfig` in `plugin.json`. Skills pass `'${user_config.KEY}'` to scripts in single quotes:
+  an unset value stays as the literal text, which double quotes make a Bash error. `ctx.sh` reads that literal as empty.
+  `scripts/setup.sh` finds installed tools and prints JSON for `claude plugin configure dev-flow@dev-flow --values-stdin`.
 - Profile selection comes only from `scripts/profile.sh <ROOT>`: first profile, other than `dev-personal`, with a `paths`
   glob that matches ROOT (`~` expanded), else `dev-personal`. It prints the file name, so a profile file name must equal its `name`.
-- Test the shared scripts: `sh scripts/test.sh`. It does not cover `open.sh`, which needs herdr.
+- Test the shared scripts: `sh scripts/test.sh`. It tests the tmux adapter on a private server (`TMUX_TMPDIR`), not the herdr adapter.
 - `REPO_ID` comes only from `scripts/repo-id.sh <ROOT>`. Briefs and the repo dictionary use it, so a change moves both.
-- Skills get `ROOT PROFILE PROFILE_FILE REPO_ID STYLE` in one call from `scripts/ctx.sh` (run in the repo). It wraps `profile.sh` and `repo-id.sh`.
+- Skills get `ROOT PROFILE PROFILE_FILE REPO_ID STYLE MUX MUX_OK` in one call from `scripts/ctx.sh` (run in the repo). It wraps `profile.sh` and `repo-id.sh`.
 
 ## Runtime conventions the skills depend on
 
-- Must run inside herdr (`HERDR_ENV=1`). Tabs are always `claude git hx hunk`; `scripts/open.sh` asserts that list.
+- Must run inside the `mux` tool (herdr: `HERDR_ENV=1`; tmux: `TMUX` set), unless `mux` is `none`. Tabs are always `claude git hx hunk`; `scripts/open.sh` asserts that list.
 - Worktrees go under `<repo>/.claude/worktrees/<slug>` (review slugs start with `review-`). `ROOT` is the primary checkout, from `--git-common-dir`.
-- The claude tab starts with `claude --session-id $SID --name "$LABEL"`, so the session name matches the herdr workspace label.
+- The claude tab starts with `claude --session-id $SID --name "$LABEL"`, so the session name matches the workspace label (tmux: session name, `.` and `:` changed to `-`).
   `SID` is stored in the brief as `Session:`. It restores the session with `claude --resume` if the agents view switches the tab to another session.
   `start.sh` reuses the `SID` of an existing brief with `--resume`.
 - Briefs go to `${CLAUDE_PLUGIN_DATA}/<repo dir name>-<8-char sha1 of ROOT>/<slug>.md`, outside the repo, so they are never committed.
