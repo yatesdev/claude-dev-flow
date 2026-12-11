@@ -27,6 +27,8 @@ echo "PROFILE=$(basename "$file" .md)"
 echo "PROFILE_FILE=$file"
 echo "REPO_ID=$repo_id"
 echo "STYLE=${style:-none}"
+remote=$(front remote)
+echo "REMOTE=${remote:-origin}"
 echo "MUX=$mux"
 case $mux in
   ''|none) echo "MUX_OK=1" ;;

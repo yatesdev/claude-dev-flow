@@ -9,6 +9,7 @@ Other users can use dev-flow. They set tools, tabs, profiles, and OS at the firs
 - Skills give `'${user_config.KEY}'` to scripts in single quotation marks. If the user did not set a value, the text stays `${user_config.KEY}`. Scripts read it as no value.
 - Mux adapter: `scripts/mux-<name>.sh check|open|tab|focus|tabs|remove`. `open ROOT WT LABEL FOCUS CMD` prints the workspace ID. `remove W WT`.
 - `scripts/setup.sh` finds the installed tools. It prints JSON for `claude plugin configure dev-flow@dev-flow --values-stdin`. Each slice adds its item.
+- Profile frontmatter keys: `name`, `paths`, and optional `writing-style`, `tabs`, `ticket-style`, `remote` (default `origin`).
 - Profile lookup: `profiles_dir` first, then the plugin `profiles/`. A user file with the same name replaces the plugin file.
 - `scripts/ctx.sh` prints `KEY=VALUE` lines. A new key adds a line. Keys do not change their names.
 - Backup folder: `${XDG_DATA_HOME:-$HOME/.local/share}/claude-dev-flow`.
@@ -25,8 +26,8 @@ Other users can use dev-flow. They set tools, tabs, profiles, and OS at the firs
 6. [x] Review and feedback tools: the profile gives the review steps. `feedback` stops if Hunk is not installed
 7. [x] Backup copies and plugin data: XDG backup folder, `backup_sync`, neutral manifests, README install steps
 8. [x] Ticket create and search come from the profile. `acli` and Jira are not necessary
-9. [>] Remote name from the profile: a `Remote:` line, default `origin`, in `start.sh`, `review.sh`, and the skill `fetch` calls
-10. [ ] Profile contract version: frontmatter `contract: 1`. `ctx.sh` stops on a version that it does not know
+9. [x] Remote name from the profile: frontmatter `remote:`, default `origin`, in `review.sh`, the skills, and the Base commands
+10. [>] Profile contract version: frontmatter `contract: 1`. `ctx.sh` stops on a version that it does not know
 11. [ ] Profile-pack mixin: a team plugin gives profiles, style guides, and dictionaries. A repo turns it on with `enabledPlugins`
 12. [ ] Code host from the profile: `Host` lines for the PR list and view in `review`. GitLab (`glab`) works
 13. [ ] Feedback source adapter: `scripts/comments-<name>.sh list|reply`. Hunk and GitHub PR review comments

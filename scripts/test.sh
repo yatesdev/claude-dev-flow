@@ -11,7 +11,7 @@ check() { [ "$2" = "$3" ] || { echo "FAIL $1: got '$2', want '$3'" >&2; exit 1; 
 g() { git -c user.name=t -c user.email=t@t -c init.defaultBranch=main "$@"; }
 val() { echo "$1" | sed -n "s/^$2=//p"; }
 
-printf -- '---\nname: work\npaths:\n  - %s/repo\ntabs: "x=y"\n---\n' "$tmp" > "$up/work.md"
+printf -- '---\nname: work\npaths:\n  - %s/repo\ntabs: "x=y"\nremote: upstream\n---\n' "$tmp" > "$up/work.md"
 check profile-user "$(sh "$here/profile.sh" "$tmp/repo")" "$up/work.md"
 check profile-user-arg "$(sh "$here/profile.sh" "$tmp/repo" "$up")" "$up/work.md"
 check profile-other "$(sh "$here/profile.sh" /tmp/elsewhere)" "$plugin/dev-personal.md"
@@ -30,7 +30,7 @@ done
 ctx=$(cd "$here" && sh "$here/ctx.sh")
 check ctx-root "$(val "$ctx" ROOT)" "$(cd "$here" && git rev-parse --path-format=absolute --git-common-dir | sed 's|/\.git$||')"
 check ctx-style "$(val "$ctx" STYLE)" none
-check ctx-norepo "$(cd / && sh "$here/ctx.sh" | sed '/^MISSING=/,$d' | tr '\n' ' ')" "ROOT= PROFILE=dev-personal PROFILE_FILE=$plugin/dev-personal.md REPO_ID= STYLE=none MUX= MUX_OK=1 TABS=git=lazygit;hx=hx .;hunk=hunk diff {mb} --watch "
+check ctx-norepo "$(cd / && sh "$here/ctx.sh" | sed '/^MISSING=/,$d' | tr '\n' ' ')" "ROOT= PROFILE=dev-personal PROFILE_FILE=$plugin/dev-personal.md REPO_ID= STYLE=none REMOTE=origin MUX= MUX_OK=1 TABS=git=lazygit;hx=hx .;hunk=hunk diff {mb} --watch "
 check ctx-mux-unset "$(val "$(sh "$here/ctx.sh" 'mux=${user_config.mux}')" MUX)" ""
 check ctx-mux-none "$(val "$(sh "$here/ctx.sh" mux=none)" MUX_OK)" 1
 check ctx-mux-herdr-out "$(val "$(HERDR_ENV='' sh "$here/ctx.sh" mux=herdr)" MUX_OK)" 0
@@ -41,13 +41,13 @@ check setup-tmux "$(HERDR_ENV='' TMUX=x sh "$here/setup.sh" | jq -r .mux)" tmux
 
 g init -q "$tmp/origin"
 g -C "$tmp/origin" commit -q --allow-empty -m one
-g clone -q "$tmp/origin" "$tmp/repo" 2>/dev/null
+g clone -q -o upstream "$tmp/origin" "$tmp/repo" 2>/dev/null
 g -C "$tmp/origin" checkout -q -b feature/x
 g -C "$tmp/origin" commit -q --allow-empty -m two
-g -C "$tmp/repo" fetch -q origin
+g -C "$tmp/repo" fetch -q upstream
 
 out=$(cd "$tmp/repo" && sh "$here/ctx.sh" tabs=a=b "profiles=$up")
-check ctx-profile "$(val "$out" PROFILE) $(val "$out" TABS)" "work x=y"
+check ctx-profile "$(val "$out" PROFILE) $(val "$out" TABS) $(val "$out" REMOTE)" "work x=y upstream"
 
 out=$(sh "$here/start.sh" "$tmp/repo" feature/API-1-a main "$tmp/data")
 check start-wt "$(val "$out" WT)" "$tmp/repo/.claude/worktrees/feature-API-1-a"
@@ -61,12 +61,12 @@ out=$(sh "$here/start.sh" "$tmp/repo" feature/API-1-a main "$tmp/data" "$(val "$
 check start-resume "$(val "$out" SESSION_FLAG) $(val "$out" SID)" "--resume abc"
 check start-exists "$(sh "$here/start.sh" "$tmp/repo" feature/API-1-a main "$tmp/data" 2>&1 || true)" "worktree exists: $tmp/repo/.claude/worktrees/feature-API-1-a"
 
-out=$(sh "$here/review.sh" "$tmp/repo" feature/x main "$tmp/data")
+out=$(sh "$here/review.sh" "$tmp/repo" upstream feature/x main "$tmp/data")
 check review-wt "$(val "$out" WT)" "$tmp/repo/.claude/worktrees/review-feature-x"
 check review-created "$(val "$out" CREATED_BRANCH)" feature/x
 check review-head "$(git -C "$(val "$out" WT)" rev-parse HEAD)" "$(git -C "$tmp/origin" rev-parse feature/x)"
-check review-mb "$(val "$out" MB)" "$(git -C "$tmp/repo" rev-parse origin/main)"
-check review-reuse "$(val "$(sh "$here/review.sh" "$tmp/repo" feature/x main "$tmp/data")" REUSED)" 1
+check review-mb "$(val "$out" MB)" "$(git -C "$tmp/repo" rev-parse upstream/main)"
+check review-reuse "$(val "$(sh "$here/review.sh" "$tmp/repo" upstream feature/x main "$tmp/data")" REUSED)" 1
 
 wt=$tmp/repo/.claude/worktrees/feature-API-1-a
 out=$(sh "$here/open.sh" none start "$tmp/repo" "$wt" L abc --session-id s b 'git=lazygit;;hunk=hunk diff {mb}')

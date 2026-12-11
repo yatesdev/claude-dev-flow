@@ -18,17 +18,17 @@ Do the steps in sequence.
    - `MUX_OK=0`: tell the user that this session is not in `MUX`. Stop.
    - `MISSING` not empty: give the user the missing tools and one install command for `PKG` (the package manager).
      If `MISSING` has `git`, `jq`, or `MUX`, stop. A missing tab tool gives only a tab that does not start.
-   - Keep `MUX`, `TABS`, `ROOT`, `PROFILE`, `PROFILE_FILE`, `REPO_ID`. Empty `ROOT`: not a git repo. Stop.
+   - Keep `MUX`, `TABS`, `ROOT`, `REMOTE`, `PROFILE`, `PROFILE_FILE`, `REPO_ID`. Empty `ROOT`: not a git repo. Stop.
    - Read `PROFILE_FILE`. Its Tracker, Branch, Label, and Base sections control the steps below. Give the profile in one line.
 2. **Ticket.** Get the key from the request. It must match the profile key pattern.
    No key: follow the profile "no ticket" rule, or ask for the key.
-   In one message, send two parallel Bash calls: the profile Tracker read and `git -C "$ROOT" fetch --quiet origin`.
+   In one message, send two parallel Bash calls: the profile Tracker read and `git -C "$ROOT" fetch --quiet "$REMOTE"`.
    Keep the fields that the profile gives.
 3. **Branch.** Ask with AskUserQuestion: a name in the profile Branch format (Recommended) and a shorter variant.
    `LABEL` = the profile Label rule on the branch.
 4. **Base.** `DEFAULT` = the profile Base. Find the branches of all related keys in one command:
    `git -C "$ROOT" branch -a --sort=-committerdate --format='%(refname:short) %(committerdate:relative)' --list "*K1" "*K1-*" "*K2" "*K2-*"`.
-   Use the local branch, not its `origin/` copy. Remove duplicates.
+   Use the local branch, not its `$REMOTE/` copy. Remove duplicates.
    - No match: `BASE` = `DEFAULT`. Tell the user. Do not ask.
    - Matches: ask with AskUserQuestion. Options: `DEFAULT` (Recommended), then a maximum of 3 matches, blockers first.
      Label: ticket key and link type. Description: last commit date.

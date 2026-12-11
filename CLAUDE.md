@@ -39,7 +39,7 @@ A Claude Code plugin (`dev-flow`) made of Markdown skills and profiles. Only `te
   and `ponytail-review` if it is installed.
   `Tracker` must give a key pattern, a read command, what to keep, and related keys. A new profile needs all of these.
 - Optional profile frontmatter `writing-style: ste|none` (missing means none). `ste` makes `ticket` and `feedback` run the
-  STE procedure.
+  STE procedure. Other optional keys: `tabs:`, `ticket-style:`, and `remote:` (default `origin`, given as `REMOTE` by `ctx.sh`).
 - `start` and `review` repeat the same environment check (step 1). Change both together.
 - Fixed shell work is in scripts, so the model makes fewer calls: `start.sh` and `review.sh` create the worktree and
   print `WT BRIEF SID MB`; `open.sh <MUX> start|review` opens the workspace and tabs. The model only decides and writes the brief.

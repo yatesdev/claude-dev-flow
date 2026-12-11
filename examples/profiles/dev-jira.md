@@ -11,6 +11,7 @@ An example profile for Jira through `acli`. Copy it to your profiles folder (def
 Change `name` and the file name together. Change `paths` to the folders that contain your repos.
 Optional frontmatter: `tabs: "git=lazygit;nvim=nvim ."` gives the tabs for these repos.
 `ticket-style: ../ticket-styles/dev-jira.md` selects a ticket style guide, relative to this file.
+`remote: upstream` gives the git remote. The default is `origin`.
 With a different tool, change the Tracker lines. A line can give an MCP tool, for example
 `Create: use the MCP tool that makes a Jira issue, with the project, type, summary, and BODY`.
 
@@ -41,8 +42,8 @@ Jira, through `acli`.
 (the label starts at the ticket key. With no key, the label is the full branch).
 
 ## Base
-`git -C "$ROOT" symbolic-ref --short refs/remotes/origin/HEAD | sed 's|^origin/||'`.
-This is the local branch, not its `origin/` copy.
+`git -C "$ROOT" symbolic-ref --short "refs/remotes/$REMOTE/HEAD" | sed "s|^$REMOTE/||"`.
+This is the local branch, not its `$REMOTE/` copy.
 
 ## Review
 Optional. The steps for the review brief, with a number for each step. Remove this section to use the default steps.
