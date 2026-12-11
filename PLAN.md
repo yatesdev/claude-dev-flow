@@ -19,11 +19,12 @@ Other users can use dev-flow. They set tools, tabs, profiles, and OS at the firs
 2. [x] Tabs from `userConfig`, then the profile, then the repo value. `setup.sh` gives tabs
 3. [x] User profiles folder. The plugin does not contain `dev-incremental`
 4. [x] `ticket` works for each profile that has a `Create:` line. The profile gives the fields and the style guide
-5. [>] macOS and Linux: `sha1sum` and UUID alternatives, a check for missing tools, install commands for each OS
-6. [ ] Review and feedback tools: the profile gives the review steps. `review_comments` is hunk or none
+5. [x] macOS and Linux: `sha1sum` and UUID alternatives, a check for missing tools, install commands for each OS
+6. [>] Review and feedback tools: the profile gives the review steps. `review_comments` is hunk or none
 7. [ ] Backup copies and plugin data: XDG backup folder, `backup_sync`, neutral manifests, README install steps
 
 # Handoff
 Slice 1 left: no Rex adapter. Nobody made sure that its CLI is correct. The herdr adapter has no test, because a test must have a live herdr session.
 Slice 2 left: the repo tabs file has no backup copy.
 Slice 4 left: no test makes a ticket. Nobody made sure that `acli` accepts a ticket with no `additionalAttributes`.
+Slice 5 left: no install for a missing tool. The skill gives the command only. Tests ran on macOS, Debian (dash), and Alpine (BusyBox).

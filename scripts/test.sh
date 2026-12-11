@@ -19,16 +19,17 @@ check profile-empty "$(sh "$here/profile.sh" "")" "$plugin/dev-personal.md"
 printf -- '---\nname: dev-personal\n---\n' > "$up/dev-personal.md"
 check profile-user-fallback "$(sh "$here/profile.sh" /tmp/elsewhere)" "$up/dev-personal.md"
 rm "$up/dev-personal.md"
-check repo-id "$(sh "$here/repo-id.sh" /a/b)" "b-$(printf %s /a/b | shasum | cut -c1-8)"
+check repo-id "$(sh "$here/repo-id.sh" /a/b)" b-a51458f8
 
 ctx=$(cd "$here" && sh "$here/ctx.sh")
 check ctx-root "$(val "$ctx" ROOT)" "$(cd "$here" && git rev-parse --path-format=absolute --git-common-dir | sed 's|/\.git$||')"
 check ctx-style "$(val "$ctx" STYLE)" none
-check ctx-norepo "$(cd / && sh "$here/ctx.sh" | tr '\n' ' ')" "ROOT= PROFILE=dev-personal PROFILE_FILE=$plugin/dev-personal.md REPO_ID= STYLE=none MUX= MUX_OK=1 TABS=git=lazygit;hx=hx .;hunk=hunk diff {mb} --watch "
+check ctx-norepo "$(cd / && sh "$here/ctx.sh" | sed '/^MISSING=/,$d' | tr '\n' ' ')" "ROOT= PROFILE=dev-personal PROFILE_FILE=$plugin/dev-personal.md REPO_ID= STYLE=none MUX= MUX_OK=1 TABS=git=lazygit;hx=hx .;hunk=hunk diff {mb} --watch "
 check ctx-mux-unset "$(val "$(sh "$here/ctx.sh" 'mux=${user_config.mux}')" MUX)" ""
 check ctx-mux-none "$(val "$(sh "$here/ctx.sh" mux=none)" MUX_OK)" 1
 check ctx-mux-herdr-out "$(val "$(HERDR_ENV='' sh "$here/ctx.sh" mux=herdr)" MUX_OK)" 0
 check ctx-tabs-user "$(val "$(cd / && sh "$here/ctx.sh" tabs=a=b)" TABS)" a=b
+check ctx-missing "$(val "$(cd / && sh "$here/ctx.sh" mux=nomux0 'tabs=x=nocmd0 .;y=git log')" MISSING)" "nomux0 nocmd0"
 check setup-herdr "$(HERDR_ENV=1 sh "$here/setup.sh" | jq -r .mux)" herdr
 check setup-tmux "$(HERDR_ENV='' TMUX=x sh "$here/setup.sh" | jq -r .mux)" tmux
 

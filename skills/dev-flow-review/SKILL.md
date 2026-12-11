@@ -17,6 +17,8 @@ Do not post comments, reviews, or approvals on the PR.
      Keep or Change: `printf '%s' 'JSON' | claude plugin configure dev-flow@dev-flow --values-stdin`.
      Then do step 1 again with `mux=VALUE` as the first argument.
    - `MUX_OK=0`: tell the user that this session is not in `MUX`. Stop.
+   - `MISSING` not empty: give the user the missing tools and one install command for `PKG` (the package manager).
+     If `MISSING` has `git`, `jq`, or `MUX`, stop. A missing tab tool gives only a tab that does not start.
    - Keep `MUX`, `TABS`, `ROOT`, `PROFILE`, `PROFILE_FILE`. Empty `ROOT`: not a git repo. Stop.
    - Read `PROFILE_FILE`. Give the profile in one line.
 2. **PR.** The request gives a PR number, a PR URL, or a ticket key. If not, ask.

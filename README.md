@@ -25,7 +25,8 @@ Installed from a local path, the plugin loads in place: edits apply at the next 
 
 ### STE data (one time)
 
-`technical-writing-style` needs your copy of the ASD-STE100 PDF and `pdftotext` (`brew install poppler`).
+`technical-writing-style` needs your copy of the ASD-STE100 PDF and `pdftotext`:
+macOS `brew install poppler`, Debian and Ubuntu `sudo apt-get install poppler-utils`, Fedora `sudo dnf install poppler-utils`.
 In Claude Code, run:
 
 ```

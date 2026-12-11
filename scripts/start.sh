@@ -20,7 +20,7 @@ fi
 brief=$data/$(sh "$here/repo-id.sh" "$root")/$slug.md
 mkdir -p "$(dirname "$brief")"
 sid=$(sed -n 's/^Session: //p' "$brief" 2>/dev/null | head -1)
-if [ -n "$sid" ]; then flag=--resume; else flag=--session-id; sid=$(uuidgen | tr '[:upper:]' '[:lower:]'); fi
+if [ -n "$sid" ]; then flag=--resume; else flag=--session-id; sid=$( (uuidgen 2>/dev/null || cat /proc/sys/kernel/random/uuid) | tr '[:upper:]' '[:lower:]'); fi
 echo "SLUG=$slug"
 echo "WT=$wt"
 echo "BRIEF=$brief"

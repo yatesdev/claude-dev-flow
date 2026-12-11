@@ -21,7 +21,8 @@ Run `sh ${CLAUDE_PLUGIN_ROOT}/scripts/ctx.sh 'profiles=${user_config.profiles_di
 
 ## setup <pdf>
 
-1. `sh "TOOLS/build/build.sh" "<pdf>" "DATA"`. It is necessary to have `pdftotext` (poppler) and `python3`.
+1. `sh "TOOLS/build/build.sh" "<pdf>" "DATA"`. It is necessary to have `pdftotext` and `python3`. Install `pdftotext`: macOS `brew install poppler`,
+   Debian and Ubuntu `sudo apt-get install poppler-utils`, Fedora `sudo dnf install poppler-utils`.
 2. `wc -l "DATA/dictionary.tsv" "DATA/rules.md"`. Give the number of lines.
 
 Do not put the data in a repo. The ASD-STE100 text has copyright.

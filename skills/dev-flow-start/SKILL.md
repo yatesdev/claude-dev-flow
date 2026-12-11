@@ -16,6 +16,8 @@ Do the steps in sequence.
      Keep or Change: `printf '%s' 'JSON' | claude plugin configure dev-flow@dev-flow --values-stdin`.
      Then do step 1 again with `mux=VALUE` as the first argument.
    - `MUX_OK=0`: tell the user that this session is not in `MUX`. Stop.
+   - `MISSING` not empty: give the user the missing tools and one install command for `PKG` (the package manager).
+     If `MISSING` has `git`, `jq`, or `MUX`, stop. A missing tab tool gives only a tab that does not start.
    - Keep `MUX`, `TABS`, `ROOT`, `PROFILE`, `PROFILE_FILE`, `REPO_ID`. Empty `ROOT`: not a git repo. Stop.
    - Read `PROFILE_FILE`. Its Tracker, Branch, Label, and Base sections control the steps below. Give the profile in one line.
 2. **Ticket.** Get the key from the request. It must match the profile key pattern.

@@ -33,3 +33,9 @@ case $mux in
   *) echo "MUX_OK=$(sh "$here/mux-$mux.sh" check 2>/dev/null && echo 1 || echo 0)" ;;
 esac
 echo "TABS=$tabs"
+need="git jq $(printf %s "$tabs" | tr ';' '\n' | sed -n 's/^[^=]*= *\([^ ]*\).*/\1/p')"
+case $mux in ''|none) ;; *) need="$mux $need" ;; esac
+missing=''
+for t in $need; do command -v "$t" >/dev/null || missing="$missing $t"; done
+echo "MISSING=${missing# }"
+echo "PKG=$(for p in brew apt-get dnf pacman apk; do command -v "$p" >/dev/null && { echo "$p"; break; }; done)"
