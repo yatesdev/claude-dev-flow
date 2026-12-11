@@ -61,6 +61,8 @@ A Claude Code plugin (`dev-flow`) made of Markdown skills and profiles. Only `te
   It prints the file path. `PROFILE` is the file name, so a profile file name must be the same as its `name`.
 - `scripts/check-profile.sh FILE...` checks the profile contract (name, `contract: 1`, sections, `Create:` lines).
   `/dev-flow-profile` writes a profile from an example and runs it. `test.sh` runs it on the plugin and example profiles.
+- `scripts/cleanup.sh` removes a worktree for `/dev-flow-done`. It reads `Workspace:` from the brief, stops on changes that
+  are not committed, and removes the branch with `git branch -d` (merged branches only).
 - Lint the scripts: `shellcheck -s sh scripts/*.sh skills/technical-writing-style/build/build.sh`. Default rules, no results.
 - Scripts are POSIX `sh` for macOS and Linux. Use a fallback for a tool that one OS does not have (`sha1sum` or `shasum`,
   `uuidgen` or `/proc/sys/kernel/random/uuid`). `ctx.sh` gives `MISSING` (tools not found) and `PKG` (package manager).

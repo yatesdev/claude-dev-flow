@@ -35,8 +35,8 @@ Other users can use dev-flow. They set tools, tabs, profiles, and OS at the firs
 13. [x] Feedback source adapter: `scripts/comments-<name>.sh list|reply`. Hunk and GitHub PR review comments
 14. [x] zellij terminal adapter: `scripts/mux-zellij.sh`, and `zellij` in the `mux` options
 15. [x] Profile setup skill: asks for the tracker and branch style, writes a profile to `profiles_dir`, checks the contract
-16. [>] Cleanup skill: after a merge, removes the workspace, worktree, local branch, and brief
-17. [ ] Skill evals with `claude plugin eval`: ticket create, first-use setup, and start with a fake tracker
+16. [x] Cleanup skill: after a merge, removes the workspace, worktree, local branch, and brief
+17. [>] Skill evals with `claude plugin eval`: ticket create, first-use setup, and start with a fake tracker
 
 # Handoff
 Slice 1 left: no Rex adapter. Nobody made sure that its CLI is correct. The herdr adapter has no test, because a test must have a live herdr session.
@@ -52,3 +52,4 @@ Slice 12 left: no test of the GitLab example on a GitLab server. `glab` flags ar
 Slice 13 left: GitHub replies go only to top-level comments (the API has no reply to a reply). No GitLab comment source.
 Slice 14 left: zellij had tests in Docker only (zellij 0.46.1, Debian). The tab commands run in `sh -c`, not in the login shell.
 Slice 15 left: `check-profile.sh` finds structure errors only. It does not run the Tracker commands.
+Slice 16 left: a squash-merged branch stays, because `git branch -d` does not see it as merged. Briefs from before slice 16 have no `Workspace:` line.

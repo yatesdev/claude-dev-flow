@@ -116,6 +116,15 @@ check github-list "$(gc list | jq -c '[.[] | .id]')" "[1]"
 gc reply 1 Done.
 check github-reply "$(cat "$tmp/gh.log")" posted
 
+out=$(sh "$here/start.sh" "$tmp/repo" feature/API-3-c main "$tmp/data")
+cwt=$(val "$out" WT)
+printf 'Session: s\nWorkspace: w1\n' > "$(val "$out" BRIEF)"
+echo x > "$cwt/new.txt"
+check cleanup-dirty "$(sh "$here/cleanup.sh" none "$tmp/repo" "$cwt" "$tmp/data" 2>&1 >/dev/null || true)" "worktree has changes that are not committed: $cwt"
+rm "$cwt/new.txt"
+out=$(sh "$here/cleanup.sh" none "$tmp/repo" "$cwt" "$tmp/data")
+check cleanup-branch "$(val "$out" REMOVED_BRANCH) $([ -e "$cwt" ] && echo wt || echo nowt) $([ -e "$(val "$out" REMOVED_BRIEF)" ] && echo brief || echo nobrief)" "feature/API-3-c nowt nobrief"
+
 if command -v tmux >/dev/null; then
   mt() { env -u TMUX TMUX_TMPDIR="$tmp" sh "$here/mux-tmux.sh" "$@"; }
   w=$(mt open "$tmp/repo" "$wt" "API-1.a" 0 true)

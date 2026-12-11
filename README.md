@@ -6,6 +6,7 @@ Claude Code plugin for a ticket workflow in git worktrees. macOS and Linux.
 |---|---|
 | `dev-flow:dev-flow-start` | Ticket worktree and a terminal workspace (claude tab, then your tabs) |
 | `dev-flow:dev-flow-review` | PR or ticket review worktree and a terminal workspace |
+| `dev-flow:dev-flow-done` | When the work is completed, remove the worktree, its workspace, its merged branch, and its brief |
 | `dev-flow:dev-flow-feedback` | Do the Hunk review comments and reply in Hunk |
 | `dev-flow:dev-flow-ticket` | Draft a ticket from a style guide and create it in the profile tracker (Jira, GitHub, or other) |
 | `dev-flow:dev-flow-profile` | Make a profile for a group of repos from questions, then make sure that it is correct |

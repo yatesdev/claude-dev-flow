@@ -56,7 +56,8 @@ Do the steps in sequence.
    <all other context the user gave for this task, verbatim>
    ```
 7. **Workspace.** `sh ${CLAUDE_PLUGIN_ROOT}/scripts/open.sh "$MUX" start "$ROOT" "$WT" "$LABEL" "$MB" "$SESSION_FLAG" "$SID" "$BRIEF" 'TABS'`.
-   Keep `W`. If it prints `TABS=`, tell the user which tab is missing. If it prints `RUN=` and `TAB=`, give the user these commands.
+   Keep `W`. Add the line `Workspace: W` to `$BRIEF`. If it prints `TABS=`, tell the user which tab is missing.
+   If it prints `RUN=` and `TAB=`, give the user these commands.
 8. **Report** in a maximum of 4 lines: profile, branch and base, `WT`, `BRIEF`, and:
    "If the claude tab shows a different session, run `claude --resume SID` in it. Agents view: `claude agents --cwd WT`."
 
@@ -64,8 +65,7 @@ Do the steps in sequence.
 `BRANCH` = its branch, `BASE` = the profile Base. Read the ticket only if the branch has a key.
 If `MUX` has a workspace for it, tell the user and stop. In step 5, add the worktree path as the last argument.
 
-**Cleanup**, only when the user asks: `sh ${CLAUDE_PLUGIN_ROOT}/scripts/mux-$MUX.sh remove "$W" "$WT"`.
-With `MUX` none: `git -C "$ROOT" worktree remove "$WT"`. The branch stays.
+**Cleanup**: `/dev-flow-done`.
 
 **Repo tabs**, only if the user tells you to set the tabs of this repo: write the value on one line in
 `${CLAUDE_PLUGIN_DATA}/$REPO_ID/tabs`. Use the format of `TABS`. To go back to the profile or user tabs, remove the file.

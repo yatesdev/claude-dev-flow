@@ -77,10 +77,9 @@ Do not post comments, reviews, or approvals on the PR.
    Then wait for my go. Do not post to the PR.
    ```
 6. **Workspace.** `sh ${CLAUDE_PLUGIN_ROOT}/scripts/open.sh "$MUX" review "$ROOT" "$WT" "$LABEL" "$MB" --session-id "$SID" "$BRIEF" 'TABS'`.
-   Keep `W`. If it prints `TABS=`, tell the user which tab is missing. If it prints `RUN=` and `TAB=`, give the user these commands.
+   Keep `W`. Add the line `Workspace: W` to `$BRIEF`. If it prints `TABS=`, tell the user which tab is missing.
+   If it prints `RUN=` and `TAB=`, give the user these commands.
 7. **Report** in a maximum of 4 lines: profile, PR and branch, `WT`, `BRIEF`, and:
    "If the claude tab shows a different session, run `claude --resume SID` in it. Agents view: `claude agents --cwd WT`."
 
-**Cleanup**, only when the user asks: `sh ${CLAUDE_PLUGIN_ROOT}/scripts/mux-$MUX.sh remove "$W" "$WT"`.
-With `MUX` none: `git -C "$ROOT" worktree remove "$WT"`.
-Then `git -C "$ROOT" branch -D CREATED_BRANCH`, only if the script gave `CREATED_BRANCH`.
+**Cleanup**: `/dev-flow-done`.
