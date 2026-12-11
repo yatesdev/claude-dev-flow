@@ -8,6 +8,7 @@ Claude Code plugin for a ticket workflow in git worktrees. macOS and Linux.
 | `dev-flow:dev-flow-review` | PR or ticket review worktree and a terminal workspace |
 | `dev-flow:dev-flow-feedback` | Do the Hunk review comments and reply in Hunk |
 | `dev-flow:dev-flow-ticket` | Draft a ticket from a style guide and create it in the profile tracker (Jira, GitHub, or other) |
+| `dev-flow:dev-flow-profile` | Make a profile for a group of repos from questions, then make sure that it is correct |
 | `dev-flow:technical-writing-style` | Lint and correct text to ASD-STE100 Simplified Technical English |
 
 ## Install
@@ -49,7 +50,7 @@ The sequence is repo, then profile, then the `tabs` option.
 
 A profile gives the rules for a group of repos: tracker, branch format, label, base, and optional review steps.
 A repo uses the first profile whose `paths` agree with its root, else `dev-personal` (GitHub issues).
-Put your profiles in `~/.config/dev-flow/profiles/`. `examples/profiles/dev-jira.md` is a Jira example.
+Run `/dev-flow-profile` to make one, or put your profiles in `~/.config/dev-flow/profiles/`. `examples/profiles/dev-jira.md` is a Jira example.
 A team can give profiles, ticket style guides, and dictionaries in a profile pack plugin. See `examples/profile-pack/`.
 
 `dev-flow-ticket` uses the style guide that the profile gives with `ticket-style:`, else `skills/dev-flow-ticket/style-guide.md`.

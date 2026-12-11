@@ -34,8 +34,8 @@ Other users can use dev-flow. They set tools, tabs, profiles, and OS at the firs
 12. [x] Code host from the profile: `Host` lines for the PR list and view in `review`. GitLab (`glab`) works
 13. [x] Feedback source adapter: `scripts/comments-<name>.sh list|reply`. Hunk and GitHub PR review comments
 14. [x] zellij terminal adapter: `scripts/mux-zellij.sh`, and `zellij` in the `mux` options
-15. [>] Profile setup skill: asks for the tracker and branch style, writes a profile to `profiles_dir`, checks the contract
-16. [ ] Cleanup skill: after a merge, removes the workspace, worktree, local branch, and brief
+15. [x] Profile setup skill: asks for the tracker and branch style, writes a profile to `profiles_dir`, checks the contract
+16. [>] Cleanup skill: after a merge, removes the workspace, worktree, local branch, and brief
 17. [ ] Skill evals with `claude plugin eval`: ticket create, first-use setup, and start with a fake tracker
 
 # Handoff
@@ -51,3 +51,4 @@ Slice 11 left: `ctx.sh` runs `claude plugin list` each time (0.6s). For a pack c
 Slice 12 left: no test of the GitLab example on a GitLab server. `glab` flags are from v1.40.
 Slice 13 left: GitHub replies go only to top-level comments (the API has no reply to a reply). No GitLab comment source.
 Slice 14 left: zellij had tests in Docker only (zellij 0.46.1, Debian). The tab commands run in `sh -c`, not in the login shell.
+Slice 15 left: `check-profile.sh` finds structure errors only. It does not run the Tracker commands.

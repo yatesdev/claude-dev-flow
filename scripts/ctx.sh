@@ -10,6 +10,8 @@ for a; do
     profiles=*) profiles=${a#*=} ;;
   esac
 done
+profiles=${profiles:-${XDG_CONFIG_HOME:-$HOME/.config}/dev-flow/profiles}
+case $profiles in \~/*) profiles=$HOME/${profiles#??} ;; esac
 root=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null | sed 's|/\.git$||')
 set --
 while IFS= read -r d; do
@@ -34,6 +36,7 @@ fi
 echo "ROOT=$root"
 echo "PROFILE=$(basename "$file" .md)"
 echo "PROFILE_FILE=$file"
+echo "PROFILES_DIR=$profiles"
 echo "REPO_ID=$repo_id"
 echo "STYLE=${style:-none}"
 echo "SHARED_TERMS=${dict:+$(dirname "$file")/$dict}"
