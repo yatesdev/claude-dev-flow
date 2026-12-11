@@ -9,7 +9,8 @@ Claude Code plugin for my ticket workflow.
 | `dev-flow:dev-flow-feedback` | Act on Hunk review comments |
 | `dev-flow:technical-writing-style` | Lint and correct prose to ASD-STE100 Simplified Technical English |
 
-Profiles in `profiles/` hold the per-context rules (tracker, branch format, label, base).
+Profiles hold the per-context rules (tracker, branch format, label, base). Put your profiles in
+`~/.config/dev-flow/profiles/`. `examples/profiles/` has a Jira example.
 A repo uses the first profile whose `paths` match its root, else `dev-personal`.
 
 ## Install

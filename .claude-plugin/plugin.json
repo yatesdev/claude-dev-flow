@@ -18,6 +18,11 @@
       "title": "Workspace tabs",
       "description": "label=command pairs, separated by ;. {mb} is the merge-base. A profile or repo value overrides this.",
       "default": "git=lazygit;hx=hx .;hunk=hunk diff {mb} --watch"
+    },
+    "profiles_dir": {
+      "type": "directory",
+      "title": "Your profiles folder",
+      "description": "Folder with your profile files. A file with the same name as a plugin profile replaces it. If not set: ~/.config/dev-flow/profiles."
     }
   }
 }

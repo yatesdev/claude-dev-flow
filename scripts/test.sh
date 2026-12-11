@@ -1,32 +1,46 @@
 #!/bin/sh
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
-check() { [ "$2" = "$3" ] || { echo "FAIL $1: got '$2', want '$3'" >&2; exit 1; }; }
-check profile-incremental "$(sh "$here/profile.sh" "$HOME/development/incremental/platform-api")" dev-incremental
-check profile-other "$(sh "$here/profile.sh" /tmp/elsewhere)" dev-personal
-check profile-empty "$(sh "$here/profile.sh" "")" dev-personal
-check repo-id "$(sh "$here/repo-id.sh" /a/b)" "b-$(printf %s /a/b | shasum | cut -c1-8)"
-ctx=$(cd "$here" && sh "$here/ctx.sh")
-check ctx-root "$(echo "$ctx" | sed -n 's/^ROOT=//p')" "$(cd "$here" && git rev-parse --path-format=absolute --git-common-dir | sed 's|/\.git$||')"
-check ctx-style "$(echo "$ctx" | sed -n 's/^STYLE=//p')" none
-check ctx-norepo "$(cd / && sh "$here/ctx.sh" | tr '\n' ' ')" "ROOT= PROFILE=dev-personal PROFILE_FILE=$(cd "$here/../profiles" && pwd)/dev-personal.md REPO_ID= STYLE=none MUX= MUX_OK=1 TABS=git=lazygit;hx=hx .;hunk=hunk diff {mb} --watch "
-check ctx-mux-unset "$(sh "$here/ctx.sh" '${user_config.mux}' | sed -n 's/^MUX=//p')" ""
-check ctx-mux-none "$(sh "$here/ctx.sh" none | sed -n 's/^MUX_OK=//p')" 1
-check ctx-mux-herdr-out "$(HERDR_ENV= sh "$here/ctx.sh" herdr | sed -n 's/^MUX_OK=//p')" 0
-check setup-herdr "$(HERDR_ENV=1 sh "$here/setup.sh" | jq -r .mux)" herdr
-check setup-tmux "$(HERDR_ENV= TMUX=x sh "$here/setup.sh" | jq -r .mux)" tmux
-check ctx-tabs-user "$(cd / && sh "$here/ctx.sh" none 'a=b' | sed -n 's/^TABS=//p')" a=b
-
+plugin=$(cd "$here/../profiles" && pwd)
 tmp=$(cd "$(mktemp -d)" && pwd -P)
 trap 'rm -rf "$tmp"' EXIT
+export XDG_CONFIG_HOME="$tmp/config"
+up=$tmp/config/dev-flow/profiles
+mkdir -p "$up"
+check() { [ "$2" = "$3" ] || { echo "FAIL $1: got '$2', want '$3'" >&2; exit 1; }; }
 g() { git -c user.name=t -c user.email=t@t -c init.defaultBranch=main "$@"; }
 val() { echo "$1" | sed -n "s/^$2=//p"; }
+
+printf -- '---\nname: work\npaths:\n  - %s/repo\ntabs: "x=y"\n---\n' "$tmp" > "$up/work.md"
+check profile-user "$(sh "$here/profile.sh" "$tmp/repo")" "$up/work.md"
+check profile-user-arg "$(sh "$here/profile.sh" "$tmp/repo" "$up")" "$up/work.md"
+check profile-other "$(sh "$here/profile.sh" /tmp/elsewhere)" "$plugin/dev-personal.md"
+check profile-empty "$(sh "$here/profile.sh" "")" "$plugin/dev-personal.md"
+printf -- '---\nname: dev-personal\n---\n' > "$up/dev-personal.md"
+check profile-user-fallback "$(sh "$here/profile.sh" /tmp/elsewhere)" "$up/dev-personal.md"
+rm "$up/dev-personal.md"
+check repo-id "$(sh "$here/repo-id.sh" /a/b)" "b-$(printf %s /a/b | shasum | cut -c1-8)"
+
+ctx=$(cd "$here" && sh "$here/ctx.sh")
+check ctx-root "$(val "$ctx" ROOT)" "$(cd "$here" && git rev-parse --path-format=absolute --git-common-dir | sed 's|/\.git$||')"
+check ctx-style "$(val "$ctx" STYLE)" none
+check ctx-norepo "$(cd / && sh "$here/ctx.sh" | tr '\n' ' ')" "ROOT= PROFILE=dev-personal PROFILE_FILE=$plugin/dev-personal.md REPO_ID= STYLE=none MUX= MUX_OK=1 TABS=git=lazygit;hx=hx .;hunk=hunk diff {mb} --watch "
+check ctx-mux-unset "$(val "$(sh "$here/ctx.sh" 'mux=${user_config.mux}')" MUX)" ""
+check ctx-mux-none "$(val "$(sh "$here/ctx.sh" mux=none)" MUX_OK)" 1
+check ctx-mux-herdr-out "$(val "$(HERDR_ENV='' sh "$here/ctx.sh" mux=herdr)" MUX_OK)" 0
+check ctx-tabs-user "$(val "$(cd / && sh "$here/ctx.sh" tabs=a=b)" TABS)" a=b
+check setup-herdr "$(HERDR_ENV=1 sh "$here/setup.sh" | jq -r .mux)" herdr
+check setup-tmux "$(HERDR_ENV='' TMUX=x sh "$here/setup.sh" | jq -r .mux)" tmux
+
 g init -q "$tmp/origin"
 g -C "$tmp/origin" commit -q --allow-empty -m one
 g clone -q "$tmp/origin" "$tmp/repo" 2>/dev/null
 g -C "$tmp/origin" checkout -q -b feature/x
 g -C "$tmp/origin" commit -q --allow-empty -m two
 g -C "$tmp/repo" fetch -q origin
+
+out=$(cd "$tmp/repo" && sh "$here/ctx.sh" tabs=a=b "profiles=$up")
+check ctx-profile "$(val "$out" PROFILE) $(val "$out" TABS)" "work x=y"
 
 out=$(sh "$here/start.sh" "$tmp/repo" feature/API-1-a main "$tmp/data")
 check start-wt "$(val "$out" WT)" "$tmp/repo/.claude/worktrees/feature-API-1-a"
@@ -52,7 +66,7 @@ out=$(sh "$here/open.sh" none start "$tmp/repo" "$wt" L abc --session-id s b 'gi
 check open-none "$(val "$out" RUN | cut -c1-4)" 'cd "'
 check open-none-tabs "$(val "$out" TAB | tr '\n' '|')" 'git=lazygit|hunk=hunk diff abc|'
 echo "r=c" > "$tmp/data/$(sh "$here/repo-id.sh" "$tmp/repo")/tabs"
-out=$(cd "$tmp/repo" && sh "$here/ctx.sh" none 'a=b' "$tmp/data")
+out=$(cd "$tmp/repo" && sh "$here/ctx.sh" tabs=a=b "profiles=$up" "data=$tmp/data")
 check ctx-tabs-repo "$(val "$out" TABS)" r=c
 
 if command -v tmux >/dev/null; then

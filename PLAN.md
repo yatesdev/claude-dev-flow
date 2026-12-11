@@ -17,12 +17,13 @@ Other users can use dev-flow. They set tools, tabs, profiles, and OS at the firs
 <!-- [x] done, [>] current, [ ] next -->
 1. [x] First setup and terminal tool: the install dialog asks for `mux`, `setup.sh` finds tools, herdr and tmux adapters
 2. [x] Tabs from `userConfig`, then the profile, then the repo value. `setup.sh` gives tabs
-3. [>] User profiles folder. The plugin does not contain `dev-incremental`
-4. [ ] `ticket` works for each profile that has a `Create:` line. The profile gives the fields and the style guide
+3. [x] User profiles folder. The plugin does not contain `dev-incremental`
+4. [>] `ticket` works for each profile that has a `Create:` line. The profile gives the fields and the style guide
 5. [ ] macOS and Linux: `sha1sum` and UUID alternatives, a check for missing tools, install commands for each OS
 6. [ ] Review and feedback tools: the profile gives the review steps. `review_comments` is hunk or none
 7. [ ] Backup copies and plugin data: XDG backup folder, `backup_sync`, neutral manifests, README install steps
 
 # Handoff
 Slice 1 left: no Rex adapter. Nobody made sure that its CLI is correct. The herdr adapter has no test, because a test must have a live herdr session.
-Slice 2 left: no test for profile `tabs:`. Slice 3 adds a test profiles folder. Add the test there. The repo tabs file has no backup copy.
+Slice 2 left: the repo tabs file has no backup copy.
+Slice 3 left: `ticket` still accepts only the profile name `dev-incremental`. `examples/profiles/dev-jira.md` has no `Create:` line.

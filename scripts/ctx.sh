@@ -1,12 +1,17 @@
 #!/bin/sh
 here=$(cd "$(dirname "$0")" && pwd)
-unset_() { case $1 in *user_config*) echo ;; *) echo "$1" ;; esac; }
-mux=$(unset_ "${1:-}")
-tabs=$(unset_ "${2:-}")
-data=${3:-}
+mux='' tabs='' data='' profiles=''
+for a; do
+  case $a in *user_config.*) continue ;; esac
+  case $a in
+    mux=*) mux=${a#*=} ;;
+    tabs=*) tabs=${a#*=} ;;
+    data=*) data=${a#*=} ;;
+    profiles=*) profiles=${a#*=} ;;
+  esac
+done
 root=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null | sed 's|/\.git$||')
-profile=$(sh "$here/profile.sh" "$root")
-file=$(cd "$here/../profiles" && pwd)/$profile.md
+file=$(sh "$here/profile.sh" "$root" ${profiles:+"$profiles"})
 front() { awk -v k="$1:" '/^---$/ { n++; next } n == 1 && $1 == k { sub(/^[^:]*: */, ""); gsub(/^"|"$/, ""); print }' "$file"; }
 style=$(front writing-style)
 repo_id=$([ -n "$root" ] && sh "$here/repo-id.sh" "$root")
@@ -18,7 +23,7 @@ elif [ -n "$tabs" ]; then :
 else tabs="git=lazygit;hx=hx .;hunk=hunk diff {mb} --watch"
 fi
 echo "ROOT=$root"
-echo "PROFILE=$profile"
+echo "PROFILE=$(basename "$file" .md)"
 echo "PROFILE_FILE=$file"
 echo "REPO_ID=$repo_id"
 echo "STYLE=${style:-none}"

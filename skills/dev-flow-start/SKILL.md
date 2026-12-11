@@ -10,11 +10,11 @@ allowed-tools: Bash(sh ${CLAUDE_PLUGIN_ROOT}/scripts/*)
 
 Do the steps in sequence.
 
-1. **Context.** `sh ${CLAUDE_PLUGIN_ROOT}/scripts/ctx.sh '${user_config.mux}' '${user_config.tabs}' "${CLAUDE_PLUGIN_DATA}"`. Do not remove the single quotation marks.
+1. **Context.** `sh ${CLAUDE_PLUGIN_ROOT}/scripts/ctx.sh 'mux=${user_config.mux}' 'tabs=${user_config.tabs}' 'profiles=${user_config.profiles_dir}' "data=${CLAUDE_PLUGIN_DATA}"`. Do not remove the single quotation marks.
    - If `MUX` has no value, this is the first use. `sh ${CLAUDE_PLUGIN_ROOT}/scripts/setup.sh` gives the values that it found, in JSON. Show them.
      Ask with AskUserQuestion: Keep (Recommended), Change (the user gives the values), Only this time.
      Keep or Change: `printf '%s' 'JSON' | claude plugin configure dev-flow@dev-flow --values-stdin`.
-     Then do step 1 again. Use the `mux` value as the first argument.
+     Then do step 1 again with `mux=VALUE` as the first argument.
    - `MUX_OK=0`: tell the user that this session is not in `MUX`. Stop.
    - Keep `MUX`, `TABS`, `ROOT`, `PROFILE`, `PROFILE_FILE`, `REPO_ID`. Empty `ROOT`: not a git repo. Stop.
    - Read `PROFILE_FILE`. Its Tracker, Branch, Label, and Base sections control the steps below. Give the profile in one line.

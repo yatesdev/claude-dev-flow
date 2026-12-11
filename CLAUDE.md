@@ -26,15 +26,16 @@ A Claude Code plugin (`dev-flow`) made of Markdown skills and profiles. Only `te
   `chezmoi re-add` on the copy only if chezmoi manages it.
 - Profile dictionary: `${CLAUDE_PLUGIN_DATA}/profile-<name>/profile-dictionary.tsv`, same columns, backup in
   `~/.local/share/claude-dev-flow/profile-dictionary/<name>.tsv`. Lint order: STE, then profile, then repo; a later file overrides.
-- `profiles/*.md`: per-context rules. Frontmatter `paths` globs select a profile against the repo root.
-  Selection: first non-`dev-personal` profile whose glob matches, else `dev-personal` (the `"*"` fallback).
+- Profiles are per-context rules. The plugin has only `profiles/dev-personal.md`. User profiles are in `profiles_dir`
+  (default `${XDG_CONFIG_HOME:-~/.config}/dev-flow/profiles`). `examples/profiles/` has examples. They are not selected.
+  Frontmatter `paths` globs select a profile against the repo root.
 - Skills call scripts as `${CLAUDE_PLUGIN_ROOT}/scripts/...` and `${CLAUDE_PLUGIN_ROOT}/skills/technical-writing-style/...`.
   Claude Code substitutes it in skill Markdown only. `allowed-tools` pre-approves these paths. Moving the directories breaks this.
   Scripts find `profiles/` relative to themselves.
 - Contract between skills and profiles: every profile must have the sections `Tracker`, `Branch`, `Label`, `Base`.
   `Tracker` must give a key pattern, a read command, what to keep, and related keys. A new profile needs all of these.
 - Optional profile frontmatter `writing-style: ste|none` (missing means none). `ste` makes `ticket` and `feedback` run the
-  STE procedure. `dev-incremental` sets `ste`.
+  STE procedure.
 - `start` and `review` repeat the same environment check (step 1). Change both together.
 - Fixed shell work is in scripts, so the model makes fewer calls: `start.sh` and `review.sh` create the worktree and
   print `WT BRIEF SID MB`; `open.sh <MUX> start|review` opens the workspace and tabs. The model only decides and writes the brief.
@@ -44,11 +45,15 @@ A Claude Code plugin (`dev-flow`) made of Markdown skills and profiles. Only `te
   If the user did not set a value, the text stays `${user_config.KEY}`. In double quotation marks, Bash gives an error for it.
   `ctx.sh` reads that text as no value.
   `scripts/setup.sh` finds installed tools and prints JSON for `claude plugin configure dev-flow@dev-flow --values-stdin`.
-- Profile selection comes only from `scripts/profile.sh <ROOT>`: first profile, other than `dev-personal`, with a `paths`
-  glob that matches ROOT (`~` expanded), else `dev-personal`. It prints the file name, so a profile file name must equal its `name`.
+- Profile selection comes only from `scripts/profile.sh <ROOT> [<USER_DIR>]`. It reads the user folder first, then the plugin folder.
+  A user file with the same name replaces the plugin file. The first profile, other than `dev-personal`, with a `paths` glob
+  that agrees with ROOT (`~` expanded) is selected. Else `dev-personal` (the user file if there is one).
+  It prints the file path. `PROFILE` is the file name, so a profile file name must be the same as its `name`.
+- Lint the scripts: `shellcheck -s sh scripts/*.sh skills/technical-writing-style/build/build.sh`. Default rules, no results.
 - Test the shared scripts: `sh scripts/test.sh`. It tests the tmux adapter on a private server (`TMUX_TMPDIR`), not the herdr adapter.
 - `REPO_ID` comes only from `scripts/repo-id.sh <ROOT>`. Briefs and the repo dictionary use it, so a change moves both.
 - Skills get `ROOT PROFILE PROFILE_FILE REPO_ID STYLE MUX MUX_OK TABS` in one call from `scripts/ctx.sh` (run in the repo). It wraps `profile.sh` and `repo-id.sh`.
+  Its arguments are `key=value`: `mux`, `tabs`, `profiles`, `data`. Each skill that uses it gives `profiles`.
 
 ## Runtime conventions the skills depend on
 
@@ -66,7 +71,6 @@ A Claude Code plugin (`dev-flow`) made of Markdown skills and profiles. Only `te
   Claude Code substitutes `${CLAUDE_PLUGIN_DATA}` in skill Markdown only; it is not an env var in Bash.
   `claude plugin uninstall` deletes it unless `--keep-data` is given.
 - Hunk tab diffs from the merge-base with the base ref, so stacked branches show only their own changes.
-- `dev-incremental` uses Jira through `acli` only, never a Jira MCP.
 - `ticket` runs only on `dev-incremental`. Its create command is the Tracker `Create:` line, which other profiles do not need.
   It sends the description as ADF JSON, because `acli` reads plain text or ADF, not Markdown.
 

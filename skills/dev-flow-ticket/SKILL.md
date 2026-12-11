@@ -10,7 +10,7 @@ allowed-tools: Bash(sh ${CLAUDE_PLUGIN_ROOT}/scripts/*)
 Do the steps in sequence. Read keys and URLs from command JSON. Do not predict them.
 Do not create or change data in Jira before the user approves the draft (step 5).
 
-1. **Context.** `sh ${CLAUDE_PLUGIN_ROOT}/scripts/ctx.sh`. Keep `PROFILE`, `PROFILE_FILE`, `REPO_ID`, `STYLE`.
+1. **Context.** `sh ${CLAUDE_PLUGIN_ROOT}/scripts/ctx.sh 'profiles=${user_config.profiles_dir}'`. Keep `PROFILE`, `PROFILE_FILE`, `REPO_ID`, `STYLE`.
    If `PROFILE` is not `dev-incremental`, tell the user that this skill is for Jira repos only. Stop.
    Read `PROFILE_FILE` and `style-guide.md` (same folder). The style guide gives the voice and the AC phrasing.
 2. **Inputs.** Find these in the request:

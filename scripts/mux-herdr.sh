@@ -6,7 +6,7 @@ case $verb in
   open)
     root=$1 wt=$2 label=$3 focus=$4 cmd=$5
     [ "$focus" = 1 ] && f=--focus || f=--no-focus
-    out=$(herdr worktree open --cwd "$root" --path "$wt" --label "$label" $f)
+    out=$(herdr worktree open --cwd "$root" --path "$wt" --label "$label" "$f")
     herdr tab rename "$(printf %s "$out" | jq -r .result.tab.tab_id)" claude >/dev/null
     herdr pane run "$(printf %s "$out" | jq -r .result.root_pane.pane_id)" "$cmd" >/dev/null
     printf %s "$out" | jq -r .result.workspace.workspace_id ;;
