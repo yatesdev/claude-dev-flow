@@ -70,12 +70,16 @@ Body rules:
 - Leave out typos, AI-style headings (`## Background`, `## Scope`), tables, and em dashes.
 
 If `STYLE` is `ste`, correct the summary and body before you show them:
-write them to a temporary file, then read `../technical-writing-style/procedure.md`, relative to this skill's
-base directory, and do its steps with `DATA=${CLAUDE_PLUGIN_DATA}/ste100`,
-`PROFILE_TERMS=${CLAUDE_PLUGIN_DATA}/profile-dev-incremental/profile-dictionary.tsv`,
-`TERMS=${CLAUDE_PLUGIN_DATA}/$REPO_ID/repo-dictionary.tsv`, `MAX=25`, and
-`IGNORE` = "Verify that" and "TBD". The house style requires them, so they are valid.
-If the STE data is not available, show the draft without corrections and give the setup command one time.
+- If `${CLAUDE_PLUGIN_DATA}/ste100/dictionary.tsv` is not available, show the draft without corrections
+  and give the setup command one time: `/dev-flow:technical-writing-style setup <path to the ASD-STE100 PDF>`.
+- Write the summary and body to a temporary file `TEXT`.
+- Start an Agent with `model: haiku`. Do not read `procedure.md` yourself. Give the agent this prompt, with all paths absolute:
+  "Read PROCEDURE and do its steps on TEXT with `DATA=${CLAUDE_PLUGIN_DATA}/ste100`,
+  `PROFILE_TERMS=${CLAUDE_PLUGIN_DATA}/profile-dev-incremental/profile-dictionary.tsv`,
+  `TERMS=${CLAUDE_PLUGIN_DATA}/$REPO_ID/repo-dictionary.tsv`, `MAX=25`, `IGNORE` = "Verify that" and "TBD".
+  Write the corrected text to TEXT. Return only the results that stay, each with its cause, and the term commands."
+  `PROCEDURE` is `../technical-writing-style/procedure.md`, relative to this skill's base directory.
+- Read `TEXT` and use it as the draft. Give the user the results that stay and the term commands from the agent.
 
 After the block, list in one line any facts you assumed. Do not explain the style.
 

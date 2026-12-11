@@ -17,6 +17,7 @@ A Claude Code plugin (`dev-flow`) made of Markdown skills and profiles. Only `te
 - `skills/technical-writing-style/`: STE lint and correction. `SKILL.md` has `disable-model-invocation: true`, so the Skill tool
   refuses it. Other skills read `../technical-writing-style/procedure.md` and pass `DATA`, `PROFILE_TERMS`, `TERMS`, `TEXT`, `MAX`, `IGNORE` to it.
   Callers: `ticket` (summary and body before approval), `feedback` (reply summaries before posting).
+  Callers run the procedure in a Haiku subagent. The subagent writes the corrected text back to `TEXT`.
   STE data lives in `${CLAUDE_PLUGIN_DATA}/ste100/`, built by `setup <pdf>`. Never commit it: the ASD-STE100 text is copyrighted
   and this repo is public. `test_lint.py` fixture rows are not copied from the standard.
 - Repo dictionary: `${CLAUDE_PLUGIN_DATA}/<REPO_ID>/repo-dictionary.tsv` (cols word, pos, status TN|TV|N, use_instead, note),
