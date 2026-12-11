@@ -87,6 +87,9 @@ check review-wt "$(val "$out" WT)" "$tmp/repo/.claude/worktrees/review-feature-x
 check review-created "$(val "$out" CREATED_BRANCH)" feature/x
 check review-head "$(git -C "$(val "$out" WT)" rev-parse HEAD)" "$(git -C "$tmp/origin" rev-parse feature/x)"
 check review-mb "$(val "$out" MB)" "$(git -C "$tmp/repo" rev-parse upstream/main)"
+g -C "$tmp/origin" update-ref refs/merge-requests/7/head feature/x
+out=$(sh "$here/review.sh" "$tmp/repo" upstream fork-head main "$tmp/data" 7 refs/merge-requests/7/head)
+check review-fork "$(val "$out" CREATED_BRANCH) $(git -C "$(val "$out" WT)" rev-parse HEAD)" "pr-7 $(git -C "$tmp/origin" rev-parse feature/x)"
 check review-reuse "$(val "$(sh "$here/review.sh" "$tmp/repo" upstream feature/x main "$tmp/data")" REUSED)" 1
 
 wt=$tmp/repo/.claude/worktrees/feature-API-1-a

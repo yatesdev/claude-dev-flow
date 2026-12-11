@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-[ $# -eq 5 ] || [ $# -eq 7 ] || { echo "usage: review.sh <ROOT> <REMOTE> <HEAD_REF> <BASE_REF> <DATA> [<PR number> same|fork]" >&2; exit 2; }
+[ $# -eq 5 ] || [ $# -eq 7 ] || { echo "usage: review.sh <ROOT> <REMOTE> <HEAD_REF> <BASE_REF> <DATA> [<PR number> same|<fork ref>]" >&2; exit 2; }
 root=$1 remote=$2 head=$3 base=$4 data=$5 pr=${6:-} kind=${7:-same}
 here=$(cd "$(dirname "$0")" && pwd)
 slug=review-$(printf %s "$head" | tr / -)
@@ -8,8 +8,8 @@ wt=$root/.claude/worktrees/$slug
 if [ -e "$wt" ]; then
   echo "REUSED=1"
   git -C "$wt" pull --quiet --ff-only >&2 || echo "NOTE=pull --ff-only failed"
-elif [ "$kind" = fork ]; then
-  git -C "$root" fetch --quiet "$remote" "pull/$pr/head:pr-$pr" >&2
+elif [ "$kind" != same ]; then
+  git -C "$root" fetch --quiet "$remote" "$kind:pr-$pr" >&2
   git -C "$root" worktree add --quiet "$wt" "pr-$pr" >&2
   echo "CREATED_BRANCH=pr-$pr"
 elif git -C "$root" show-ref --verify --quiet "refs/heads/$head"; then

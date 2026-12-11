@@ -35,6 +35,7 @@ A Claude Code plugin (`dev-flow`) made of Markdown skills and profiles. Only `te
   Claude Code substitutes it in skill Markdown only. `allowed-tools` pre-approves these paths. Moving the directories breaks this.
   Scripts find `profiles/` relative to themselves.
 - Contract between skills and profiles: every profile must have the sections `Tracker`, `Branch`, `Label`, `Base`.
+  An optional `Host` section gives the PR `List:`, `View:`, and `Fork ref:` lines for `review`. With no `Host` section, `review` uses `gh`.
   An optional `Review` section gives the steps of the review brief. With no `Review` section, `review` uses `/code-review`,
   and `ponytail-review` if it is installed.
   `Tracker` must give a key pattern, a read command, what to keep, and related keys. A new profile needs all of these.

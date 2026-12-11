@@ -22,21 +22,26 @@ Do not post comments, reviews, or approvals on the PR.
    - Keep `MUX`, `TABS`, `ROOT`, `REMOTE`, `PROFILE`, `PROFILE_FILE`. Empty `ROOT`: not a git repo. Stop.
    - Read `PROFILE_FILE`. Give the profile in one line.
 2. **PR.** The request gives a PR number, a PR URL, or a ticket key. If not, ask.
-   Send `git -C "$ROOT" fetch --quiet "$REMOTE"` as a parallel Bash call with the first `gh` call.
+   The profile `Host` section gives the `List:`, `View:`, and `Fork ref:` lines. With no `Host` section, use GitHub:
+   - List: `gh pr list --state open --limit 200 --json number,title,headRefName,author`. Do not use `--search`.
+     It does not find keys like `API-2025`.
+   - View: `gh pr view N --json number,title,url,headRefName,baseRefName,isCrossRepository,author,body`.
+   - Fork ref: `pull/N/head`.
+
+   Send `git -C "$ROOT" fetch --quiet "$REMOTE"` as a parallel Bash call with the first Host call.
    - PR number or URL: `N` = that value.
-   - Ticket key: `gh pr list --state open --limit 200 --json number,title,headRefName,author | jq --arg k KEY '[.[] | select((.title + " " + .headRefName) | test($k))]'`.
-     Do not use `--search`. It does not find keys like `API-2025`.
+   - Ticket key: do the `List:` step. Keep the PRs that have `KEY` in the title or the head branch.
      One match: use it. More: ask with AskUserQuestion (number, title, author).
      No match: `git -C "$ROOT" branch -r --sort=-committerdate --format='%(refname:short)' --list "$REMOTE/*KEY*"`.
      A branch: continue with no PR. `HEAD_REF` = the branch, `BASE_REF` = the profile Base, both without `$REMOTE/`.
      No branch: tell the user and stop.
-   - With a PR: `gh pr view N --json number,title,url,headRefName,baseRefName,isCrossRepository,author,body`.
-     `HEAD_REF` = `.headRefName`, `BASE_REF` = `.baseRefName`.
+   - With a PR: do the `View:` step. `HEAD_REF` = the head branch, `BASE_REF` = the base branch.
+     Keep the title, URL, author, body, and if the PR comes from a fork.
    - `KEY` = the key from the request, or the first profile key match in the title or `HEAD_REF`.
 3. **Ticket.** If there is a `KEY`, read it with the profile Tracker command. Keep summary, description, and acceptance criteria.
 4. **Worktree.** `LABEL` = `review-` + the profile Label rule on `HEAD_REF`.
    `sh ${CLAUDE_PLUGIN_ROOT}/scripts/review.sh "$ROOT" "$REMOTE" HEAD_REF BASE_REF "${CLAUDE_PLUGIN_DATA}" N same`.
-   Fork PR (`isCrossRepository` true): `fork`, not `same`. No PR: no `N same`.
+   Fork PR: the `Fork ref:` value with `N`, not `same`. No PR: no `N same`.
    - Keep `WT`, `BRIEF`, `SID`, `MB`, `CREATED_BRANCH`. Tell the user each `NOTE=`.
    - `REUSED=1`: the worktree exists. Change the brief only if the PR changed.
    - If it fails, show the error and stop.
