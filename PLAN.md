@@ -13,6 +13,7 @@ Other users can use dev-flow. They set tools, tabs, profiles, and OS at the firs
 - `scripts/ctx.sh` prints `KEY=VALUE` lines. A new key adds a line. Keys do not change their names.
 - Backup folder: `${XDG_DATA_HOME:-$HOME/.local/share}/claude-dev-flow`.
 - Tracker lines for tickets: `Create:`, `Body format:` (markdown, adf, text), `Key:`, optional `Payload:`, `Types:`, `Update:`, `Search:`. A line can name a command or an MCP tool.
+- Profile pack: a plugin with `dependencies: ["dev-flow"]` and profiles in `dev-flow/profiles/`. Data only, no skills. Profile lookup: `profiles_dir`, then enabled packs (`claude plugin list --json`: `enabled` or `projectEnabled`, and `installPath`), then the plugin `profiles/`.
 
 # Slices
 <!-- [x] done, [>] current, [ ] next -->
@@ -24,6 +25,7 @@ Other users can use dev-flow. They set tools, tabs, profiles, and OS at the firs
 6. [x] Review and feedback tools: the profile gives the review steps. `feedback` stops if Hunk is not installed
 7. [x] Backup copies and plugin data: XDG backup folder, `backup_sync`, neutral manifests, README install steps
 8. [x] Ticket create and search come from the profile. `acli` and Jira are not necessary
+9. [>] Profile-pack mixin: a team plugin gives profiles, style guides, and dictionaries. A repo turns it on with `enabledPlugins`
 
 # Handoff
 Slice 1 left: no Rex adapter. Nobody made sure that its CLI is correct. The herdr adapter has no test, because a test must have a live herdr session.
