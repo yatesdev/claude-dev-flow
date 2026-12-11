@@ -1,0 +1,5 @@
+schema_version: "1.1"
+name: ticket-draft
+description: Draft a GitHub issue with the default style guide. Draft only, so nothing is created.
+context:
+  scaffold_script: fixture.sh

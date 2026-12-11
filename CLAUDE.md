@@ -63,6 +63,8 @@ A Claude Code plugin (`dev-flow`) made of Markdown skills and profiles. Only `te
   `/dev-flow-profile` writes a profile from an example and runs it. `test.sh` runs it on the plugin and example profiles.
 - `scripts/cleanup.sh` removes a worktree for `/dev-flow-done`. It reads `Workspace:` from the brief, stops on changes that
   are not committed, and removes the branch with `git branch -d` (merged branches only).
+- Skill evals: `evals/` (`claude plugin eval . --runs 1 --ablation none --model haiku --no-publish --scaffold --allow-tools Bash`).
+  The cases grant Bash. Thus they need a machine where the Bash sandbox can run. An AWS `credential_process` stops it.
 - Lint the scripts: `shellcheck -s sh scripts/*.sh skills/technical-writing-style/build/build.sh`. Default rules, no results.
 - Scripts are POSIX `sh` for macOS and Linux. Use a fallback for a tool that one OS does not have (`sha1sum` or `shasum`,
   `uuidgen` or `/proc/sys/kernel/random/uuid`). `ctx.sh` gives `MISSING` (tools not found) and `PKG` (package manager).
