@@ -14,6 +14,7 @@ Other users can use dev-flow. They set tools, tabs, profiles, and OS at the firs
 - `scripts/ctx.sh` prints `KEY=VALUE` lines. A new key adds a line. Keys do not change their names.
 - Backup folder: `${XDG_DATA_HOME:-$HOME/.local/share}/claude-dev-flow`.
 - Profile `Host` section (optional, default GitHub `gh`): `List:`, `View:`, `Fork ref:` (with `N`). `review.sh` gets the fork ref.
+- Feedback source adapter: `scripts/comments-<name>.sh check|list|reply ID TEXT`. `feedback` uses the first source with no error from `check`: hunk, then github.
 - Tracker lines for tickets: `Create:`, `Body format:` (markdown, adf, text), `Key:`, optional `Payload:`, `Types:`, `Update:`, `Search:`. A line can name a command or an MCP tool.
 - Profile pack: a plugin with `dependencies: ["dev-flow@dev-flow"]` and profiles in `dev-flow/profiles/`. Data only, no skills. Profile lookup: `profiles_dir`, then enabled packs (`claude plugin list --json`: `enabled` or `projectEnabled`, and `installPath`), then the plugin `profiles/`.
 
@@ -31,8 +32,8 @@ Other users can use dev-flow. They set tools, tabs, profiles, and OS at the firs
 10. [x] Profile contract version: frontmatter `contract: 1`. `ctx.sh` stops on a version that it does not know
 11. [x] Profile-pack mixin: a team plugin gives profiles, style guides, and dictionaries. A repo turns it on with `enabledPlugins`
 12. [x] Code host from the profile: `Host` lines for the PR list and view in `review`. GitLab (`glab`) works
-13. [>] Feedback source adapter: `scripts/comments-<name>.sh list|reply`. Hunk and GitHub PR review comments
-14. [ ] zellij terminal adapter: `scripts/mux-zellij.sh`, and `zellij` in the `mux` options
+13. [x] Feedback source adapter: `scripts/comments-<name>.sh list|reply`. Hunk and GitHub PR review comments
+14. [>] zellij terminal adapter: `scripts/mux-zellij.sh`, and `zellij` in the `mux` options
 15. [ ] Profile setup skill: asks for the tracker and branch style, writes a profile to `profiles_dir`, checks the contract
 16. [ ] Cleanup skill: after a merge, removes the workspace, worktree, local branch, and brief
 17. [ ] Skill evals with `claude plugin eval`: ticket create, first-use setup, and start with a fake tracker
@@ -48,3 +49,4 @@ Slice 8 left: no ticket made through `gh` or an MCP tool in a test. The review s
 Future: slices 12 and 13 abstract `gh pr` and Hunk. Other fixed tools go to profile lines or adapters the same way.
 Slice 11 left: `ctx.sh` runs `claude plugin list` each time (0.6s). For a pack change, update the plugin, because `installPath` is the cache copy.
 Slice 12 left: no test of the GitLab example on a GitLab server. `glab` flags are from v1.40.
+Slice 13 left: GitHub replies go only to top-level comments (the API has no reply to a reply). No GitLab comment source.

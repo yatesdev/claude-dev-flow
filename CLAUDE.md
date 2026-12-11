@@ -12,7 +12,7 @@ A Claude Code plugin (`dev-flow`) made of Markdown skills and profiles. Only `te
 
 ## Architecture
 
-- `skills/*/SKILL.md`: the five skills. `start` and `review` are step-by-step shell runbooks; `feedback` is a short Hunk loop;
+- `skills/*/SKILL.md`: the five skills. `start` and `review` are step-by-step shell runbooks; `feedback` replies to review comments from `scripts/comments-<name>.sh` (hunk, then github);
   `ticket` drafts a ticket from the profile `ticket-style:` guide (default `style-guide.md`).
   After approval, it creates the ticket with the profile Tracker lines. The skill has no tracker commands.
   `build-style-guide.md` tells a user how to make a guide from their Jira history.

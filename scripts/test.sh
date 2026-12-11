@@ -100,6 +100,25 @@ echo "r=c" > "$tmp/data/$(sh "$here/repo-id.sh" "$tmp/repo")/tabs"
 out=$(cd "$tmp/repo" && sh "$here/ctx.sh" tabs=a=b "profiles=$up" "data=$tmp/data")
 check ctx-tabs-repo "$(val "$out" TABS)" r=c
 
+mkdir -p "$tmp/ghbin"
+cat > "$tmp/ghbin/gh" <<'EOF'
+#!/bin/sh
+case "$*" in
+  "pr view --json number --jq .number") echo 5 ;;
+  "api user --jq .login") echo me ;;
+  "api --paginate repos/{owner}/{repo}/pulls/5/comments") cat "$FAKE_COMMENTS" ;;
+  "api -X POST repos/{owner}/{repo}/pulls/5/comments/1/replies -f body=Done.") echo posted >> "$FAKE_LOG" ;;
+  *) echo "unexpected gh $*" >&2; exit 1 ;;
+esac
+EOF
+chmod +x "$tmp/ghbin/gh"
+printf '[{"id":1,"path":"a","line":3,"user":{"login":"rev"},"body":"fix"},{"id":2,"path":"b","line":4,"user":{"login":"rev"},"body":"ok"},{"id":9,"in_reply_to_id":2,"user":{"login":"me"},"body":"Done."}]' > "$tmp/comments.json"
+gc() { PATH="$tmp/ghbin:$PATH" FAKE_COMMENTS="$tmp/comments.json" FAKE_LOG="$tmp/gh.log" sh "$here/comments-github.sh" "$@"; }
+check github-check "$(gc check && echo 0)" 0
+check github-list "$(gc list | jq -c '[.[] | .id]')" "[1]"
+gc reply 1 Done.
+check github-reply "$(cat "$tmp/gh.log")" posted
+
 if command -v tmux >/dev/null; then
   mt() { env -u TMUX TMUX_TMPDIR="$tmp" sh "$here/mux-tmux.sh" "$@"; }
   w=$(mt open "$tmp/repo" "$wt" "API-1.a" 0 true)

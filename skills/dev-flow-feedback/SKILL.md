@@ -1,16 +1,21 @@
 ---
 name: dev-flow-feedback
 description: >-
-  Do the review comments from the Hunk session, then reply in Hunk. Use for "/dev-flow-feedback", "check hunk", or "address the feedback".
+  Do the review comments from the Hunk session or the GitHub PR, then reply. Use for "/dev-flow-feedback", "check hunk", "check PR comments", or "address the feedback".
 allowed-tools: Bash(sh ${CLAUDE_PLUGIN_ROOT}/scripts/*)
 ---
 
 # Act on review feedback
 
-1. `hunk session comment list --repo . --type user --json`. If `hunk` is not installed, tell the user that this skill reads
-   comments from Hunk only. Stop. Do each comment that has no reply from you.
-2. For each comment, write one reply summary: what you did. Each summary ends with a period.
-3. `sh ${CLAUDE_PLUGIN_ROOT}/scripts/ctx.sh 'profiles=${user_config.profiles_dir}'`. If it gives an error, show the error. Stop. Keep `PROFILE`, `REPO_ID`, `STYLE`, `SHARED_TERMS`.
+`C` is `sh ${CLAUDE_PLUGIN_ROOT}/scripts/comments-SRC.sh`.
+
+1. **Source.** `SRC` = the first source with no error from `C check`: `hunk`, then `github`.
+   No source: tell the user that there is no Hunk session and no GitHub PR for this branch. Stop.
+2. **Comments.** `C list`. It gives JSON.
+   - `hunk`: do each comment that has no reply from you.
+   - `github`: the list has only top-level comments with no reply from the user. Do each one.
+3. **Summaries.** For each comment, write one reply summary: what you did. Each summary ends with a period.
+4. **Style.** `sh ${CLAUDE_PLUGIN_ROOT}/scripts/ctx.sh 'profiles=${user_config.profiles_dir}'`. If it gives an error, show the error. Stop. Keep `PROFILE`, `REPO_ID`, `STYLE`, `SHARED_TERMS`.
    If `STYLE` is `ste` and `${CLAUDE_PLUGIN_DATA}/ste100/dictionary.tsv` is available:
    - Write the summaries to a temporary file `TEXT`, one on each line. Do not read `procedure.md`.
    - Start an Agent with `model: haiku` and this prompt, with absolute paths:
@@ -19,4 +24,6 @@ allowed-tools: Bash(sh ${CLAUDE_PLUGIN_ROOT}/scripts/*)
      `TERMS=${CLAUDE_PLUGIN_DATA}/$REPO_ID/repo-dictionary.tsv`, `MAX=25`.
      Write the corrected text to TEXT, one summary on each line. Return only the results that stay."
    - Use the lines of `TEXT` as the summaries.
-4. For each comment: `hunk session comment add --repo . --reply-to <noteId> --summary "<summary>"`.
+5. **Approval**, `github` only. GitHub replies are public and send notifications. Show each comment and its reply.
+   Ask with AskUserQuestion: Post (Recommended), Edit (get the changes, show again, ask again), Do not post (stop).
+6. **Reply.** For each comment: `C reply ID "SUMMARY"`.
