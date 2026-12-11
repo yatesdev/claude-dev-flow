@@ -15,7 +15,7 @@ Run each step in order. Read IDs from command JSON. Do not predict them.
 Do not create or edit anything in Jira before the user approves the draft in step 5.
 
 Read `style-guide.md` (same folder) before drafting. It is the source of truth for
-structure, voice, and AC phrasing.
+voice and AC phrasing. Step 4 gives the structure.
 
 ## 1. Choose the profile
 - `sh SCRIPTS/ctx.sh`. `SCRIPTS` is `../../scripts/`, relative to this skill's base directory.
