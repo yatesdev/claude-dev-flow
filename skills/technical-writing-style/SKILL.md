@@ -15,9 +15,9 @@ Run `sh ${CLAUDE_PLUGIN_ROOT}/scripts/ctx.sh 'profiles=${user_config.profiles_di
 | Name | Path |
 |---|---|
 | `TERMS` | `${CLAUDE_PLUGIN_DATA}/$REPO_ID/repo-dictionary.tsv` |
-| `BACKUP` | `$HOME/.local/share/claude-dev-flow/repo-dictionary/$REPO_ID.tsv` |
+| `BACKUP` | `${XDG_DATA_HOME:-$HOME/.local/share}/claude-dev-flow/repo-dictionary/$REPO_ID.tsv` |
 | `PROFILE_TERMS` | `${CLAUDE_PLUGIN_DATA}/profile-$PROFILE/profile-dictionary.tsv` |
-| `PROFILE_BACKUP` | `$HOME/.local/share/claude-dev-flow/profile-dictionary/$PROFILE.tsv` |
+| `PROFILE_BACKUP` | `${XDG_DATA_HOME:-$HOME/.local/share}/claude-dev-flow/profile-dictionary/$PROFILE.tsv` |
 
 ## setup <pdf>
 
@@ -38,8 +38,9 @@ No `--profile` and no repo: stop.
 - `remove WORD [POS]`: `python3 -I TOOLS/terms.py --file "TERMS" --backup "BACKUP" remove WORD POS`.
 - `list`: `python3 -I TOOLS/terms.py --file "TERMS" list`.
 
-After `add` or `remove`: `chezmoi source-path "BACKUP" >/dev/null 2>&1 && chezmoi re-add "BACKUP"`.
-If chezmoi does not manage `BACKUP`, tell the user one time: `chezmoi add ~/.local/share/claude-dev-flow`.
+After `add` or `remove`, if `'${user_config.backup_sync}'` is `'chezmoi'`:
+`chezmoi source-path "BACKUP" >/dev/null 2>&1 && chezmoi re-add "BACKUP"`.
+If chezmoi does not manage `BACKUP`, tell the user one time: `chezmoi add ${XDG_DATA_HOME:-$HOME/.local/share}/claude-dev-flow`.
 
 ## <file or text>
 

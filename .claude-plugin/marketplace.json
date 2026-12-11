@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "dev-flow",
-  "description": "Mike Yates's ticket workflow: start, review, and act on feedback.",
+  "description": "Ticket workflow: start, review, and act on feedback, in git worktrees.",
   "owner": {
     "name": "Mike Yates"
   },

@@ -1,29 +1,72 @@
 # dev-flow
 
-Claude Code plugin for my ticket workflow.
+Claude Code plugin for a ticket workflow in git worktrees. macOS and Linux.
 
 | Skill | Use |
 |---|---|
-| `dev-flow:dev-flow-start` | Ticket worktree + herdr workspace (claude, git, hx, hunk tabs) |
-| `dev-flow:dev-flow-review` | PR/ticket review worktree + herdr workspace |
-| `dev-flow:dev-flow-feedback` | Act on Hunk review comments |
-| `dev-flow:technical-writing-style` | Lint and correct prose to ASD-STE100 Simplified Technical English |
-
-Profiles hold the per-context rules (tracker, branch format, label, base). Put your profiles in
-`~/.config/dev-flow/profiles/`. `examples/profiles/` has a Jira example.
-A repo uses the first profile whose `paths` match its root, else `dev-personal`.
+| `dev-flow:dev-flow-start` | Ticket worktree and a terminal workspace (claude tab, then your tabs) |
+| `dev-flow:dev-flow-review` | PR or ticket review worktree and a terminal workspace |
+| `dev-flow:dev-flow-feedback` | Do the Hunk review comments and reply in Hunk |
+| `dev-flow:dev-flow-ticket` | Draft a Jira ticket from a style guide and create it with `acli` |
+| `dev-flow:technical-writing-style` | Lint and correct text to ASD-STE100 Simplified Technical English |
 
 ## Install
 
-```sh
-git clone git@github.com:yatesdev/claude-dev-flow.git ~/development/personal/claude-dev-flow
-claude plugin marketplace add ~/development/personal/claude-dev-flow
-claude plugin install dev-flow@dev-flow
+In Claude Code:
+
+```
+/plugin marketplace add yatesdev/claude-dev-flow
+/plugin install dev-flow@dev-flow
 ```
 
-Installed from a local path, the plugin loads in place: edits apply at the next session or `/reload-plugins`.
+The install dialog asks for the terminal tool (`herdr`, `tmux`, or `none`). To change the values after the install:
+`/plugin configure dev-flow@dev-flow`.
 
-### STE data (one time)
+From a shell, `claude plugin install` does not show the dialog. Give the values with `--config`:
+
+```sh
+claude plugin install dev-flow@dev-flow --config mux=tmux
+```
+
+If you do not set `mux`, `/dev-flow-start` finds your tools and asks you to keep the values.
+
+Necessary tools: `git`, `jq`, and the terminal tool. `gh` for GitHub issues and PRs, `acli` for Jira.
+The default tabs use `lazygit`, `hx`, and `hunk`. Change the `tabs` value to use different tools.
+
+## Options
+
+| Option | Values |
+|---|---|
+| `mux` | `herdr`, `tmux`, `none` (prints the commands) |
+| `tabs` | `label=command` pairs, with `;` between them. `{mb}` is the merge-base. Default: `git=lazygit;hx=hx .;hunk=hunk diff {mb} --watch` |
+| `profiles_dir` | Your profiles folder. Default: `~/.config/dev-flow/profiles` |
+| `backup_sync` | `none`, `chezmoi` (re-adds the dictionary copies) |
+
+Tabs for one repo: ask `/dev-flow-start` to set the repo tabs. A profile can give `tabs:` in its frontmatter.
+The sequence is repo, then profile, then the `tabs` option.
+
+## Profiles
+
+A profile gives the rules for a group of repos: tracker, branch format, label, base, and optional review steps.
+A repo uses the first profile whose `paths` agree with its root, else `dev-personal` (GitHub issues).
+Put your profiles in `~/.config/dev-flow/profiles/`. `examples/profiles/dev-jira.md` is a Jira example.
+
+`dev-flow-ticket` uses the style guide that the profile gives with `ticket-style:`, else `skills/dev-flow-ticket/style-guide.md`.
+To make a guide from your Jira tickets, do the steps in `skills/dev-flow-ticket/build-style-guide.md`.
+
+## Change the plugin
+
+```sh
+git clone https://github.com/yatesdev/claude-dev-flow.git
+claude plugin marketplace add ./claude-dev-flow
+claude plugin install dev-flow@dev-flow --config mux=tmux
+```
+
+Installed from a local path, the plugin loads in place: changes apply at the next session or `/reload-plugins`.
+Tests: `sh scripts/test.sh`, `python3 -I skills/technical-writing-style/test_lint.py`, and
+`shellcheck -s sh scripts/*.sh skills/technical-writing-style/build/build.sh`.
+
+## STE data (one time)
 
 `technical-writing-style` needs your copy of the ASD-STE100 PDF and `pdftotext`:
 macOS `brew install poppler`, Debian and Ubuntu `sudo apt-get install poppler-utils`, Fedora `sudo dnf install poppler-utils`.
@@ -33,4 +76,4 @@ In Claude Code, run:
 /dev-flow:technical-writing-style setup ~/Downloads/ASD-STE100_ISSUE9.pdf
 ```
 
-The data goes to the plugin data directory, not to this repo. `claude plugin uninstall` deletes it unless you give `--keep-data`.
+The data goes to the plugin data folder, not to this repo. `claude plugin uninstall` deletes it unless you give `--keep-data`.

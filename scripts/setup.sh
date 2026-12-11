@@ -9,4 +9,5 @@ tabs=
 g=$(first lazygit gitui tig); [ -z "$g" ] || tabs="$tabs;git=$g"
 e=$(first hx nvim vim); [ -z "$e" ] || tabs="$tabs;$e=$e ."
 ! has hunk || tabs="$tabs;hunk=hunk diff {mb} --watch"
-jq -cn --arg mux "$mux" --arg tabs "${tabs#;}" '{mux: $mux, tabs: $tabs}'
+sync=none; ! has chezmoi || sync=chezmoi
+jq -cn --arg mux "$mux" --arg tabs "${tabs#;}" --arg sync "$sync" '{mux: $mux, tabs: $tabs, backup_sync: $sync}'

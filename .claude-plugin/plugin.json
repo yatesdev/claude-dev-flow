@@ -1,7 +1,7 @@
 {
   "name": "dev-flow",
   "version": "0.2.0",
-  "description": "Ticket workspaces, review workspaces, and review feedback, with per-context profiles (dev-incremental, dev-personal).",
+  "description": "Ticket workspaces, review workspaces, review feedback, and Jira tickets, with per-context profiles.",
   "author": {
     "name": "Mike Yates"
   },
@@ -10,7 +10,11 @@
       "type": "string",
       "title": "Terminal workspace tool",
       "description": "Tool that opens the worktree tabs. none prints the command to run.",
-      "options": ["herdr", "tmux", "none"],
+      "options": [
+        "herdr",
+        "tmux",
+        "none"
+      ],
       "required": true
     },
     "tabs": {
@@ -23,6 +27,16 @@
       "type": "directory",
       "title": "Your profiles folder",
       "description": "Folder with your profile files. A file with the same name as a plugin profile replaces it. If not set: ~/.config/dev-flow/profiles."
+    },
+    "backup_sync": {
+      "type": "string",
+      "title": "Dictionary backup sync",
+      "description": "chezmoi re-adds the dictionary backup copies after each change. none does nothing.",
+      "options": [
+        "none",
+        "chezmoi"
+      ],
+      "default": "none"
     }
   }
 }
