@@ -8,45 +8,40 @@ argument-hint: "setup <pdf> | term [--profile] add|remove|list ... | <file or te
 
 # Technical writing style
 
-- `DATA` is `${CLAUDE_PLUGIN_DATA}/ste100`. `TOOLS` is the base directory of this skill.
-- `sh SCRIPTS/ctx.sh`. `SCRIPTS` is `../../scripts/`, relative to this skill's base directory.
-  Keep `ROOT`, `PROFILE`, `REPO_ID` from the output. If `ROOT` is empty, there is no repo.
-  Then there is no `TERMS` and no `BACKUP`. `REPO_ID` is the same `REPO_ID` that the briefs use.
-- `TERMS` is `${CLAUDE_PLUGIN_DATA}/$REPO_ID/repo-dictionary.tsv`.
-- `BACKUP="$HOME/.local/share/claude-dev-flow/repo-dictionary/$REPO_ID.tsv"`.
-- `PROFILE_TERMS` is `${CLAUDE_PLUGIN_DATA}/profile-$PROFILE/profile-dictionary.tsv`.
-- `PROFILE_BACKUP="$HOME/.local/share/claude-dev-flow/profile-dictionary/$PROFILE.tsv"`.
+`TOOLS` is this skill's base directory. `DATA` is `${CLAUDE_PLUGIN_DATA}/ste100`.
+Run `sh ../../scripts/ctx.sh` (relative to `TOOLS`). Keep `ROOT`, `PROFILE`, `REPO_ID`. Empty `ROOT`: there is no repo and no `TERMS`.
 
-## Setup
+| Name | Path |
+|---|---|
+| `TERMS` | `${CLAUDE_PLUGIN_DATA}/$REPO_ID/repo-dictionary.tsv` |
+| `BACKUP` | `$HOME/.local/share/claude-dev-flow/repo-dictionary/$REPO_ID.tsv` |
+| `PROFILE_TERMS` | `${CLAUDE_PLUGIN_DATA}/profile-$PROFILE/profile-dictionary.tsv` |
+| `PROFILE_BACKUP` | `$HOME/.local/share/claude-dev-flow/profile-dictionary/$PROFILE.tsv` |
 
-When the argument starts with `setup`:
-1. Run `sh "TOOLS/build/build.sh" "<pdf>" "DATA"`. It is necessary to have `pdftotext` (poppler) and `python3`.
-2. Run `wc -l "DATA/dictionary.tsv" "DATA/rules.md"` and give the number of lines.
+## setup <pdf>
+
+1. `sh "TOOLS/build/build.sh" "<pdf>" "DATA"`. It is necessary to have `pdftotext` (poppler) and `python3`.
+2. `wc -l "DATA/dictionary.tsv" "DATA/rules.md"`. Give the number of lines.
 
 Do not put the data in a repo. The ASD-STE100 text has copyright.
 
-## Repo dictionary
+## term [--profile] add|remove|list
 
-When the argument starts with `term --profile`, the commands below use `PROFILE_TERMS` and `PROFILE_BACKUP`
-in place of `TERMS` and `BACKUP`. Tell the user the profile name. Use the profile dictionary for words
-that all repos of the profile use. Use the repo dictionary for words of one repo. A repo row overrides a profile row.
+`--profile`: use `PROFILE_TERMS` and `PROFILE_BACKUP`, not `TERMS` and `BACKUP`. Give the profile name.
+The profile dictionary is for words of all repos of the profile. The repo dictionary is for words of one repo. A repo row overrides a profile row.
+No `--profile` and no repo: stop.
 
-When the argument starts with `term` without `--profile`, stop if there is no repo. Then:
-- `term add WORD POS STATUS [USE_INSTEAD] [NOTE]`: run
-  `python3 -I "TOOLS/terms.py" --file "TERMS" --backup "BACKUP" add WORD POS STATUS "USE_INSTEAD" "NOTE"`.
-  `STATUS` is `TN` (technical noun), `TV` (technical verb), or `N` (not approved in this repo; `USE_INSTEAD` is necessary).
-  Put quotation marks around words that contain spaces.
-- `term remove WORD [POS]`: run `python3 -I "TOOLS/terms.py" --file "TERMS" --backup "BACKUP" remove WORD POS`.
-- `term list`: run `python3 -I "TOOLS/terms.py" --file "TERMS" list`.
+- `add WORD POS STATUS [USE_INSTEAD] [NOTE]`: `python3 -I "TOOLS/terms.py" --file "TERMS" --backup "BACKUP" add WORD POS STATUS "USE_INSTEAD" "NOTE"`.
+  `STATUS`: `TN` (technical noun), `TV` (technical verb), or `N` (not approved, `USE_INSTEAD` is necessary). Quote words with spaces.
+- `remove WORD [POS]`: `python3 -I "TOOLS/terms.py" --file "TERMS" --backup "BACKUP" remove WORD POS`.
+- `list`: `python3 -I "TOOLS/terms.py" --file "TERMS" list`.
 
-After `add` or `remove`, if chezmoi manages `BACKUP`, send the copy to the dotfiles:
-`chezmoi source-path "BACKUP" >/dev/null 2>&1 && chezmoi re-add "BACKUP"`.
-If chezmoi does not manage it, tell the user one time: `chezmoi add ~/.local/share/claude-dev-flow`.
+After `add` or `remove`: `chezmoi source-path "BACKUP" >/dev/null 2>&1 && chezmoi re-add "BACKUP"`.
+If chezmoi does not manage `BACKUP`, tell the user one time: `chezmoi add ~/.local/share/claude-dev-flow`.
 
-## Correct text
+## <file or text>
 
-1. If the argument is a file path, `TEXT` is that file. If not, write the argument to a temporary file. That file is `TEXT`.
-   If there is no argument, tell the user to give the text.
-2. Read `TOOLS/procedure.md` and do its steps with `DATA`, `PROFILE_TERMS`, `TERMS`, `TEXT`, and `MAX`.
-   For procedures, `MAX` is 20. For all other text, `MAX` is 25.
-3. If the user gave a file, show the changes. Write them to the file only after the user agrees.
+1. `TEXT` = the file. For text, write it to a temporary file. No argument: ask for the text.
+2. Read `TOOLS/procedure.md` and do its steps with `DATA`, `PROFILE_TERMS`, `TERMS`, `TEXT`, `MAX`.
+   `MAX` is 20 for procedures, 25 for other text.
+3. For a file, show the changes. Write them to the file only after the user agrees.
