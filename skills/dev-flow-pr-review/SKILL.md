@@ -45,6 +45,7 @@ Do not post comments, reviews, or approvals on the PR.
    Fork PR: the `Fork ref:` value with `N`, not `same`. No PR: no `N same`.
    - Keep `WT`, `BRIEF`, `SID`, `MB`, `CREATED_BRANCH`. Tell the user each `NOTE=`.
    - `REUSED=1`: the worktree exists. Change the brief only if the PR changed.
+     If the brief has a `## Review steps` section, replace it with the `## Next` section of step 5.
    - If it fails, show the error and stop.
 5. **Brief.** Write `$BRIEF`.
    ```markdown

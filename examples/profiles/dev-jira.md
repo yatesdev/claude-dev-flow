@@ -47,6 +47,5 @@ Jira, through `acli`.
 This is the local branch, not its `$REMOTE/` copy.
 
 ## Review
-Optional. The steps for the review brief, with a number for each step. Remove this section to use the default steps.
+Optional. The review steps of `/dev-flow-review`, with a number for each step. Remove this section to use the default steps.
 1. Run `/code-review medium TARGET`. Do not use `--comment` or `--fix`.
-2. Show a short summary of the change, then the results.

@@ -42,6 +42,7 @@ Do the steps in sequence.
    Branch: BRANCH (base: BASE)
    Worktree: WT
    Session: SID
+   Diff: git diff MB...HEAD
 
    ## Description
    <ticket description as written, or "None">
