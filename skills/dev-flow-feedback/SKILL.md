@@ -32,5 +32,6 @@ allowed-tools: Bash(sh ${CLAUDE_PLUGIN_ROOT}/scripts/*)
    - Use the lines of `TEXT` as the summaries.
 5. **Approval**, `github` only. GitHub replies are public and send notifications. Show each comment and its reply.
    Ask with AskUserQuestion: Post (Recommended), Edit (get the changes, show again, ask again), Do not post (stop).
-6. **Reply.** For each comment: `C reply ID 'SUMMARY'`. Write each `'` in the summary as `'\''`.
-   If `C reply` says that the note is not available, the code at the note changed. Skip it and tell the user.
+6. **Reply.** Reply only after the change for that comment is complete. Do not reply first to keep the note available.
+   For each comment: `C reply ID 'SUMMARY'`. Write each `'` in the summary as `'\''`.
+   If `C reply` says that the note is not available, the code at the note changed. Skip it, and tell the user the comment and what you did.
