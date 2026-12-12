@@ -40,6 +40,7 @@ Do not post comments, reviews, or approvals on the PR.
    - `KEY` = the key from the request, or the first profile key match in the title or `HEAD_REF`.
 3. **Ticket.** If there is a `KEY`, read it with the profile Tracker command. Keep summary, description, and acceptance criteria.
 4. **Worktree.** `LABEL` = `review-` + the profile Label rule on `HEAD_REF`.
+   If there is a `KEY` and that rule output does not contain it, `LABEL` = `review-KEY-` + the rule output.
    `sh ${CLAUDE_PLUGIN_ROOT}/scripts/review.sh "$ROOT" "$REMOTE" HEAD_REF BASE_REF "${CLAUDE_PLUGIN_DATA}" N same`.
    Fork PR: the `Fork ref:` value with `N`, not `same`. No PR: no `N same`.
    - Keep `WT`, `BRIEF`, `SID`, `MB`, `CREATED_BRANCH`. Tell the user each `NOTE=`.
