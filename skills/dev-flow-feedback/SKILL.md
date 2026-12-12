@@ -12,7 +12,8 @@ allowed-tools: Bash(sh ${CLAUDE_PLUGIN_ROOT}/scripts/*)
 1. **Source.** `SRC` = the first source with no error from `C check`: `hunk`, then `github`.
    No source: tell the user that there is no Hunk session and no GitHub PR for this branch. Stop.
 2. **Comments.** `C list`. It gives JSON.
-   - `hunk`: do each comment that has no reply from you.
+   - `hunk`: the list has all notes, yours and the user's. Do each user note that has no reply from you.
+     If a user note is a `fix` reply to one of your findings, do that finding.
    - `github`: the list has only top-level comments with no reply from the user. Do each one.
 3. **Summaries.** For each comment, write one reply summary: what you did. Each summary ends with a period.
 4. **Style.** `sh ${CLAUDE_PLUGIN_ROOT}/scripts/ctx.sh 'profiles=${user_config.profiles_dir}'`. If it gives an error, show the error. Stop. Keep `PROFILE`, `REPO_ID`, `STYLE`, `SHARED_TERMS`.
@@ -26,4 +27,4 @@ allowed-tools: Bash(sh ${CLAUDE_PLUGIN_ROOT}/scripts/*)
    - Use the lines of `TEXT` as the summaries.
 5. **Approval**, `github` only. GitHub replies are public and send notifications. Show each comment and its reply.
    Ask with AskUserQuestion: Post (Recommended), Edit (get the changes, show again, ask again), Do not post (stop).
-6. **Reply.** For each comment: `C reply ID "SUMMARY"`.
+6. **Reply.** For each comment: `C reply ID 'SUMMARY'`. Write each `'` in the summary as `'\''`.

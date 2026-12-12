@@ -18,4 +18,8 @@ case $verb in
     herdr tab focus "$(herdr tab list --workspace "$1" | jq -r '.result.tabs[] | select(.label == "claude") | .tab_id')" >/dev/null ;;
   tabs) herdr tab list --workspace "$1" | jq -r '.result.tabs[].label' | tr '\n' ' ' ;;
   remove) herdr worktree remove --workspace "$1" ;;
+  prompt)
+    p=$(herdr agent list | jq -r --arg wt "$1" '[.result.agents[] | select(.agent == "claude" and .cwd == $wt) | .pane_id] | if length == 1 then .[0] else empty end')
+    [ -n "$p" ] || { echo "no single Claude agent in herdr with cwd $1" >&2; exit 1; }
+    herdr agent prompt "$p" "$2" >/dev/null ;;
 esac

@@ -20,6 +20,8 @@ Do the steps in sequence.
      If `MISSING` has `git`, `jq`, or `MUX`, stop. A missing tab tool gives only a tab that does not start.
    - Keep `MUX`, `TABS`, `ROOT`, `REMOTE`, `PROFILE`, `PROFILE_FILE`, `REPO_ID`. Empty `ROOT`: not a git repo. Stop.
    - Read `PROFILE_FILE`. Its Tracker, Branch, Label, and Base sections control the steps below. Give the profile in one line.
+   - `sh ${CLAUDE_PLUGIN_ROOT}/scripts/install-hunk.sh`. It copies the Hunk extension and `prompt.sh` if they changed.
+     If it prints `INSTALLED=` lines, tell the user: "Restart Hunk to load `alt+c`. In kitty, set `macos_option_as_alt left`."
 2. **Ticket.** Get the key from the request. It must match the profile key pattern.
    No key: follow the profile "no ticket" rule, or ask for the key.
    In one message, send two parallel Bash calls: the profile Tracker read and `git -C "$ROOT" fetch --quiet "$REMOTE"`.

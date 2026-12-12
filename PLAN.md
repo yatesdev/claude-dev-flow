@@ -40,8 +40,8 @@ Other users can use dev-flow. They set tools, tabs, profiles, and OS at the firs
 16. [x] Cleanup skill: after a merge, removes the workspace, worktree, local branch, and brief
 17. [x] Skill evals with `claude plugin eval`: ticket create, first-use setup, and start with a fake tracker
 18. [x] Review loop: `/dev-flow-review` runs the review steps and puts findings into hunk. The PR setup is `dev-flow-pr-review`
-19. [>] Hunk hand-off: `alt+c` extension, `prompt.sh`, and the herdr `prompt` verb send the comments to Claude
-20. [ ] Fix queue pane in hunk: `alt+f` marks a Claude finding with a `fix` reply
+19. [x] Hunk hand-off: `alt+c` extension, `prompt.sh`, and the herdr `prompt` verb send the comments to Claude
+20. [>] Fix queue pane in hunk: `alt+f` marks a Claude finding with a `fix` reply
 21. [ ] Review results: PR summary file for own work. Fix-or-draft question and `<slug>.review.md` for another PR
 
 # Handoff
@@ -61,3 +61,4 @@ Slice 15 left: `check-profile.sh` finds structure errors only. It does not run t
 Slice 16 left: a squash-merged branch stays, because `git branch -d` does not see it as merged. Briefs from before slice 16 have no `Workspace:` line.
 Slice 17 left: the evals did not run here. The Bash sandbox refuses a machine with an AWS `credential_process`.
 Slice 18 left: the user runs `/dev-flow-feedback` by hand until slice 19 adds `alt+c`. A second `/dev-flow-review` adds the findings to Hunk again. No Docker (dash, BusyBox) test run for `comments-hunk.sh add`.
+Slice 19 left: no live test of `alt+c` in herdr and kitty. tmux and zellij `prompt` exit 1. A symlink in the worktree path can make herdr `cwd` differ from the Hunk `cwd`.

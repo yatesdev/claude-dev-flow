@@ -36,6 +36,13 @@ If you do not set `mux`, `/dev-flow-start` finds your tools and asks you to keep
 Necessary tools: `git`, `jq`, and the terminal tool. `gh` for GitHub issues and PRs, `acli` for Jira.
 The default tabs use `lazygit`, `hx`, and `hunk`. Change the `tabs` value to use different tools.
 
+### Review hand-off in Hunk
+
+`/dev-flow-start` and `/dev-flow-pr-review` copy `hunk/devflow.ts` to `~/.config/hunk/extensions/` and `prompt.sh` to
+`~/.local/share/claude-dev-flow/bin/`. After `/dev-flow-review`, comment in Hunk. Reply `fix` to each Claude finding to fix.
+Then push `alt+c`. Hunk asks for approval, then sends `/dev-flow-feedback` to the Claude session of the worktree.
+Only herdr can send it now. In kitty on macOS, set `macos_option_as_alt left`, or Hunk does not get `alt+c`.
+
 ## Options
 
 | Option | Values |
