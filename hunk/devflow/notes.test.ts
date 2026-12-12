@@ -10,7 +10,7 @@ const n = (id: string, source: "user" | "agent", o: { parentId?: string; author?
     resolution: o.resolution ?? "active",
     fileKey: o.file ?? "a.ts",
     anchor: { intersectingHunkIndices: [o.hunk ?? 0] },
-    summary: id,
+    summary: id === "u5" ? " Fix " : id,
   }) as never;
 
 const notes = [
@@ -29,11 +29,14 @@ const notes = [
   n("m3", "agent", { parentId: "f3", author: "fix" }),
   n("c3", "agent", { parentId: "m3" }),
   n("f4", "agent", { resolution: "orphaned" }),
+  n("f5", "agent", { hunk: 2 }),
+  n("u5", "user", { parentId: "f5" }),
 ];
 const ids = (xs: readonly { id: string }[]) => xs.map((x) => x.id);
-assert.deepEqual(ids(openNotes(notes)), ["u-fix", "u-top", "m2"]);
-assert.deepEqual(ids(findings(notes)), ["f1", "f2", "f3"]);
+assert.deepEqual(ids(openNotes(notes)), ["u-fix", "u-top", "m2", "u5"]);
+assert.deepEqual(ids(findings(notes)), ["f1", "f2", "f3", "f5"]);
 assert.equal(markOf(notes, "f2")?.id, "m2");
 assert.equal(markOf(notes, "f1"), undefined);
+assert.equal(markOf(notes, "f5")?.id, "u5");
 assert.deepEqual(ids(findingsAt(notes, "a.ts", 1)), ["f2"]);
 console.log("ok");

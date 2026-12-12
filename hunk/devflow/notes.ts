@@ -19,7 +19,7 @@ export const findings = (notes: readonly Note[]) =>
   notes.filter((n) => !isUserNote(n) && !n.parentId && n.resolution !== "orphaned");
 
 export const markOf = (notes: readonly Note[], id: string) =>
-  notes.find((n) => n.parentId === id && n.author === MARK);
+  notes.find((n) => n.parentId === id && isUserNote(n) && (n.author === MARK || n.summary.trim().toLowerCase() === MARK));
 
 export const findingsAt = (notes: readonly Note[], fileKey: string, hunkIndex: number) =>
   findings(notes).filter((n) => n.fileKey === fileKey && n.anchor.intersectingHunkIndices.includes(hunkIndex));

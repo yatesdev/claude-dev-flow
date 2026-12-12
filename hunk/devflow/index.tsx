@@ -16,10 +16,10 @@ declare const Bun: {
 
 const prompt = `${process.env.XDG_DATA_HOME || `${process.env.HOME}/.local/share`}/claude-dev-flow/bin/prompt.sh`;
 
-type FileRef = { path: string; runtimeId: string };
-type Store = { notes: readonly Note[]; files: ReadonlyMap<string, FileRef> };
+type FileRef = { path: string };
+type Store = { notes: readonly Note[]; files: ReadonlyMap<string, FileRef>; stale: boolean };
 
-let store: Store = { notes: [], files: new Map() };
+let store: Store = { notes: [], files: new Map(), stale: false };
 const listeners = new Set<() => void>();
 const publish = (next: Store) => {
   store = next;
@@ -29,7 +29,7 @@ const publish = (next: Store) => {
 function refresh(ctx: ExtensionCommandContext) {
   const snap = ctx.review.snapshot();
   if (!snap) return null;
-  publish({ notes: snap.notes, files: new Map(snap.files.map((f) => [f.fileKey, { path: f.path, runtimeId: f.runtimeId }])) });
+  publish({ notes: snap.notes, files: new Map(snap.files.map((f) => [f.fileKey, { path: f.path }])), stale: false });
   return snap;
 }
 
@@ -41,7 +41,7 @@ async function run(cmd: string[], cwd: string) {
 
 const lineOf = (n: Note) => n.anchor.newRange?.[0] ?? n.anchor.oldRange?.[0];
 
-function FixQueue({ theme, width, actions }: ExtensionPaneProps) {
+function FixQueue({ theme, width, actions, files }: ExtensionPaneProps) {
   const s = useSyncExternalStore(
     (l) => {
       listeners.add(l);
@@ -55,7 +55,7 @@ function FixQueue({ theme, width, actions }: ExtensionPaneProps) {
   return (
     <scrollbox width="100%" height="100%" focused={false} scrollY={true}>
       <box style={{ width: "100%", flexDirection: "column", backgroundColor: theme.panel }}>
-        <text content={row(`Fix queue: ${marked}/${list.length} marked`)} style={{ fg: theme.accent, bg: theme.panel }} />
+        <text content={row(`Fix queue: ${marked}/${list.length} marked${s.stale ? " (reloaded: alt+q)" : ""}`)} style={{ fg: theme.accent, bg: theme.panel }} />
         {list.length === 0 ? (
           <text content={row("No Claude findings. alt+q refreshes.")} style={{ fg: theme.muted, bg: theme.panel }} />
         ) : null}
@@ -63,10 +63,11 @@ function FixQueue({ theme, width, actions }: ExtensionPaneProps) {
           const file = s.files.get(f.fileKey);
           const mark = markOf(s.notes, f.id) ? "[x]" : "[ ]";
           const go = () => {
-            if (!file) return actions.notify("Refresh with alt+q.", "warning");
+            const id = file && files.find((x) => x.path === file.path)?.id;
+            if (!id || s.stale) return actions.notify("Refresh with alt+q.", "warning");
             const line = f.anchor.newRange?.[0];
-            if (line !== undefined) actions.revealLine(file.runtimeId, "new", line);
-            else actions.selectHunk(file.runtimeId, f.anchor.ownerHunkIndex ?? f.anchor.intersectingHunkIndices[0] ?? 0);
+            if (line !== undefined) actions.revealLine(id, "new", line);
+            else actions.selectHunk(id, f.anchor.ownerHunkIndex ?? f.anchor.intersectingHunkIndices[0] ?? 0);
           };
           return (
             <text
@@ -84,6 +85,8 @@ function FixQueue({ theme, width, actions }: ExtensionPaneProps) {
 
 export default function (hunk: HunkExtensionAPI) {
   hunk.registerPane({ id: "fixQueue", title: "Fix queue", placement: "right", component: FixQueue });
+
+  hunk.on("session_reload", () => publish({ ...store, stale: true }));
 
   hunk.on("note_changed", ({ kind, note }) => {
     const rest = store.notes.filter((n) => n.id !== note.id);
