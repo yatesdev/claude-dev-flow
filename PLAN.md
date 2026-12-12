@@ -2,6 +2,8 @@
 Other users can use dev-flow. They set tools, tabs, profiles, and OS at the first install, not in the code.
 
 # Contracts
+- Mux adapter verb `prompt WT TEXT` (slice 19): send TEXT to the Claude pane whose cwd is WT. Exit 1 if not supported.
+- `comments-hunk.sh add FILE LINE SUMMARY [RATIONALE]` (slice 18): one Claude finding as a hunk note, author `claude`.
 - `userConfig` items: `mux` (herdr, tmux, zellij, none. Rex comes with its adapter), `tabs`, `profiles_dir`, `backup_sync` (none, chezmoi).
 - `mux` is necessary and has no default. Thus `/plugin install` shows the dialog.
 - `tabs` is one string: `label=cmd;label=cmd`. `{mb}` is the merge-base. The `claude` tab is always first. Values cannot contain `'`.
@@ -37,6 +39,10 @@ Other users can use dev-flow. They set tools, tabs, profiles, and OS at the firs
 15. [x] Profile setup skill: asks for the tracker and branch style, writes a profile to `profiles_dir`, checks the contract
 16. [x] Cleanup skill: after a merge, removes the workspace, worktree, local branch, and brief
 17. [x] Skill evals with `claude plugin eval`: ticket create, first-use setup, and start with a fake tracker
+18. [>] Review loop: `/dev-flow-review` runs the review steps and puts findings into hunk. The PR setup is `dev-flow-pr-review`
+19. [ ] Hunk hand-off: `alt+c` extension, `prompt.sh`, and the herdr `prompt` verb send the comments to Claude
+20. [ ] Fix queue pane in hunk: `alt+f` marks a Claude finding with a `fix` reply
+21. [ ] Review results: PR summary file for own work. Fix-or-draft question and `<slug>.review.md` for another PR
 
 # Handoff
 Slice 1 left: no Rex adapter. Nobody made sure that its CLI is correct. The herdr adapter has no test, because a test must have a live herdr session.
