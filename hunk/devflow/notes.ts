@@ -1,0 +1,25 @@
+import type { ExtensionReviewSnapshotNote as Note } from "hunkdiff/extension";
+
+// Notes added through the hunk CLI always get source "agent", so the alt+f mark is known by its author.
+export const MARK = "fix";
+
+const isUserNote = (n: Note) => n.source === "user" || n.author === MARK;
+
+export function openNotes(notes: readonly Note[]): Note[] {
+  const byId = new Map(notes.map((n) => [n.id, n]));
+  return notes.filter((n) => {
+    if (!isUserNote(n) || n.resolution === "orphaned") return false;
+    const parent = n.parentId ? byId.get(n.parentId) : undefined;
+    if (n.parentId && (!parent || isUserNote(parent) || parent.parentId)) return false;
+    return !notes.some((r) => r.parentId === n.id && !isUserNote(r));
+  });
+}
+
+export const findings = (notes: readonly Note[]) =>
+  notes.filter((n) => !isUserNote(n) && !n.parentId && n.resolution !== "orphaned");
+
+export const markOf = (notes: readonly Note[], id: string) =>
+  notes.find((n) => n.parentId === id && n.author === MARK);
+
+export const findingsAt = (notes: readonly Note[], fileKey: string, hunkIndex: number) =>
+  findings(notes).filter((n) => n.fileKey === fileKey && n.anchor.intersectingHunkIndices.includes(hunkIndex));

@@ -10,5 +10,6 @@ put() {
   cp "$1" "$2/"
   echo "INSTALLED=$2/$(basename "$1")"
 }
-put "$here/../hunk/devflow.ts" "$ext"
+for f in index.tsx notes.ts; do put "$here/../hunk/devflow/$f" "$ext/devflow"; done
+if [ -e "$ext/devflow.ts" ]; then rm "$ext/devflow.ts" && echo "REMOVED=$ext/devflow.ts"; fi
 for f in "$here/prompt.sh" "$here"/mux-*.sh; do put "$f" "$bin"; done

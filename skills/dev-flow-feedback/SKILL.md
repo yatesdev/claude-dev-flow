@@ -16,6 +16,8 @@ allowed-tools: Bash(sh ${CLAUDE_PLUGIN_ROOT}/scripts/*)
      - a top-level note: do it.
      - a reply to one of your top-level findings: if it is `fix`, do the finding. If not, answer it.
 
+     A note with the author `fix` is a fix mark from the user (Hunk `alt+f`). Do it as a `fix` reply.
+
      Do not do other user notes. Reply to the ID of the user note, not to your finding.
    - `github`: the list has only top-level comments with no reply from the user. Do each one.
 3. **Summaries.** For each comment, write one reply summary: what you did. Each summary ends with a period.

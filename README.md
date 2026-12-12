@@ -38,9 +38,16 @@ The default tabs use `lazygit`, `hx`, and `hunk`. Change the `tabs` value to use
 
 ### Review hand-off in Hunk
 
-`/dev-flow-start` and `/dev-flow-pr-review` copy `hunk/devflow.ts` to `~/.config/hunk/extensions/` and `prompt.sh` to
-`~/.local/share/claude-dev-flow/bin/`. After `/dev-flow-review`, comment in Hunk. Reply `fix` to each Claude finding to fix.
-Then push `alt+c`. Hunk asks for approval, then sends `/dev-flow-feedback` to the Claude session of the worktree.
+`/dev-flow-start` and `/dev-flow-pr-review` copy `hunk/devflow/` to `~/.config/hunk/extensions/devflow/` and `prompt.sh` to
+`~/.local/share/claude-dev-flow/bin/`. After `/dev-flow-review`, comment in Hunk.
+
+| Key | Action |
+|---|---|
+| `alt+q` | Show or hide the fix queue: each Claude finding, `[x]` if marked. Click a row to go to it. |
+| `alt+f` | Mark or unmark the Claude finding on the selected hunk for a fix. |
+| `alt+c` | Send your open comments and fix marks to Claude. |
+
+You can also reply `fix` to a Claude finding. Hunk asks for approval, then sends `/dev-flow-feedback` to the Claude session of the worktree.
 Only herdr can send it now. In kitty on macOS, set `macos_option_as_alt left`, or Hunk does not get `alt+c`.
 
 ## Options

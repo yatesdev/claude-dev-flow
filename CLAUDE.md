@@ -50,9 +50,11 @@ A Claude Code plugin (`dev-flow`) made of Markdown skills and profiles. Only `te
   zellij session with no client does not add tabs. `open.sh` uses them. With `none`, it prints `RUN=` and `TAB=` lines.
   A new tool needs one adapter file and an entry in the `mux` `options` in `plugin.json`.
 - `prompt WT TEXT` sends TEXT to the Claude pane with cwd WT (herdr only, the others exit 1). Hunk starts it outside Claude,
-  through `hunk/devflow.ts` (`alt+c`) and `scripts/prompt.sh`, so `prompt.sh` uses the first adapter whose `check` passes,
+  through `hunk/devflow/index.tsx` (`alt+c`) and `scripts/prompt.sh`, so `prompt.sh` uses the first adapter whose `check` passes,
   not `userConfig`. `install-hunk.sh` (step 1 of `start` and `pr-review`) copies these files to fixed XDG paths when they change,
-  because the plugin cache path changes with each version. Type-check `devflow.ts` against the `hunkdiff` npm types with `tsc`.
+  because the plugin cache path changes with each version. Type-check `devflow/` against the `hunkdiff` npm types with `tsc`.
+  `hunk/devflow/notes.ts` has the open-note rules (tested by `notes.test.ts` with node 23+). A CLI note always has source `agent`,
+  so an `alt+f` fix mark is a reply with the author `fix`. Hunk serves `react`, so do not add it as a dependency.
 - User values are `userConfig` in `plugin.json`. Skills give `'${user_config.KEY}'` to scripts in single quotation marks.
   If the user did not set a value, the text stays `${user_config.KEY}`. In double quotation marks, Bash gives an error for it.
   `ctx.sh` reads that text as no value.

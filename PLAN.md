@@ -41,8 +41,8 @@ Other users can use dev-flow. They set tools, tabs, profiles, and OS at the firs
 17. [x] Skill evals with `claude plugin eval`: ticket create, first-use setup, and start with a fake tracker
 18. [x] Review loop: `/dev-flow-review` runs the review steps and puts findings into hunk. The PR setup is `dev-flow-pr-review`
 19. [x] Hunk hand-off: `alt+c` extension, `prompt.sh`, and the herdr `prompt` verb send the comments to Claude
-20. [>] Fix queue pane in hunk: `alt+f` marks a Claude finding with a `fix` reply
-21. [ ] Review results: PR summary file for own work. Fix-or-draft question and `<slug>.review.md` for another PR
+20. [x] Fix queue pane in hunk: `alt+f` marks a Claude finding with a `fix` reply
+21. [>] Review results: PR summary file for own work. Fix-or-draft question and `<slug>.review.md` for another PR
 
 # Handoff
 Slice 1 left: no Rex adapter. Nobody made sure that its CLI is correct. The herdr adapter has no test, because a test must have a live herdr session.
@@ -62,3 +62,4 @@ Slice 16 left: a squash-merged branch stays, because `git branch -d` does not se
 Slice 17 left: the evals did not run here. The Bash sandbox refuses a machine with an AWS `credential_process`.
 Slice 18 left: the user runs `/dev-flow-feedback` by hand until slice 19 adds `alt+c`. A second `/dev-flow-review` adds the findings to Hunk again. No Docker (dash, BusyBox) test run for `comments-hunk.sh add`.
 Slice 19 left: no live test of `alt+c` in herdr and kitty. tmux and zellij `prompt` exit 1. A symlink in the worktree path can make herdr `cwd` differ from the Hunk `cwd`.
+Slice 20 left: no live test in Hunk. The pane is empty after a Hunk restart until `alt+q`. Pane rows take mouse clicks only.

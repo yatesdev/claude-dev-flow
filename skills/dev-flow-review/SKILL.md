@@ -32,4 +32,5 @@ Do not post comments, reviews, or approvals on a PR. Do not change code in this 
      `SUMMARY` is one sentence. `RATIONALE` is the reason and the fix, or empty.
 6. **Report.** A short summary of the change, then `## Correctness` and `## Over-engineering` (if ponytail ran).
    Put each finding that did not go into Hunk in the report. Then tell the user:
-   "Comment in Hunk. To fix a Claude finding, reply `fix` to it (`R`). Then push `alt+c` in Hunk." Stop.
+   "Comment in Hunk. `alt+q` shows the fix queue. `alt+f` marks the Claude finding on the selected hunk for a fix.
+   Then push `alt+c` in Hunk." Stop.

@@ -1,0 +1,139 @@
+import { useSyncExternalStore } from "react";
+import type {
+  ExtensionCommandContext,
+  ExtensionPaneProps,
+  ExtensionReviewSnapshotNote as Note,
+  HunkExtensionAPI,
+} from "hunkdiff/extension";
+import { MARK, findings, findingsAt, markOf, openNotes } from "./notes.ts";
+
+declare const Bun: {
+  spawn(cmd: string[], opts: { cwd: string; stdout: "ignore"; stderr: "pipe" }): {
+    exited: Promise<number>;
+    stderr: ReadableStream;
+  };
+};
+
+const prompt = `${process.env.XDG_DATA_HOME || `${process.env.HOME}/.local/share`}/claude-dev-flow/bin/prompt.sh`;
+
+type FileRef = { path: string; runtimeId: string };
+type Store = { notes: readonly Note[]; files: ReadonlyMap<string, FileRef> };
+
+let store: Store = { notes: [], files: new Map() };
+const listeners = new Set<() => void>();
+const publish = (next: Store) => {
+  store = next;
+  for (const l of listeners) l();
+};
+
+function refresh(ctx: ExtensionCommandContext) {
+  const snap = ctx.review.snapshot();
+  if (!snap) return null;
+  publish({ notes: snap.notes, files: new Map(snap.files.map((f) => [f.fileKey, { path: f.path, runtimeId: f.runtimeId }])) });
+  return snap;
+}
+
+async function run(cmd: string[], cwd: string) {
+  const proc = Bun.spawn(cmd, { cwd, stdout: "ignore", stderr: "pipe" });
+  const code = await proc.exited;
+  return code === 0 ? "" : (await new Response(proc.stderr).text()).trim() || `${cmd[0]} exited ${code}`;
+}
+
+const lineOf = (n: Note) => n.anchor.newRange?.[0] ?? n.anchor.oldRange?.[0];
+
+function FixQueue({ theme, width, actions }: ExtensionPaneProps) {
+  const s = useSyncExternalStore(
+    (l) => {
+      listeners.add(l);
+      return () => listeners.delete(l);
+    },
+    () => store,
+  );
+  const list = findings(s.notes);
+  const marked = list.filter((f) => markOf(s.notes, f.id)).length;
+  const row = (t: string) => ` ${t}`.slice(0, Math.max(width, 1));
+  return (
+    <scrollbox width="100%" height="100%" focused={false} scrollY={true}>
+      <box style={{ width: "100%", flexDirection: "column", backgroundColor: theme.panel }}>
+        <text content={row(`Fix queue: ${marked}/${list.length} marked`)} style={{ fg: theme.accent, bg: theme.panel }} />
+        {list.length === 0 ? (
+          <text content={row("No Claude findings. alt+q refreshes.")} style={{ fg: theme.muted, bg: theme.panel }} />
+        ) : null}
+        {list.map((f) => {
+          const file = s.files.get(f.fileKey);
+          const mark = markOf(s.notes, f.id) ? "[x]" : "[ ]";
+          const go = () => {
+            if (!file) return actions.notify("Refresh with alt+q.", "warning");
+            const line = f.anchor.newRange?.[0];
+            if (line !== undefined) actions.revealLine(file.runtimeId, "new", line);
+            else actions.selectHunk(file.runtimeId, f.anchor.ownerHunkIndex ?? f.anchor.intersectingHunkIndices[0] ?? 0);
+          };
+          return (
+            <text
+              key={f.id}
+              content={row(`${mark} ${file?.path ?? f.fileKey}:${lineOf(f) ?? "?"} ${f.summary}`)}
+              style={{ fg: theme.text, bg: theme.panel }}
+              onMouseDown={go}
+            />
+          );
+        })}
+      </box>
+    </scrollbox>
+  );
+}
+
+export default function (hunk: HunkExtensionAPI) {
+  hunk.registerPane({ id: "fixQueue", title: "Fix queue", placement: "right", component: FixQueue });
+
+  hunk.on("note_changed", ({ kind, note }) => {
+    const rest = store.notes.filter((n) => n.id !== note.id);
+    publish({ ...store, notes: kind === "removed" ? rest : [...rest, note] });
+  });
+
+  hunk.registerCommand({ id: "queue", title: "Fix queue", key: "alt+q" }, (ctx) => {
+    refresh(ctx);
+    ctx.panes.toggle("fixQueue");
+  });
+
+  hunk.registerCommand({ id: "toggleFix", title: "Toggle fix on Claude finding", key: "alt+f" }, async (ctx) => {
+    const snap = refresh(ctx);
+    if (!snap) return ctx.notify("Review reloaded. Try again.", "warning");
+    const { file, hunkIndex, currentLine } = ctx.selection;
+    if (!file || hunkIndex === null) return ctx.notify("Select a hunk with a Claude finding.", "warning");
+    const fileKey = snap.files.find((f) => f.runtimeId === file.id)?.fileKey;
+    let cands = fileKey ? findingsAt(snap.notes, fileKey, hunkIndex) : [];
+    if (cands.length > 1 && currentLine?.side === "new") {
+      const atLine = cands.filter((f) => f.anchor.newRange?.[0] === currentLine.line);
+      if (atLine.length === 1) cands = atLine;
+    }
+    if (cands.length === 0) return ctx.notify("No Claude finding in this hunk.");
+    let target = cands[0];
+    if (cands.length > 1) {
+      const pick = await ctx.dialogs.select({ title: "Toggle fix", options: cands.map((f) => `${lineOf(f) ?? "?"}: ${f.summary}`) });
+      if (pick === null) return;
+      target = cands[cands.map((f) => `${lineOf(f) ?? "?"}: ${f.summary}`).indexOf(pick)];
+    }
+    const mark = markOf(snap.notes, target.id);
+    const err = mark
+      ? await run(["hunk", "session", "comment", "rm", "--repo", ctx.cwd, mark.id], ctx.cwd)
+      : await run(["hunk", "session", "comment", "add", "--repo", ctx.cwd, "--reply-to", target.id, "--summary", MARK, "--author", MARK], ctx.cwd);
+    if (err) return ctx.notify(err, "error");
+    ctx.notify(mark ? "Fix mark removed." : "Marked for fix.");
+  });
+
+  hunk.registerCommand({ id: "complete", title: "Review complete", key: "alt+c" }, async (ctx) => {
+    const snap = refresh(ctx);
+    if (!snap) return ctx.notify("Review reloaded. Try again.", "warning");
+    const open = openNotes(snap.notes);
+    if (open.length === 0) return ctx.notify("No open comments.");
+    const ok = await ctx.dialogs.confirm({
+      title: "Review complete",
+      body: `Send ${open.length} comments to Claude?`,
+      confirmLabel: "send",
+    });
+    if (!ok) return;
+    const err = await run(["sh", prompt, ctx.cwd, "/dev-flow-feedback"], ctx.cwd);
+    if (err) return ctx.notify(err, "error");
+    ctx.notify(`Sent ${open.length} comments to Claude.`);
+  });
+}
