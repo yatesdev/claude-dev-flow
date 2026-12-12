@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { findings, findingsAt, markOf, openNotes } from "./notes.ts";
+import { findings, findingsAt, inDiff, markOf, openNotes } from "./notes.ts";
 
 const n = (id: string, source: "user" | "agent", o: { parentId?: string; author?: string; resolution?: string; hunk?: number; file?: string } = {}) =>
   ({
@@ -39,4 +39,6 @@ assert.equal(markOf(notes, "f2")?.id, "m2");
 assert.equal(markOf(notes, "f1"), undefined);
 assert.equal(markOf(notes, "f5")?.id, "u5");
 assert.deepEqual(ids(findingsAt(notes, "a.ts", 1)), ["f2"]);
+assert.deepEqual(ids(openNotes(inDiff(notes, new Set(["b.ts"])))), []);
+assert.deepEqual(ids(findings(inDiff(notes, new Set(["b.ts"])))), ["f3"]);
 console.log("ok");

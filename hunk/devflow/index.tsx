@@ -5,7 +5,7 @@ import type {
   ExtensionReviewSnapshotNote as Note,
   HunkExtensionAPI,
 } from "hunkdiff/extension";
-import { MARK, findings, findingsAt, markOf, openNotes } from "./notes.ts";
+import { MARK, findings, findingsAt, inDiff, markOf, openNotes } from "./notes.ts";
 
 declare const Bun: {
   spawn(cmd: string[], opts: { cwd: string; stdout: "ignore"; stderr: "pipe" }): {
@@ -49,7 +49,7 @@ function FixQueue({ theme, width, actions, files }: ExtensionPaneProps) {
     },
     () => store,
   );
-  const list = findings(s.notes);
+  const list = findings(inDiff(s.notes, new Set(s.files.keys())));
   const marked = list.filter((f) => markOf(s.notes, f.id)).length;
   const row = (t: string) => ` ${t}`.slice(0, Math.max(width, 1));
   return (
@@ -127,7 +127,7 @@ export default function (hunk: HunkExtensionAPI) {
   hunk.registerCommand({ id: "complete", title: "Review complete", key: "alt+c" }, async (ctx) => {
     const snap = refresh(ctx);
     if (!snap) return ctx.notify("Review reloaded. Try again.", "warning");
-    const open = openNotes(snap.notes);
+    const open = openNotes(inDiff(snap.notes, new Set(snap.files.map((f) => f.fileKey))));
     if (open.length === 0) return ctx.notify("No open comments.");
     const ok = await ctx.dialogs.confirm({
       title: "Review complete",

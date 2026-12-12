@@ -7,7 +7,7 @@ allowed-tools: Bash(sh ${CLAUDE_PLUGIN_ROOT}/scripts/*)
 
 # Act on review feedback
 
-`C` is `sh ${CLAUDE_PLUGIN_ROOT}/scripts/comments-SRC.sh`.
+`C` is `sh ${CLAUDE_PLUGIN_ROOT}/scripts/comments-SRC.sh`. Write the full command each time. Do not put it in a shell variable.
 
 1. **Source.** `SRC` = the first source with no error from `C check`: `hunk`, then `github`.
    No source: tell the user that there is no Hunk session and no GitHub PR for this branch. Stop.

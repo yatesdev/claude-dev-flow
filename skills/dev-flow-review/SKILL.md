@@ -25,7 +25,7 @@ Do not post comments, reviews, or approvals on a PR. Do not change code in this 
    1. If the `ponytail:ponytail-review` skill is available, start a background subagent. It uses that skill on
       `git diff MB...HEAD` and returns its findings.
    2. At the same time, run `/code-review medium TARGET`. Do not use `--comment` or `--fix`.
-5. **Hunk.** `C` is `sh ${CLAUDE_PLUGIN_ROOT}/scripts/comments-hunk.sh`. Run it in `WT`.
+5. **Hunk.** `C` is `sh ${CLAUDE_PLUGIN_ROOT}/scripts/comments-hunk.sh`. Run it in `WT`. Write the full command each time. Do not put it in a shell variable.
    - `C check`. If it gives an error, there is no Hunk session. Do not do the rest of this step.
    - For each finding with a file and a line on the new side: `C add 'FILE' LINE 'SUMMARY' 'RATIONALE'`.
      Use single quotation marks. Write each `'` in the text as `'\''`.

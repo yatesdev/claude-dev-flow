@@ -23,3 +23,6 @@ export const markOf = (notes: readonly Note[], id: string) =>
 
 export const findingsAt = (notes: readonly Note[], fileKey: string, hunkIndex: number) =>
   findings(notes).filter((n) => n.fileKey === fileKey && n.anchor.intersectingHunkIndices.includes(hunkIndex));
+
+// A note on a file that left the diff stays "active" in the snapshot, but Hunk refuses replies to it.
+export const inDiff = (notes: readonly Note[], fileKeys: ReadonlySet<string>) => notes.filter((n) => fileKeys.has(n.fileKey));
