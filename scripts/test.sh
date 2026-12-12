@@ -116,6 +116,18 @@ check github-list "$(gc list | jq -c '[.[] | .id]')" "[1]"
 gc reply 1 Done.
 check github-reply "$(cat "$tmp/gh.log")" posted
 
+mkdir -p "$tmp/hunkbin"
+cat > "$tmp/hunkbin/hunk" <<'EOF'
+#!/bin/sh
+printf '%s|' "$@" >> "$FAKE_LOG"; echo >> "$FAKE_LOG"
+EOF
+chmod +x "$tmp/hunkbin/hunk"
+hk() { PATH="$tmp/hunkbin:$PATH" FAKE_LOG="$tmp/hunk.log" sh "$here/comments-hunk.sh" "$@"; }
+hk add src/a.ts 12 "Use a set."
+hk add src/b.ts 3 "Remove this." "It is not used."
+check comments-hunk-add "$(cat "$tmp/hunk.log")" "session|comment|add|--repo|.|--file|src/a.ts|--new-line|12|--summary|Use a set.|--author|claude|
+session|comment|add|--repo|.|--file|src/b.ts|--new-line|3|--summary|Remove this.|--author|claude|--rationale|It is not used.|"
+
 out=$(sh "$here/start.sh" "$tmp/repo" feature/API-3-c main "$tmp/data")
 cwt=$(val "$out" WT)
 printf 'Session: s\nWorkspace: w1\n' > "$(val "$out" BRIEF)"

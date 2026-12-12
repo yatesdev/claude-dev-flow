@@ -54,6 +54,9 @@ Do the steps in sequence.
 
    ## Context from the user
    <all other context the user gave for this task, verbatim>
+
+   ## Next
+   When the work is complete, run `/dev-flow-review`.
    ```
 7. **Workspace.** `sh ${CLAUDE_PLUGIN_ROOT}/scripts/open.sh "$MUX" start "$ROOT" "$WT" "$LABEL" "$MB" "$SESSION_FLAG" "$SID" "$BRIEF" 'TABS'`.
    Keep `W`. Add the line `Workspace: W` to `$BRIEF`. If it prints `TABS=`, tell the user which tab is missing.

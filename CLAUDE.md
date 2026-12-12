@@ -12,7 +12,7 @@ A Claude Code plugin (`dev-flow`) made of Markdown skills and profiles. Only `te
 
 ## Architecture
 
-- `skills/*/SKILL.md`: the five skills. `start` and `review` are step-by-step shell runbooks; `feedback` replies to review comments from `scripts/comments-<name>.sh` (hunk, then github);
+- `skills/*/SKILL.md`: the skills. `start` and `pr-review` are step-by-step shell runbooks. `review` runs the review steps on the current worktree and adds the findings to Hunk (`comments-hunk.sh add`); `feedback` replies to review comments from `scripts/comments-<name>.sh` (hunk, then github);
   `ticket` drafts a ticket from the profile `ticket-style:` guide (default `style-guide.md`).
   After approval, it creates the ticket with the profile Tracker lines. The skill has no tracker commands.
   `build-style-guide.md` tells a user how to make a guide from their Jira history.
@@ -35,14 +35,14 @@ A Claude Code plugin (`dev-flow`) made of Markdown skills and profiles. Only `te
   Claude Code substitutes it in skill Markdown only. `allowed-tools` pre-approves these paths. Moving the directories breaks this.
   Scripts find `profiles/` relative to themselves.
 - Contract between skills and profiles: every profile must have the sections `Tracker`, `Branch`, `Label`, `Base`.
-  An optional `Host` section gives the PR `List:`, `View:`, and `Fork ref:` lines for `review`. With no `Host` section, `review` uses `gh`.
-  An optional `Review` section gives the steps of the review brief. With no `Review` section, `review` uses `/code-review`,
+  An optional `Host` section gives the PR `List:`, `View:`, and `Fork ref:` lines for `pr-review`. With no `Host` section, `pr-review` uses `gh`.
+  An optional `Review` section gives the steps of `review`. With no `Review` section, `review` uses `/code-review`,
   and `ponytail-review` if it is installed.
   `Tracker` must give a key pattern, a read command, what to keep, and related keys. A new profile needs all of these.
 - Optional profile frontmatter `writing-style: ste|none` (missing means none). `ste` makes `ticket` and `feedback` run the
   STE procedure. Each profile has `contract: 1`. `ctx.sh` stops on a different number.
   Change the number only for a change that breaks the current profiles. Other optional keys: `tabs:`, `ticket-style:`, and `remote:` (default `origin`, given as `REMOTE` by `ctx.sh`).
-- `start` and `review` repeat the same environment check (step 1). Change both together.
+- `start` and `pr-review` repeat the same environment check (step 1). Change both together.
 - Fixed shell work is in scripts, so the model makes fewer calls: `start.sh` and `review.sh` create the worktree and
   print `WT BRIEF SID MB`; `open.sh <MUX> start|review` opens the workspace and tabs. The model only decides and writes the brief.
 - Terminal tools are adapters: `scripts/mux-<name>.sh check|open|tab|start|focus|tabs|remove`. `open.sh` runs `start` after

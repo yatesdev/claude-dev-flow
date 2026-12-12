@@ -6,7 +6,7 @@ tabs=${10}
 here=$(cd "$(dirname "$0")" && pwd)
 case $mode in
   start) focus=1 prompt="It has the ticket and context for this worktree. Summarize the task and the plan, then wait for my go." ;;
-  review) focus=0 prompt="It has the PR and ticket for this review. Do its Review steps." ;;
+  review) focus=0 prompt="It has the PR and ticket for this review. Run /dev-flow-review." ;;
   *) echo "mode must be start or review" >&2; exit 2 ;;
 esac
 claude="claude $flag $sid --name \"$label\" \"Read $brief. $prompt\""
