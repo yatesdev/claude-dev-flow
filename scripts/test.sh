@@ -153,6 +153,10 @@ exit1"
 check prompt-sh-tmux "$(env -u HERDR_ENV -u ZELLIJ TMUX=x sh "$here/prompt.sh" /w/a x 2>&1 || echo exit1)" "prompt: not supported by tmux
 exit1"
 
+if command -v node >/dev/null && node -e 'process.exit(+process.versions.node.split(".")[0] < 23)'; then
+  check devflow-open-notes "$(node "$here/../hunk/devflow.test.ts" 2>/dev/null)" ok
+fi
+
 export XDG_DATA_HOME="$tmp/xdgdata"
 check install-hunk-none "$(PATH=/usr/bin:/bin sh "$here/install-hunk.sh"; ls "$tmp/xdgdata" 2>/dev/null)" ""
 check install-hunk "$(PATH="$tmp/hunkbin:$PATH" sh "$here/install-hunk.sh" | sed "s|$tmp|T|" | sort | tr '\n' ' ')" "INSTALLED=T/config/hunk/extensions/devflow.ts INSTALLED=T/xdgdata/claude-dev-flow/bin/mux-herdr.sh INSTALLED=T/xdgdata/claude-dev-flow/bin/mux-tmux.sh INSTALLED=T/xdgdata/claude-dev-flow/bin/mux-zellij.sh INSTALLED=T/xdgdata/claude-dev-flow/bin/prompt.sh "

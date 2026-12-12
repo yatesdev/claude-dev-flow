@@ -1,4 +1,4 @@
-import type { HunkExtensionAPI } from "hunkdiff/extension";
+import type { ExtensionReviewSnapshotNote as Note, HunkExtensionAPI } from "hunkdiff/extension";
 
 declare const Bun: {
   spawn(cmd: string[], opts: { cwd: string; stdout: "ignore"; stderr: "pipe" }): {
@@ -9,13 +9,21 @@ declare const Bun: {
 
 const prompt = `${process.env.XDG_DATA_HOME || `${process.env.HOME}/.local/share`}/claude-dev-flow/bin/prompt.sh`;
 
+export function openNotes(notes: readonly Note[]): Note[] {
+  const byId = new Map(notes.map((n) => [n.id, n]));
+  return notes.filter((n) => {
+    if (n.source !== "user" || n.resolution === "orphaned") return false;
+    const parent = n.parentId ? byId.get(n.parentId) : undefined;
+    if (n.parentId && (!parent || parent.source === "user" || parent.parentId)) return false;
+    return !notes.some((r) => r.parentId === n.id && r.source !== "user");
+  });
+}
+
 export default function (hunk: HunkExtensionAPI) {
   hunk.registerCommand({ id: "complete", title: "Review complete", key: "alt+c" }, async (ctx) => {
     const snap = ctx.review.snapshot();
     if (!snap) return ctx.notify("Review reloaded. Try again.", "warning");
-    const open = snap.notes.filter(
-      (n) => n.source === "user" && !snap.notes.some((r) => r.parentId === n.id && r.source !== "user"),
-    );
+    const open = openNotes(snap.notes);
     if (open.length === 0) return ctx.notify("No open comments.");
     const ok = await ctx.dialogs.confirm({
       title: "Review complete",
