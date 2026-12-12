@@ -97,4 +97,4 @@ A Claude Code plugin (`dev-flow`) made of Markdown skills and profiles. Only `te
 
 ## Writing style for skills and profiles
 
-Imperative steps in ADS-STE100 Simplified Technical English. Exact commands in backticks. Read IDs from command JSON, never predict them.
+Imperative steps in ASD-STE100 Simplified Technical English. Exact commands in backticks. Read IDs from command JSON, never predict them.
