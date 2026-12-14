@@ -50,6 +50,14 @@ The default tabs use `lazygit`, `hx`, and `hunk`. Change the `tabs` value to use
 You can also reply `fix` to a Claude finding. Hunk asks for approval, then sends `/dev-flow-feedback` to the Claude session of the worktree.
 Only herdr can send it now. In kitty on macOS, set `macos_option_as_alt left`, or Hunk does not get `alt+c`.
 
+After each feedback round, `/dev-flow-feedback` writes a result file next to the brief:
+
+- Your own work: `<slug>.pr.md`, the PR title and summary. It is replaced each round.
+- The PR of another person: it asks first if it must fix the comments locally (branch `<head>-fixes`, not pushed),
+  write draft GitHub comments, or ask for each comment. The drafts and the fix commits go to `<slug>.review.md`.
+
+`/dev-flow-done` removes these files with the brief.
+
 ## Options
 
 | Option | Values |

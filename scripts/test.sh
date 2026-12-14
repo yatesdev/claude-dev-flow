@@ -169,12 +169,16 @@ exit1"
 
 out=$(sh "$here/start.sh" "$tmp/repo" feature/API-3-c main "$tmp/data")
 cwt=$(val "$out" WT)
-printf 'Session: s\nWorkspace: w1\n' > "$(val "$out" BRIEF)"
+cbrief=$(val "$out" BRIEF)
+printf 'Session: s\nWorkspace: w1\n' > "$cbrief"
+echo pr > "${cbrief%.md}.pr.md"
+echo review > "${cbrief%.md}.review.md"
 echo x > "$cwt/new.txt"
 check cleanup-dirty "$(sh "$here/cleanup.sh" none "$tmp/repo" "$cwt" "$tmp/data" 2>&1 >/dev/null || true)" "worktree has changes that are not committed: $cwt"
 rm "$cwt/new.txt"
 out=$(sh "$here/cleanup.sh" none "$tmp/repo" "$cwt" "$tmp/data")
 check cleanup-branch "$(val "$out" REMOVED_BRANCH) $([ -e "$cwt" ] && echo wt || echo nowt) $([ -e "$(val "$out" REMOVED_BRIEF)" ] && echo brief || echo nobrief)" "feature/API-3-c nowt nobrief"
+check cleanup-results "$(ls "${cbrief%.md}".pr.md "${cbrief%.md}".review.md 2>/dev/null)" ""
 
 if command -v tmux >/dev/null; then
   mt() { env -u TMUX TMUX_TMPDIR="$tmp" sh "$here/mux-tmux.sh" "$@"; }

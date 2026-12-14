@@ -18,5 +18,5 @@ if [ -n "$branch" ]; then
   else echo "NOTE=branch $branch is not merged. It stays."
   fi
 fi
-rm -f "$brief"
+rm -f "$brief" "${brief%.md}.pr.md" "${brief%.md}.review.md"
 echo "REMOVED_BRIEF=$brief"

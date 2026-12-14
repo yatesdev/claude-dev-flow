@@ -91,6 +91,8 @@ A Claude Code plugin (`dev-flow`) made of Markdown skills and profiles. Only `te
   `SID` is stored in the brief as `Session:`. It restores the session with `claude --resume` if the agents view switches the tab to another session.
   `start.sh` reuses the `SID` of an existing brief with `--resume`.
 - Briefs go to `${CLAUDE_PLUGIN_DATA}/<repo dir name>-<8-char sha1 of ROOT>/<slug>.md`, outside the repo, so they are never committed.
+  `feedback` writes `<slug>.pr.md` (own work) or `<slug>.review.md` (`review-` brief) next to it. `cleanup.sh` removes all three.
+  Skills find the brief by its `Worktree:` line, not by the folder name.
   The repo subdirectory keeps the same slug in two repos apart; the hash keeps two checkouts with the same dir name apart. A `<repo>-<slug>` prefix can collide (`a-b`+`c` = `a`+`b-c`).
   Claude Code substitutes `${CLAUDE_PLUGIN_DATA}` in skill Markdown only; it is not an env var in Bash.
   `claude plugin uninstall` deletes it unless `--keep-data` is given.
