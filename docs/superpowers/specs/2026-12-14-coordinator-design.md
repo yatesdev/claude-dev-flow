@@ -201,3 +201,7 @@ Slice 7 uses the PR summary file from slice 21. It adds only the draft PR.
 - The exact text of the skill steps (STE, imperative).
 - The ranking rule for the repo proposal.
 - Tests in `scripts/test.sh` for the new scripts and the `Draft:` check.
+
+## Related investigation
+
+`2026-12-14-context-store-investigation.md`: tagged preferences, a SQLite ticket index, and memories. It runs as spike slices after this project starts. Its result can change where the coordinator gets preferences and how it finds earlier ticket notes.
