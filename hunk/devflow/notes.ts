@@ -26,3 +26,15 @@ export const findingsAt = (notes: readonly Note[], fileKey: string, hunkIndex: n
 
 // A note on a file that left the diff stays "active" in the snapshot, but Hunk refuses replies to it.
 export const inDiff = (notes: readonly Note[], fileKeys: ReadonlySet<string>) => notes.filter((n) => fileKeys.has(n.fileKey));
+
+export const lineOf = (n: Note) => n.anchor.newRange?.[0] ?? n.anchor.oldRange?.[0];
+
+export const choices = (cands: readonly Note[]) => cands.map((f, i) => `${i + 1}. ${lineOf(f) ?? "?"}: ${f.summary}`);
+
+export const hasReplies = (notes: readonly Note[], id: string) => notes.some((n) => n.parentId === id);
+
+export function upsert(notes: readonly Note[], kind: "created" | "updated" | "removed", note: Note): Note[] {
+  if (kind === "removed") return notes.filter((n) => n.id !== note.id);
+  const i = notes.findIndex((n) => n.id === note.id);
+  return i < 0 ? [...notes, note] : notes.map((n, j) => (j === i ? note : n));
+}

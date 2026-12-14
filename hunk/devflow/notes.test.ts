@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { findings, findingsAt, inDiff, markOf, openNotes } from "./notes.ts";
+import { choices, findings, findingsAt, hasReplies, inDiff, markOf, openNotes, upsert } from "./notes.ts";
 
 const n = (id: string, source: "user" | "agent", o: { parentId?: string; author?: string; resolution?: string; hunk?: number; file?: string } = {}) =>
   ({
@@ -41,4 +41,13 @@ assert.equal(markOf(notes, "f5")?.id, "u5");
 assert.deepEqual(ids(findingsAt(notes, "a.ts", 1)), ["f2"]);
 assert.deepEqual(ids(openNotes(inDiff(notes, new Set(["b.ts"])))), []);
 assert.deepEqual(ids(findings(inDiff(notes, new Set(["b.ts"])))), ["f3"]);
+const dup = [n("d1", "agent"), n("d2", "agent")];
+assert.deepEqual(choices(dup), ["1. ?: d1", "2. ?: d2"]);
+assert.equal(hasReplies(notes, "m3"), true);
+assert.equal(hasReplies(notes, "m2"), false);
+const edited = { ...(notes[0] as object), summary: "new" } as never;
+assert.deepEqual(ids(upsert(notes, "updated", edited)), ids(notes));
+assert.equal((upsert(notes, "updated", edited)[0] as { summary: string }).summary, "new");
+assert.deepEqual(ids(upsert(notes, "removed", notes[0])), ids(notes.slice(1)));
+assert.deepEqual(ids(upsert(dup, "created", notes[0])), ["d1", "d2", "f1"]);
 console.log("ok");

@@ -5,7 +5,7 @@ import type {
   ExtensionReviewSnapshotNote as Note,
   HunkExtensionAPI,
 } from "hunkdiff/extension";
-import { MARK, findings, findingsAt, inDiff, markOf, openNotes } from "./notes.ts";
+import { MARK, choices, findings, findingsAt, hasReplies, inDiff, lineOf, markOf, openNotes, upsert } from "./notes.ts";
 
 declare const Bun: {
   spawn(cmd: string[], opts: { cwd: string; stdout: "ignore"; stderr: "pipe" }): {
@@ -39,7 +39,7 @@ async function run(cmd: string[], cwd: string) {
   return code === 0 ? "" : (await new Response(proc.stderr).text()).trim() || `${cmd[0]} exited ${code}`;
 }
 
-const lineOf = (n: Note) => n.anchor.newRange?.[0] ?? n.anchor.oldRange?.[0];
+let toggling = false;
 
 function FixQueue({ theme, width, actions, files }: ExtensionPaneProps) {
   const s = useSyncExternalStore(
@@ -83,14 +83,41 @@ function FixQueue({ theme, width, actions, files }: ExtensionPaneProps) {
   );
 }
 
+async function toggleFix(ctx: ExtensionCommandContext) {
+  const snap = refresh(ctx);
+  if (!snap) return ctx.notify("Review reloaded. Try again.", "warning");
+  const { file, hunkIndex, currentLine } = ctx.selection;
+  if (!file || hunkIndex === null) return ctx.notify("Select a hunk with a Claude finding.", "warning");
+  const fileKey = snap.files.find((f) => f.runtimeId === file.id)?.fileKey;
+  let cands = fileKey ? findingsAt(snap.notes, fileKey, hunkIndex) : [];
+  if (cands.length > 1 && currentLine?.side === "new") {
+    const atLine = cands.filter((f) => f.anchor.newRange?.[0] === currentLine.line);
+    if (atLine.length === 1) cands = atLine;
+  }
+  if (cands.length === 0) return ctx.notify("No Claude finding in this hunk.");
+  let target = cands[0];
+  if (cands.length > 1) {
+    const labels = choices(cands);
+    const pick = await ctx.dialogs.select({ title: "Toggle fix", options: labels });
+    if (pick === null) return;
+    target = cands[labels.indexOf(pick)];
+  }
+  const mark = markOf(snap.notes, target.id);
+  if (mark && hasReplies(snap.notes, mark.id)) return ctx.notify("Claude already did this fix.");
+  const err = mark
+    ? await run(["hunk", "session", "comment", "rm", "--repo", ctx.cwd, mark.id], ctx.cwd)
+    : await run(["hunk", "session", "comment", "add", "--repo", ctx.cwd, "--reply-to", target.id, "--summary", MARK, "--author", MARK], ctx.cwd);
+  if (err) return ctx.notify(err, "error");
+  ctx.notify(mark ? "Fix mark removed." : "Marked for fix.");
+}
+
 export default function (hunk: HunkExtensionAPI) {
   hunk.registerPane({ id: "fixQueue", title: "Fix queue", placement: "right", component: FixQueue });
 
   hunk.on("session_reload", () => publish({ ...store, stale: true }));
 
   hunk.on("note_changed", ({ kind, note }) => {
-    const rest = store.notes.filter((n) => n.id !== note.id);
-    publish({ ...store, notes: kind === "removed" ? rest : [...rest, note] });
+    publish({ ...store, notes: upsert(store.notes, kind, note) });
   });
 
   hunk.registerCommand({ id: "queue", title: "Fix queue", key: "alt+q" }, (ctx) => {
@@ -99,29 +126,13 @@ export default function (hunk: HunkExtensionAPI) {
   });
 
   hunk.registerCommand({ id: "toggleFix", title: "Toggle fix on Claude finding", key: "alt+f" }, async (ctx) => {
-    const snap = refresh(ctx);
-    if (!snap) return ctx.notify("Review reloaded. Try again.", "warning");
-    const { file, hunkIndex, currentLine } = ctx.selection;
-    if (!file || hunkIndex === null) return ctx.notify("Select a hunk with a Claude finding.", "warning");
-    const fileKey = snap.files.find((f) => f.runtimeId === file.id)?.fileKey;
-    let cands = fileKey ? findingsAt(snap.notes, fileKey, hunkIndex) : [];
-    if (cands.length > 1 && currentLine?.side === "new") {
-      const atLine = cands.filter((f) => f.anchor.newRange?.[0] === currentLine.line);
-      if (atLine.length === 1) cands = atLine;
+    if (toggling) return;
+    toggling = true;
+    try {
+      await toggleFix(ctx);
+    } finally {
+      toggling = false;
     }
-    if (cands.length === 0) return ctx.notify("No Claude finding in this hunk.");
-    let target = cands[0];
-    if (cands.length > 1) {
-      const pick = await ctx.dialogs.select({ title: "Toggle fix", options: cands.map((f) => `${lineOf(f) ?? "?"}: ${f.summary}`) });
-      if (pick === null) return;
-      target = cands[cands.map((f) => `${lineOf(f) ?? "?"}: ${f.summary}`).indexOf(pick)];
-    }
-    const mark = markOf(snap.notes, target.id);
-    const err = mark
-      ? await run(["hunk", "session", "comment", "rm", "--repo", ctx.cwd, mark.id], ctx.cwd)
-      : await run(["hunk", "session", "comment", "add", "--repo", ctx.cwd, "--reply-to", target.id, "--summary", MARK, "--author", MARK], ctx.cwd);
-    if (err) return ctx.notify(err, "error");
-    ctx.notify(mark ? "Fix mark removed." : "Marked for fix.");
   });
 
   hunk.registerCommand({ id: "complete", title: "Review complete", key: "alt+c" }, async (ctx) => {

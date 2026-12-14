@@ -63,3 +63,4 @@ Slice 17 left: the evals did not run here. The Bash sandbox refuses a machine wi
 Slice 18 left: the user runs `/dev-flow-feedback` by hand until slice 19 adds `alt+c`. A second `/dev-flow-review` adds the findings to Hunk again. No Docker (dash, BusyBox) test run for `comments-hunk.sh add`.
 Slice 19 left: no live test of `alt+c` in herdr and kitty. tmux and zellij `prompt` exit 1. A symlink in the worktree path can make herdr `cwd` differ from the Hunk `cwd`.
 Slice 20 left: no live test in Hunk. The pane is empty after a Hunk restart until `alt+q`. Pane rows take mouse clicks only.
+Minor fixes after slice 20: done (numbered alt+f choices, no unmark after a Claude reply, one alt+f at a time, pane keeps note order, herdr list with no agents, NOTE= when hunk is missing).

@@ -132,7 +132,7 @@ mkdir -p "$tmp/herdrbin"
 cat > "$tmp/herdrbin/herdr" <<'EOF'
 #!/bin/sh
 case "$1 $2" in
-  "agent list") echo '{"result":{"agents":[{"agent":"claude","cwd":"/w/a","pane_id":"w1:p1"},{"agent":"codex","cwd":"/w/b","pane_id":"w2:p1"},{"agent":"claude","cwd":"/w/c","pane_id":"w3:p1"},{"agent":"claude","cwd":"/w/c","pane_id":"w3:p2"}]}}' ;;
+  "agent list") [ -n "${FAKE_AGENTS:-}" ] && { echo "$FAKE_AGENTS"; exit 0; }; echo '{"result":{"agents":[{"agent":"claude","cwd":"/w/a","pane_id":"w1:p1"},{"agent":"codex","cwd":"/w/b","pane_id":"w2:p1"},{"agent":"claude","cwd":"/w/c","pane_id":"w3:p1"},{"agent":"claude","cwd":"/w/c","pane_id":"w3:p2"}]}}' ;;
   "agent prompt") shift 2; printf '%s|' "$@" >> "$FAKE_LOG"; echo >> "$FAKE_LOG" ;;
   *) echo "unexpected herdr $*" >&2; exit 1 ;;
 esac
@@ -144,6 +144,8 @@ check herdr-prompt "$(cat "$tmp/herdr.log")" "w1:p1|/dev-flow-feedback|"
 check herdr-prompt-none "$(hp sh "$here/mux-herdr.sh" prompt /w/b x 2>&1 || echo exit1)" "no single Claude agent in herdr with cwd /w/b
 exit1"
 check herdr-prompt-many "$(hp sh "$here/mux-herdr.sh" prompt /w/c x 2>&1 || echo exit1)" "no single Claude agent in herdr with cwd /w/c
+exit1"
+check herdr-prompt-nolist "$(hp FAKE_AGENTS='{"result":{}}' sh "$here/mux-herdr.sh" prompt /w/a x 2>&1 || echo exit1)" "no single Claude agent in herdr with cwd /w/a
 exit1"
 rm "$tmp/herdr.log"
 hp HERDR_ENV=1 sh "$here/prompt.sh" /w/a /dev-flow-feedback
@@ -158,7 +160,7 @@ if command -v node >/dev/null && node -e 'process.exit(+process.versions.node.sp
 fi
 
 export XDG_DATA_HOME="$tmp/xdgdata"
-check install-hunk-none "$(PATH=/usr/bin:/bin sh "$here/install-hunk.sh"; ls "$tmp/xdgdata" 2>/dev/null)" ""
+check install-hunk-none "$(PATH=/usr/bin:/bin sh "$here/install-hunk.sh"; ls "$tmp/xdgdata" 2>/dev/null)" "NOTE=hunk not found, the Hunk extension is not installed"
 mkdir -p "$tmp/config/hunk/extensions" && echo old > "$tmp/config/hunk/extensions/devflow.ts"
 check install-hunk "$(PATH="$tmp/hunkbin:$PATH" sh "$here/install-hunk.sh" | sed "s|$tmp|T|" | sort | tr '\n' ' ')" "INSTALLED=T/config/hunk/extensions/devflow/index.tsx INSTALLED=T/config/hunk/extensions/devflow/notes.ts INSTALLED=T/xdgdata/claude-dev-flow/bin/mux-herdr.sh INSTALLED=T/xdgdata/claude-dev-flow/bin/mux-tmux.sh INSTALLED=T/xdgdata/claude-dev-flow/bin/mux-zellij.sh INSTALLED=T/xdgdata/claude-dev-flow/bin/prompt.sh REMOVED=T/config/hunk/extensions/devflow.ts "
 check install-hunk-again "$(PATH="$tmp/hunkbin:$PATH" sh "$here/install-hunk.sh")" ""

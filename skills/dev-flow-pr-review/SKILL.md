@@ -23,6 +23,7 @@ Do not post comments, reviews, or approvals on the PR.
    - Read `PROFILE_FILE`. Give the profile in one line.
    - `sh ${CLAUDE_PLUGIN_ROOT}/scripts/install-hunk.sh`. It copies the Hunk extension and `prompt.sh` if they changed.
      If it prints `INSTALLED=` lines, tell the user: "Restart Hunk to load `alt+c`. In kitty, set `macos_option_as_alt left`."
+     If it prints `NOTE=`, tell the user.
 2. **PR.** The request gives a PR number, a PR URL, or a ticket key. If not, ask.
    The profile `Host` section gives the `List:`, `View:`, and `Fork ref:` lines. With no `Host` section, use GitHub:
    - List: `gh pr list --state open --limit 200 --json number,title,headRefName,author`. Do not use `--search`.
