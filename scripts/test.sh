@@ -88,6 +88,9 @@ g -C "$tmp/origin" update-ref refs/merge-requests/7/head feature/x
 out=$(sh "$here/review.sh" "$tmp/repo" upstream fork-head main "$tmp/data" 7 refs/merge-requests/7/head)
 check review-fork "$(val "$out" CREATED_BRANCH) $(git -C "$(val "$out" WT)" rev-parse HEAD)" "pr-7 $(git -C "$tmp/origin" rev-parse feature/x)"
 check review-reuse "$(val "$(sh "$here/review.sh" "$tmp/repo" upstream feature/x main "$tmp/data")" REUSED)" 1
+g -C "$tmp/repo/.claude/worktrees/review-feature-x" switch -q -c feature/x-fixes
+out=$(sh "$here/review.sh" "$tmp/repo" upstream feature/x main "$tmp/data")
+check review-reuse-fixes "$(git -C "$tmp/repo/.claude/worktrees/review-feature-x" branch --show-current) $(val "$out" NOTE)" "feature/x "
 
 wt=$tmp/repo/.claude/worktrees/feature-API-1-a
 out=$(sh "$here/open.sh" none start "$tmp/repo" "$wt" L abc --session-id s b 'git=lazygit;;hunk=hunk diff {mb}')
@@ -155,7 +158,7 @@ exit1"
 check prompt-sh-tmux "$(env -u HERDR_ENV -u ZELLIJ TMUX=x sh "$here/prompt.sh" /w/a x 2>&1 || echo exit1)" "prompt: not supported by tmux
 exit1"
 
-if command -v node >/dev/null && node -e 'process.exit(+process.versions.node.split(".")[0] < 23)'; then
+if command -v node >/dev/null && node -e 'process.exit(Number(process.versions.node.split(".")[0]) < 23 ? 1 : 0)'; then
   check devflow-open-notes "$(node "$here/../hunk/devflow/notes.test.ts" 2>/dev/null)" ok
 fi
 

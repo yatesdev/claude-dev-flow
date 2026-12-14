@@ -65,3 +65,4 @@ Slice 19 left: no live test of `alt+c` in herdr and kitty. tmux and zellij `prom
 Slice 20 left: no live test in Hunk. The pane is empty after a Hunk restart until `alt+q`. Pane rows take mouse clicks only.
 Minor fixes after slice 20: done (numbered alt+f choices, no unmark after a Claude reply, one alt+f at a time, pane keeps note order, herdr list with no agents, NOTE= when hunk is missing).
 Slice 21 left: no live test of the fix-or-draft question. No draft PR (coordinator project). No pending GitHub comments.
+Slice 21 review: open minor: with a fixes branch, /dev-flow-done acts on the fixes branch and leaves the local HEAD_REF branch, and its prompt does not name the .pr.md and .review.md files.

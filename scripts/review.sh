@@ -7,6 +7,8 @@ slug=review-$(printf %s "$head" | tr / -)
 wt=$root/.claude/worktrees/$slug
 if [ -e "$wt" ]; then
   echo "REUSED=1"
+  cur=$(git -C "$wt" branch --show-current)
+  case $cur in *-fixes) git -C "$wt" switch --quiet "${cur%-fixes}" >&2 ;; esac
   git -C "$wt" pull --quiet --ff-only >&2 || echo "NOTE=pull --ff-only failed"
 elif [ "$kind" != same ]; then
   git -C "$root" fetch --quiet "$remote" "$kind:pr-$pr" >&2
