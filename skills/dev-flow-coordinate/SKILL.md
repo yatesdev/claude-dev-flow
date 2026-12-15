@@ -10,11 +10,13 @@ allowed-tools: Bash(sh ${CLAUDE_PLUGIN_ROOT}/scripts/*)
 
 Do the steps in sequence. Never push, and never open a PR in this skill.
 
-1. **Context.** `sh ${CLAUDE_PLUGIN_ROOT}/scripts/ctx.sh 'mux=${user_config.mux}' 'profiles=${user_config.profiles_dir}'`.
+1. **Key.** `KEY` is the first argument. If there is no key, ask for it.
+2. **Context.** `sh ${CLAUDE_PLUGIN_ROOT}/scripts/ctx.sh 'mux=${user_config.mux}' 'profiles=${user_config.profiles_dir}' key=KEY`.
    Do not remove the single quotation marks. If it gives an error, show the error. Stop.
+   It selects the profile whose Tracker `Key pattern:` matches `KEY`. Keep `PROFILE`, `PROFILE_FILE`, and `TICKETS`.
    If `MUX` is not `herdr` or `MUX_OK` is not `1`, tell the user that the coordinator needs herdr. Stop.
-2. **Key.** `KEY` is the first argument. If there is no key, ask for it.
-3. **Folder.** `sh ${CLAUDE_PLUGIN_ROOT}/scripts/coordinate.sh KEY '${user_config.orchestrator_dir}'`. Keep `DIR` and `CREATED`.
+3. **Folder.** If `TICKETS` is not empty: `sh ${CLAUDE_PLUGIN_ROOT}/scripts/coordinate.sh KEY "$TICKETS"`.
+   Else: `sh ${CLAUDE_PLUGIN_ROOT}/scripts/coordinate.sh KEY '${user_config.orchestrator_dir}'`. Keep `DIR` and `CREATED`.
    If it gives an error, show the error. Stop.
 4. **Hand-off.** If `pwd -P` is not `DIR`, this session is not the coordinator:
    `sh ${CLAUDE_PLUGIN_ROOT}/scripts/mux-herdr.sh workspace "$DIR" KEY "claude --name KEY '/dev-flow-coordinate KEY'"`.

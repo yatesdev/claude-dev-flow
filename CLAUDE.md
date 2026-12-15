@@ -41,7 +41,7 @@ A Claude Code plugin (`dev-flow`) made of Markdown skills and profiles. Only `te
   `Tracker` must give a key pattern, a read command, what to keep, and related keys. A new profile needs all of these.
 - Optional profile frontmatter `writing-style: ste|none` (missing means none). `ste` makes `ticket` and `feedback` run the
   STE procedure. Each profile has `contract: 1`. `ctx.sh` stops on a different number.
-  Change the number only for a change that breaks the current profiles. Other optional keys: `tabs:`, `ticket-style:`, and `remote:` (default `origin`, given as `REMOTE` by `ctx.sh`).
+  Change the number only for a change that breaks the current profiles. Other optional keys: `tabs:`, `ticket-style:`, `remote:` (default `origin`, given as `REMOTE` by `ctx.sh`), and `tickets:` (coordinator tickets root, given as `TICKETS`).
 - `start` and `pr-review` repeat the same environment check (step 1). Change both together.
 - Fixed shell work is in scripts, so the model makes fewer calls: `start.sh` and `review.sh` create the worktree and
   print `WT BRIEF SID MB`; `open.sh <MUX> start|review` opens the workspace and tabs. The model only decides and writes the brief.
@@ -81,7 +81,7 @@ A Claude Code plugin (`dev-flow`) made of Markdown skills and profiles. Only `te
 - Test the shared scripts: `sh scripts/test.sh`. Linux: run it in `debian:12-slim` (dash) and `alpine` (BusyBox). It tests the tmux adapter on a private server (`TMUX_TMPDIR`), not the herdr adapter.
 - `REPO_ID` comes only from `scripts/repo-id.sh <ROOT>`. Briefs and the repo dictionary use it, so a change moves both.
 - Skills get `ROOT PROFILE PROFILE_FILE REPO_ID STYLE MUX MUX_OK TABS` in one call from `scripts/ctx.sh` (run in the repo). It wraps `profile.sh` and `repo-id.sh`.
-  Its arguments are `key=value`: `mux`, `tabs`, `profiles`, `data`. `scripts/test.sh` puts a fake `claude` first on `PATH`. Each skill that uses it gives `profiles`.
+  Its arguments are `key=value`: `mux`, `tabs`, `profiles`, `data`, and `key` (select the profile by its Tracker `Key pattern:`, not by the repo path). `scripts/test.sh` puts a fake `claude` first on `PATH`. Each skill that uses it gives `profiles`.
 
 ## Runtime conventions the skills depend on
 

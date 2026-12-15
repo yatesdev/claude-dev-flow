@@ -89,7 +89,7 @@ adapters, and `prompt.sh`. A dependent plugin cannot call them through `${CLAUDE
 
 ### Ticket folder
 
-`<orchestrator_dir>/<KEY>/`, a folder in one git repo at `<orchestrator_dir>`. A nested repo for each ticket would need its own Claude Code trust dialog: trust on a repo root covers its folders but not a nested repo (code.claude.com/docs/en/permissions). `orchestrator_dir` is a new `userConfig` item, default `~/dev-flow`.
+`<root>/<KEY>/`, a folder in one git repo at `<root>`. Root (revision 3): the profile `tickets:` key (selected by the ticket key pattern), else the `orchestrator_dir` setting, else `~/.local/share/claude-dev-flow/tickets`. For Incremental: `~/development/incremental/tickets`. A nested repo for each ticket would need its own Claude Code trust dialog: trust on a repo root covers its folders but not a nested repo (code.claude.com/docs/en/permissions). `orchestrator_dir` is a new `userConfig` item, default `~/dev-flow`.
 
 | File | Writer | Content |
 |---|---|---|

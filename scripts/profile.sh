@@ -1,6 +1,7 @@
 #!/bin/sh
-[ $# -ge 1 ] || { echo "usage: profile.sh <ROOT> [<USER_PROFILES_DIR> [<PACK_PROFILES_DIR>...]]" >&2; exit 2; }
-root=$1
+[ $# -ge 1 ] || { echo "usage: profile.sh <ROOT>|key=<KEY> [<USER_PROFILES_DIR> [<PACK_PROFILES_DIR>...]]" >&2; exit 2; }
+root=$1 key=''
+case $root in key=*) key=${root#key=} ;; esac
 user=${2:-${XDG_CONFIG_HOME:-$HOME/.config}/dev-flow/profiles}
 case $user in \~/*) user=$HOME/${user#??} ;; esac
 plugin=$(cd "$(dirname "$0")/../profiles" && pwd)
@@ -37,7 +38,10 @@ for d; do
     case $seen in *" $name "*) continue ;; esac
     seen="$seen$name "
     [ "$name" = dev-personal ] && { fallback=$f; continue; }
-    if globs "$f" | matches; then
+    if [ -n "$key" ]; then
+      pat=$(sed -n "s/^- Key pattern: \`\([^\`]*\)\`.*/\1/p" "$f" | head -1)
+      if [ -n "$pat" ] && printf %s "$key" | grep -Eqx -- "$pat"; then echo "$f"; exit 0; fi
+    elif globs "$f" | matches; then
       echo "$f"
       exit 0
     fi

@@ -32,7 +32,7 @@
     "orchestrator_dir": {
       "type": "directory",
       "title": "Coordinator folder",
-      "description": "Folder for the ticket folders of /dev-flow-coordinate. The folder is one git repo, and each ticket gets <folder>/<KEY>/. If not set: ~/dev-flow."
+      "description": "Folder for the ticket folders of /dev-flow-coordinate. A profile tickets: key replaces it. The folder is one git repo, and each ticket gets <folder>/<KEY>/. If not set: ~/.local/share/claude-dev-flow/tickets."
     },
     "backup_sync": {
       "type": "string",

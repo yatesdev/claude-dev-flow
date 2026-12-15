@@ -38,6 +38,12 @@ check ctx-mux-unset "$(val "$(sh "$here/ctx.sh" 'mux=${user_config.mux}')" MUX)"
 check ctx-mux-none "$(val "$(sh "$here/ctx.sh" mux=none)" MUX_OK)" 1
 check ctx-mux-herdr-out "$(val "$(HERDR_ENV='' sh "$here/ctx.sh" mux=herdr)" MUX_OK)" 0
 check ctx-tabs-user "$(val "$(cd / && sh "$here/ctx.sh" tabs=a=b)" TABS)" a=b
+printf -- "---\nname: jira\ncontract: 1\ntickets: ~/t\n---\n## Tracker\n- Key pattern: \`[A-Z]+-[0-9]+\` (example: \`API-1\`).\n" > "$up/jira.md"
+out=$(cd / && sh "$here/ctx.sh" key=API-12)
+check ctx-key "$(val "$out" PROFILE) $(val "$out" TICKETS)" "jira $HOME/t"
+out=$(cd / && sh "$here/ctx.sh" key=API-12x)
+check ctx-key-nomatch "$(val "$out" PROFILE) $(val "$out" TICKETS)" "dev-personal "
+rm "$up/jira.md"
 check ctx-missing "$(val "$(cd / && sh "$here/ctx.sh" mux=nomux0 'tabs=x=nocmd0 .;y=git log')" MISSING)" "nomux0 nocmd0"
 check setup-herdr "$(HERDR_ENV=1 sh "$here/setup.sh" | jq -r .mux)" herdr
 check setup-tmux "$(HERDR_ENV='' TMUX=x sh "$here/setup.sh" | jq -r .mux)" tmux
@@ -185,7 +191,9 @@ cz API-10 "$tmp/orch" >/dev/null
 check coordinate-one-repo "$(git -C "$tmp/orch" rev-list --count HEAD) $([ -e "$tmp/orch/API-10/.git" ] && echo nested || echo flat) $(git -C "$tmp/orch/API-10" rev-parse --show-toplevel)" "2 flat $tmp/orch"
 check coordinate-badkey "$(cz ../x "$tmp/orch" 2>&1 || echo exit1)" "bad key: ../x
 exit1"
-check coordinate-default "$(HOME="$tmp/home" cz API-8 "\${user_config.orchestrator_dir}" | sed -n 's/^DIR=//p')" "$tmp/home/dev-flow/API-8"
+check coordinate-default "$(HOME="$tmp/home" cz API-8 "\${user_config.orchestrator_dir}" | sed -n 's/^DIR=//p')" "$XDG_DATA_HOME/claude-dev-flow/tickets/API-8"
+tilde=$(printf '\176')
+check coordinate-tilde "$(HOME="$tmp/home" cz API-7 "$tilde/tk" | sed -n 's/^DIR=//p')" "$tmp/home/tk/API-7"
 ln -s "$tmp/orch" "$tmp/orchlink"
 check coordinate-resolved "$(cz API-9 "$tmp/orchlink" | sed -n 's/^DIR=//p')" "$tmp/orch/API-9"
 

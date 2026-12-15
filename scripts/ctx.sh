@@ -1,6 +1,6 @@
 #!/bin/sh
 here=$(cd "$(dirname "$0")" && pwd)
-mux='' tabs='' data='' profiles=''
+mux='' tabs='' data='' profiles='' key=''
 for a; do
   case $a in *user_config.*) continue ;; esac
   case $a in
@@ -8,6 +8,7 @@ for a; do
     tabs=*) tabs=${a#*=} ;;
     data=*) data=${a#*=} ;;
     profiles=*) profiles=${a#*=} ;;
+    key=*) key=${a#*=} ;;
   esac
 done
 profiles=${profiles:-${XDG_CONFIG_HOME:-$HOME/.config}/dev-flow/profiles}
@@ -19,7 +20,9 @@ while IFS= read -r d; do
 done <<EOF
 $(command -v claude >/dev/null && claude plugin list --json 2>/dev/null | jq -r '.[] | select(.enabled or .projectEnabled) | .installPath + "/dev-flow/profiles"')
 EOF
-file=$(sh "$here/profile.sh" "$root" "$profiles" "$@")
+sel=$root
+[ -n "$key" ] && sel=key=$key
+file=$(sh "$here/profile.sh" "$sel" "$profiles" "$@")
 front() { awk -v k="$1:" '/^---$/ { n++; next } n == 1 && $1 == k { sub(/^[^:]*: */, ""); gsub(/^"|"$/, ""); print }' "$file"; }
 contract=$(front contract)
 [ "${contract:-1}" = 1 ] || { echo "$file has contract $contract. This plugin knows contract 1." >&2; exit 1; }
@@ -54,3 +57,6 @@ missing=''
 for t in $need; do command -v "$t" >/dev/null || missing="$missing $t"; done
 echo "MISSING=${missing# }"
 echo "PKG=$(for p in brew apt-get dnf pacman apk; do command -v "$p" >/dev/null && { echo "$p"; break; }; done)"
+tickets=$(front tickets)
+case $tickets in \~/*) tickets=$HOME/${tickets#??} ;; esac
+echo "TICKETS=$tickets"

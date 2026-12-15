@@ -3,7 +3,10 @@ set -eu
 [ $# -eq 1 ] || [ $# -eq 2 ] || { echo "usage: coordinate.sh <KEY> [<orchestrator dir>]" >&2; exit 2; }
 key=$1 root=${2:-}
 case $key in *[!A-Za-z0-9_-]*|'') echo "bad key: $key" >&2; exit 1 ;; esac
-case $root in *user_config.*|'') root=$HOME/dev-flow ;; esac
+case $root in
+  *user_config.*|'') root=${XDG_DATA_HOME:-$HOME/.local/share}/claude-dev-flow/tickets ;;
+  \~/*) root=$HOME/${root#??} ;;
+esac
 dir=$root/$key
 created=0
 # One repo for all tickets: Claude Code trust on the repo root covers each ticket folder, a nested repo would not.
