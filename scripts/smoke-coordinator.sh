@@ -45,6 +45,10 @@ run() {
   sid=$(jq -r .session_id "$S/run1.json")
   env -u HERDR_PANE_ID claude -p --resume "$sid" "$answer" --allowedTools "$tools" --output-format json < /dev/null > "$S/run2.json"
   env -u HERDR_PANE_ID claude -p --resume "$sid" "The plan is good. Go." --allowedTools "$tools" --output-format json < /dev/null > "$S/run3.json"
+  # The sandbox repo sessions stop at the trust dialog, so these reports come from report.sh, as /dev-flow-report runs it.
+  env -u HERDR_ENV sh "$here/report.sh" "$S/tickets/$key" "$S/repos/svc-api" ready "Slice 1 is done and reviewed." >/dev/null
+  env -u HERDR_ENV sh "$here/report.sh" "$S/tickets/$key" "$S/repos/svc-api" contract "Export response: add field maxAttempts, type number, always present, value 3." >/dev/null
+  env -u HERDR_PANE_ID claude -p --resume "$sid" "/dev-flow-coordinate $key inbox" --allowedTools "$tools" --output-format json < /dev/null > "$S/run4.json"
   cd - >/dev/null
 }
 
@@ -57,7 +61,10 @@ check() {
   ok docs-site-worktrees "$(git -C "$S/repos/docs-site" worktree list | wc -l | tr -d ' ')" 1
   ok contracts "$(sed -n '/^# Contracts/,/^# Repos/p' "$plan" | grep -q '^- ' && echo some)" some
   ok slices "$(sed -n '/^# Slices/,/^# Decisions/p' "$plan" | grep -cE '^[0-9]+\. \[ \] ')" 2
-  ok commits "$(git -C "$S/tickets" log --format=%s | sed 's/^[^:]*: //' | tr '\n' ',')" "dispatch,plan,repo sessions,decisions and repos,ticket folder,"
+  ok commits "$(git -C "$S/tickets" log --format=%s | sed 's/^[^:]*: //' | tr '\n' ',')" "inbox,dispatch,plan,repo sessions,decisions and repos,ticket folder,"
+  ok inbox-read "$(sed -n 's/^Inbox read: //p' "$plan")" 2
+  ok svc-api-review "$(grep -c "^- \[review\] $S/repos/svc-api " "$plan")" 1
+  ok contract-updated "$(sed -n '/^# Contracts/,/^# Repos/p' "$plan" | grep -q 'maxAttempts' && echo some)" some
   # The repo sessions stop at the trust dialog of the new repos, so a go can only reach question here.
   ok dispatched "$(sed -n '/^# Repos/,/^# Slices/p' "$plan" | grep -cE '^- \[(working|question)\]')" 2
   for r in svc-api web-ui; do

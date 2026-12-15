@@ -150,6 +150,7 @@ case "$1 $2" in
   "agent prompt"|"pane run") shift 2; printf '%s|' "$@" >> "$FAKE_LOG"; echo >> "$FAKE_LOG" ;;
   "workspace create") echo '{"result":{"workspace":{"workspace_id":"w9"},"tab":{"tab_id":"w9:t1"},"root_pane":{"pane_id":"w9:p1"}}}' ;;
   "pane split") shift 2; { printf 'split|'; printf '%s|' "$@"; } >> "$FAKE_LOG"; echo >> "$FAKE_LOG"; echo '{"result":{"pane":{"pane_id":"w9:p2"}}}' ;;
+  "notification show") shift 2; { printf 'notify|'; printf '%s|' "$@"; } >> "$FAKE_LOG"; echo >> "$FAKE_LOG" ;;
   *) echo "unexpected herdr $*" >&2; exit 1 ;;
 esac
 EOF
@@ -208,6 +209,21 @@ tilde=$(printf '\176')
 check coordinate-tilde "$(HOME="$tmp/home" cz API-7 "$tilde/tk" | sed -n 's/^DIR=//p')" "$tmp/home/tk/API-7"
 ln -s "$tmp/orch" "$tmp/orchlink"
 check coordinate-resolved "$(cz API-9 "$tmp/orchlink" | sed -n 's/^DIR=//p')" "$tmp/orch/API-9"
+
+rm -f "$tmp/herdr.log"
+check herdr-notify "$(hp sh "$here/mux-herdr.sh" notify 'T 1' 'B 2'; cat "$tmp/herdr.log")" "notify|T 1|--body|B 2|--sound|request|"
+check tmux-notify "$(env TMUX=x sh "$here/mux-tmux.sh" notify T B 2>&1 || echo exit1)" "notify: not supported by tmux
+exit1"
+rm -f "$tmp/herdr.log"
+d9=$tmp/orch/API-9
+out=$(hp HERDR_ENV=1 FAKE_AGENTS="{\"result\":{\"agents\":[{\"agent\":\"claude\",\"cwd\":\"$d9\",\"pane_id\":\"w5:p1\"}]}}" sh "$here/report.sh" "$d9" /r/svc ready "Slice done.
+All tests pass.")
+check report-delivered "$(val "$out" DELIVERED) $(tail -1 "$d9/inbox.md" | cut -d' ' -f2-) $(cat "$tmp/herdr.log")" "1 /r/svc ready Slice done. All tests pass. w5:p1|/dev-flow-coordinate API-9 inbox|"
+rm -f "$tmp/herdr.log"
+out=$(hp HERDR_ENV=1 sh "$here/report.sh" "$d9" /r/svc question "Which field?")
+check report-notify "$(val "$out" DELIVERED) $(wc -l < "$d9/inbox.md" | tr -d ' ') $(cat "$tmp/herdr.log")" "0 2 notify|API-9: question|--body|/r/svc: Which field?|--sound|request|"
+check report-badtype "$(sh "$here/report.sh" "$d9" /r/svc "done" x 2>&1 || echo exit1)" "type must be ready, question, contract, or summary
+exit1"
 
 mkdir -p "$tmp/rp/a/.git" "$tmp/rp/g/b/.git" "$tmp/rp/a/.claude/worktrees/x" "$tmp/rp/tickets/.git" "$tmp/rp/d/e/f/.git"
 echo "gitdir: x" > "$tmp/rp/a/.claude/worktrees/x/.git"

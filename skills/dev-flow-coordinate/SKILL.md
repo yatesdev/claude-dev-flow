@@ -23,6 +23,7 @@ Do the steps in sequence. Never push, and never open a PR in this skill.
    Keep the workspace ID `W`. Tell the user: "The coordinator for KEY runs in herdr workspace W (`DIR`)." Stop.
    Do not do the next steps in this session.
 5. **Coordinator.** This session is the coordinator. Read `DIR/PLAN.md`. It holds the full state of the ticket.
+   - If the second argument is `inbox`, a repo session reported. Do step 13. Stop.
    - A `# Repos` line with `[planned]` and no `WT`: its session did not start. Do step 10 for those repos only, with the `BRANCH` of that line.
    - Else, if all `# Repos` lines are `[planned]` and `# Slices` is empty: do step 11.
    - Else, if all `# Repos` lines are `[planned]`: the plan waits for the user (stop 11). Tell the user. Stop.
@@ -60,7 +61,11 @@ Do the steps in sequence. Never push, and never open a PR in this skill.
     ## Coordination
     Coordinator: DIR
     Your slice and the Contracts are in DIR/PLAN.md. Read it again each time the coordinator sends you a message.
-    Wait for the coordinator's go. Then do your slice.
+    Wait for the coordinator's go. Then do your slice, review your own changes with `/code-review`, and fix what it finds.
+    Report with `/dev-flow-report`:
+    - `ready` when your slice is done and reviewed.
+    - `question` for an ambiguity that you cannot decide. Then wait for the answer.
+    - `contract` each time that you change an item of `Contracts`, with its new shape.
     ```
     - `sh ${CLAUDE_PLUGIN_ROOT}/scripts/open.sh "$MUX" coordinated "$ROOT" "$WT" "$LABEL" "$MB" "$SESSION_FLAG" "$SID" "$BRIEF" 'TABS'`.
       It does not take the focus. Keep `W`. Add the line `Workspace: W` to `$BRIEF`.
@@ -84,3 +89,17 @@ Do the steps in sequence. Never push, and never open a PR in this skill.
       If it succeeds, set the line to `[working]`. If it fails, set the line to `[question]` and add the error after the last `|`.
     - `git -C "$DIR" commit -m "KEY: dispatch" -- PLAN.md`
     - Report in a maximum of 4 lines: each repo and its state. Tell the user about each `[question]` line. Stop.
+13. **Inbox.** `N` = the number in the `Inbox read:` line of `DIR/PLAN.md`. Read the lines of `DIR/inbox.md` after line `N`.
+    Each line is `<time> REPO TYPE TEXT`. `WT` of a repo is in its `# Repos` line. For each line, in order:
+    - `ready`: set the repo line to `[review]`. Tell the user to run `/dev-flow-review` in the workspace of that repo.
+    - `question`: set the repo line to `[question]`, with `TEXT` after the last `|`. Ask the user the question.
+      When the user answers: `sh ${CLAUDE_PLUGIN_ROOT}/scripts/prompt.sh "$WT" "KEY: answer: <answer>"`,
+      set the line to `[working]`, and add the question and the answer to `# Decisions`.
+    - `contract`: change `# Contracts` as `TEXT` says. For each other repo line with a `WT` and the state `[working]` or `[review]`:
+      `sh ${CLAUDE_PLUGIN_ROOT}/scripts/prompt.sh "$WT" "KEY: contract changed by REPO: TEXT. Read DIR/PLAN.md again."`.
+      If it fails, set that line to `[question]` with the error. Tell the user what changed and which repos got it.
+    - `summary`: tell the user that the PR summary of that repo is ready (`<brief>.pr.md`, next to its brief).
+
+    For `ready` and `question`, also run `sh ${CLAUDE_PLUGIN_ROOT}/scripts/mux-herdr.sh notify "KEY: TYPE" "REPO: TEXT"`.
+    Then set the `Inbox read:` line to the number of lines in `inbox.md`.
+    `git -C "$DIR" add PLAN.md inbox.md && git -C "$DIR" commit -m "KEY: inbox" -- PLAN.md inbox.md`. Stop.

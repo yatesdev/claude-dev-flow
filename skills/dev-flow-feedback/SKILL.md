@@ -11,7 +11,7 @@ allowed-tools: Bash(sh ${CLAUDE_PLUGIN_ROOT}/scripts/*)
 Do the steps in sequence. Do not push.
 
 1. **Context.** `sh ${CLAUDE_PLUGIN_ROOT}/scripts/ctx.sh 'profiles=${user_config.profiles_dir}' "data=${CLAUDE_PLUGIN_DATA}"`. Do not remove the single quotation marks.
-   If it gives an error, show the error. Stop. Keep `PROFILE`, `REPO_ID`, `STYLE`, `SHARED_TERMS`, `BRIEFS`.
+   If it gives an error, show the error. Stop. Keep `ROOT`, `PROFILE`, `REPO_ID`, `STYLE`, `SHARED_TERMS`, `BRIEFS`.
    - `WT` = `git rev-parse --show-toplevel`. `BRIEF` = `grep -lxF "Worktree: $WT" "$BRIEFS/$REPO_ID"/*.md`.
    - `MODE`: no `BRIEF` = `none`. A `BRIEF` file name that starts with `review-` = `review` (the PR of another person). Else `own`.
 2. **Source.** `SRC` = the first source with no error from `C check`: `hunk`, then `github`.
@@ -55,6 +55,8 @@ Do the steps in sequence. Do not push.
    - `own`: write `${BRIEF%.md}.pr.md`. Replace it each time. The first line is the PR title: the first line of `BRIEF`
      without `# `. Then an empty line, `## Summary` with 3 to 6 bullets about the full change on the branch
      (`git log --oneline MB..HEAD`, with `MB` from the `Diff:` line of `BRIEF`), and `## Ticket` with `KEY`, or `None`.
+     If `BRIEF` has a `Coordinator:` line, tell the coordinator:
+     `sh ${CLAUDE_PLUGIN_ROOT}/scripts/report.sh "<Coordinator: value>" "$ROOT" summary 'PR summary: <path of the .pr.md file>'`.
    - `review`: add to `${BRIEF%.md}.review.md`. Do not remove earlier text. If the file does not exist, start it with the
      first line of `BRIEF` and the `PR:` line of `BRIEF`. Add `## Round <date and time>`, then:
      - `### Draft comments`: one line for each draft of this round, `` - `path:line`: comment ``.

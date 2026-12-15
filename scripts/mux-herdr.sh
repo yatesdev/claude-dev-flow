@@ -27,6 +27,7 @@ case $verb in
     p=$(herdr pane split "$HERDR_PANE_ID" --direction right --cwd "$1" | jq -r .result.pane.pane_id)
     herdr pane run "$p" "$2" >/dev/null
     echo "$p" ;;
+  notify) herdr notification show "$1" --body "$2" --sound request >/dev/null ;;
   prompt)
     p=$(herdr agent list | jq -r --arg wt "$1" '[.result.agents[]? | select(.agent == "claude" and .cwd == $wt) | .pane_id] | if length == 1 then .[0] else empty end')
     [ -n "$p" ] || { echo "no single Claude agent in herdr with cwd $1" >&2; exit 1; }
