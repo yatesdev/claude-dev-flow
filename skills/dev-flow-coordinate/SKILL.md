@@ -44,6 +44,8 @@ Do the steps in sequence. Never push, and never open a PR in this skill.
 9. **Record.** For each repo that the user added, find its `PROFILE_FILE` and `BRANCH` as in step 7.
    In `DIR/PLAN.md`, write each question and its answer under `# Decisions`.
    Write one line for each confirmed repo under `# Repos`: `- [planned] REPO | BRANCH | | |`. Step 10 and a restart use this `BRANCH`.
+   A `# Repos` line always has 5 fields: `- [state] REPO | BRANCH | WT | BRIEF | LAST`. `LAST` is the PR URL, a question,
+   or an error, else empty. When you change a line, change only its state or one field, and keep the other fields.
    `git -C "$DIR" add PLAN.md && git -C "$DIR" commit -m "KEY: decisions and repos" -- .`
 10. **Repo sessions.** First `sh ${CLAUDE_PLUGIN_ROOT}/scripts/install-hunk.sh`. Tell the user each `INSTALLED=` and `NOTE=` line.
     Then, for each confirmed repo `REPO` with its `BRANCH`. Do not ask questions in this step:
@@ -86,13 +88,13 @@ Do the steps in sequence. Never push, and never open a PR in this skill.
     - `git -C "$DIR" add PLAN.md && git -C "$DIR" commit -m "KEY: plan" -- PLAN.md`
     - For each `# Repos` line with a `WT`:
       `sh ${CLAUDE_PLUGIN_ROOT}/scripts/prompt.sh "$WT" "KEY: go. Read DIR/PLAN.md and do slice N (REPO)."`.
-      If it succeeds, set the line to `[working]`. If it fails, set the line to `[question]` and add the error after the last `|`.
+      If it succeeds, set the line to `[working]`. If it fails, set the line to `[question]` and put the error in the 5th field.
     - `git -C "$DIR" commit -m "KEY: dispatch" -- PLAN.md`
     - Report in a maximum of 4 lines: each repo and its state. Tell the user about each `[question]` line. Stop.
 13. **Inbox.** `N` = the number in the `Inbox read:` line of `DIR/PLAN.md`. Read the lines of `DIR/inbox.md` after line `N`.
     Each line is `<time> REPO TYPE TEXT`. `WT` of a repo is in its `# Repos` line. For each line, in order:
     - `ready`: set the repo line to `[review]`. Tell the user to run `/dev-flow-review` in the workspace of that repo.
-    - `question`: set the repo line to `[question]`, with `TEXT` after the last `|`. Ask the user the question.
+    - `question`: set the repo line to `[question]`, with `TEXT` in the 5th field. Ask the user the question.
       When the user answers: `sh ${CLAUDE_PLUGIN_ROOT}/scripts/prompt.sh "$WT" "KEY: answer: <answer>"`,
       set the line to `[working]`, and add the question and the answer to `# Decisions`.
     - `contract`: change `# Contracts` as `TEXT` says. For each other repo line with a `WT` and the state `[working]` or `[review]`:
@@ -114,7 +116,7 @@ Do the steps in sequence. Never push, and never open a PR in this skill.
     - `git -C "$WT" push -u "$REMOTE" BRANCH`.
     - In `WT`, run the Host `Draft:` line of that profile with `TITLE`, `BODY`, `BASE`, and `BRANCH`. With no `Draft:` line:
       `gh pr create --draft --title 'TITLE' --body-file "$BODY" --base BASE --head BRANCH`. Write each `'` in `TITLE` as `'\''`.
-    - Read the PR URL from the output. Write it after the last `|` of the line.
+    - Read the PR URL from the output. Put it in the 5th field of the line.
 
     `git -C "$DIR" commit -m "KEY: draft PRs" -- PLAN.md`. Give each repo and its PR URL. Then do step 15.
 15. **Knowledge note.** If `KNOWLEDGE` is empty, tell the user that the profile has no `knowledge:` folder. Stop.

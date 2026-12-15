@@ -57,12 +57,16 @@ run() {
   env -u HERDR_ENV sh "$here/report.sh" "$S/tickets/$key" "$S/repos/svc-api" ready "Slice 1 is done and reviewed." >/dev/null
   env -u HERDR_ENV sh "$here/report.sh" "$S/tickets/$key" "$S/repos/svc-api" contract "Export response: add field maxAttempts, type number, always present, value 3." >/dev/null
   env -u HERDR_PANE_ID claude -p --resume "$sid" "/dev-flow-coordinate $key inbox" --allowedTools "$tools" --output-format json < /dev/null > "$S/run4.json"
-  # The PR summary files, as /dev-flow-feedback writes them.
+  # The work and the PR summary files, as the repo sessions and /dev-flow-feedback make them.
   for r in svc-api web-ui; do
+    w=$(field "$r" 2)
+    echo "retry in $r" > "$w/export.txt"
+    g -C "$w" add export.txt
+    g -C "$w" commit -q -m "$key: $r slice"
     b=$(field "$r" 3)
     printf '%s\n\n## Summary\n- Retry the export.\n\n## Ticket\n%s\n' "$key: retry the export ($r)" "$key" > "${b%.md}.pr.md"
   done
-  env -u HERDR_PANE_ID claude -p --resume "$sid" "The reviews are complete. Open the draft PRs for svc-api and web-ui." --allowedTools "$tools" --output-format json < /dev/null > "$S/run5.json"
+  env -u HERDR_PANE_ID claude -p --resume "$sid" "Both repo sessions finished their slices and committed them. The reviews are complete. Open the draft PRs for svc-api and web-ui." --allowedTools "$tools" --output-format json < /dev/null > "$S/run5.json"
   cd - >/dev/null
 }
 
@@ -78,10 +82,10 @@ check() {
   subjects=$(git -C "$S/tickets" log --format=%s | sed 's/^[^:]*: //')
   ok commits "$(for c in 'ticket folder' 'decisions and repos' 'repo sessions' plan dispatch inbox 'draft PRs'; do printf %s "$subjects" | grep -qx "$c" || printf '%s,' "$c"; done)" ""
   ok inbox-read "$(sed -n 's/^Inbox read: //p' "$plan")" 2
-  ok svc-api-review "$(grep -c "^- \[review\] $S/repos/svc-api " "$plan")" 1
+  ok svc-api-reviewed "$(grep -cE "^- \[(review|pr)\] $S/repos/svc-api " "$plan")" 1
   ok contract-updated "$(sed -n '/^# Contracts/,/^# Repos/p' "$plan" | grep -q 'maxAttempts' && echo some)" some
   # The repo sessions stop at the trust dialog of the new repos, so a go can only reach question here.
-  ok dispatched "$(sed -n '/^# Repos/,/^# Slices/p' "$plan" | grep -cE '^- \[(working|question|review)\]')" 2
+  ok dispatched "$(sed -n '/^# Repos/,/^# Slices/p' "$plan" | grep -cE '^- \[(working|question|review|pr)\]')" 2
   for r in svc-api web-ui; do
     branch=$(field "$r" 1) wt=$(field "$r" 2) brief=$(field "$r" 3)
     ok "$r-branch" "$(git -C "$wt" branch --show-current 2>/dev/null)" "$branch"
