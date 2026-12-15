@@ -19,7 +19,7 @@ and writes the plan and decisions to the user's Obsidian vault.
      implementation choices. The user confirms or changes the repos.
   3. **Workspaces.** For each confirmed repo, the coordinator makes the worktree, brief, and workspace, the same as `/dev-flow-start`.
   4. **Plan** ⏸. The coordinator writes one plan with one slice for each repo and a `Contracts` section. It opens the plan
-     in a herdr pane and tells the user. The user gives the go.
+     in `hunk diff` beside itself. The user comments in Hunk and pushes `alt+c`, or gives the go.
   5. **Implement.** The coordinator sends each repo session its slice. Each session implements and reviews its own work.
      A session reports back when it is ready for the user's review, when it has a question, and when it changes a contract.
      The coordinator tells the user ⏸ for each review or question.
@@ -73,135 +73,110 @@ and writes the plan and decisions to the user's Obsidian vault.
 Inside `dev-flow` and not a separate plugin, because the coordinator uses `ctx.sh`, the profiles, the briefs, the mux
 adapters, and `prompt.sh`. A dependent plugin cannot call them through `${CLAUDE_PLUGIN_ROOT}`.
 
+## Simplifications (revision 2, 2026-12-14)
+
+| Revision 1 | Revision 2 | Why |
+|---|---|---|
+| Four state files: `PLAN.md`, `status.md`, `decisions.md`, `inbox.md` | Two: `PLAN.md` (coordinator) and `inbox.md` (repo sessions append) | `PLAN.md` gets `# Repos` and `# Decisions` sections. One file to read for the full state. |
+| Ticket folder is a plain folder | Ticket folder is a git repo | `git log` is the history of the plan and the decisions. `hunk diff` works on it, so plan review uses the Hunk loop that exists. |
+| New `plan` tab with `hx` | `hunk diff` beside the coordinator | The same review as for code: comments, `alt+c`, and the coordinator's cwd is the folder, so `alt+c` reaches it. |
+| New `open.sh coordinated` mode | No new mode | The start prompt already waits for a go. The coordinator's prompt is that go. |
+| A brief per repo with a copy of the slice | The brief points to `PLAN.md` | One source of truth. A contract change needs no brief change. |
+| Contract relay as its own slice | Part of the reports slice | A relay is a `PLAN.md` change plus a "read PLAN.md again" prompt. |
+| 8 slices | 5 slices | Fewer handoffs. Each slice still ships alone. |
+
 ## Design
 
-### Ticket folder (my call)
+### Ticket folder
 
-`<orchestrator_dir>/<KEY>/`. `orchestrator_dir` is a new `userConfig` item, default `~/dev-flow`.
+`<orchestrator_dir>/<KEY>/`, a git repo. `orchestrator_dir` is a new `userConfig` item, default `~/dev-flow`.
 
 | File | Writer | Content |
 |---|---|---|
-| `PLAN.md` | coordinator | Goal, `Contracts`, one slice for each repo, Handoff. The same spine format as the repo `PLAN.md`. |
-| `status.md` | coordinator | One line for each repo: `repo`, `WT`, `BRIEF`, state. States: `planned`, `working`, `review`, `question`, `done`, `pr`. |
-| `decisions.md` | coordinator | Each question from stop 2 and later, with the user's answer, in order. |
-| `inbox.md` | repo sessions (append only) | Each report from a repo session, with time. |
+| `PLAN.md` | coordinator | `# Goal`, `# Contracts`, `# Repos`, `# Slices`, `# Decisions`, `# Handoff`. |
+| `inbox.md` | repo sessions, append only | One line for each report: time, repo, type, text. |
 
-Only the coordinator writes `PLAN.md`, `status.md`, and `decisions.md`. A repo session only appends one line to `inbox.md`
-for each report. Thus each file has one kind of writer, and appends of one line do not conflict.
+- `# Repos`: one line for each repo: `- [state] repo | WT | brief | PR url`. States: `planned`, `working`, `review`, `question`, `done`, `pr`.
+- `# Slices`: one slice for each repo, in the spine format. The slice text is what the repo session does.
+- `# Decisions`: each question and the user's answer, in order.
+- `PLAN.md` also has the line `Inbox read: N`, the last inbox line that the coordinator has read.
+- The coordinator commits `PLAN.md` after each go, so `git log` shows each version that the user approved.
 
-### Coordinator skill: `skills/dev-flow-coordinate/SKILL.md` (new)
+### Start: `scripts/coordinate.sh KEY` and `skills/dev-flow-coordinate/SKILL.md`
 
-- Start (my call): the user runs `/dev-flow-coordinate API-1998` in any Claude session in herdr.
-  - If the session cwd is not `<orchestrator_dir>/<KEY>`, the skill makes the folder, runs
-    `herdr workspace create --cwd <folder> --label <KEY>`, and starts `claude --name <KEY> "/dev-flow-coordinate <KEY>"` in it.
-    Then it stops. The new session is the coordinator. Thus `prompt.sh` always finds it by `cwd == <folder>`.
-  - If the session cwd is the folder, this session is the coordinator.
-- Profile (my call): the coordinator profile is the first profile whose Tracker key pattern matches `KEY`. If more than one
-  matches, ask. It gives the Tracker, `knowledge:`, and the repo `paths`. Each repo uses its own profile from `profile.sh`
-  for Branch, Label, Base, `remote:`, Review, and Host, as `/dev-flow-start` does.
-- Branch names (my call): the profile Branch rule of each repo, with the key. The coordinator shows them at stop 2.
-- If the coordinator profile has no `paths` glob other than `*`, the coordinator does not scan. It asks the user for the repos.
-- If `<KEY>/` exists, read the files and continue from `status.md`. This is the restart path.
-- Steps 1 to 9 of Goals. Each stop uses AskUserQuestion or a plain question and waits.
-- Repo proposal: the git repos under the profile `paths` globs, ranked by the ticket text (repo names, file paths, service names).
-  The user confirms or changes the list.
-- Stop notifications: `herdr notification show "<KEY>: <what>" --body "<repo>: <text>" --sound request`.
+- `coordinate.sh KEY` (fixed shell work, no LLM): makes `<orchestrator_dir>/<KEY>/` with `git init` and an empty `PLAN.md`
+  and `inbox.md` (first commit), if it does not exist. It prints `DIR=`.
+- The skill: if the session cwd is not `DIR`, it runs `herdr workspace create --cwd DIR --label KEY`, runs
+  `claude --name KEY "/dev-flow-coordinate KEY"` in its pane, and stops. The new session is the coordinator.
+  If the cwd is `DIR`, this session is the coordinator. It reads `PLAN.md` and continues from `# Repos` (the restart path).
+- Profile: the first profile whose Tracker key pattern matches `KEY`. If more than one matches, ask. Each repo uses its
+  own profile from `profile.sh`, as `/dev-flow-start` does.
 
-### Repo sessions
+### Questions and repos (stop 2)
 
-- The coordinator runs `start.sh` and `open.sh` for each repo, as `/dev-flow-start` does. It writes each brief itself.
-- The brief gets a `## Coordination` section (my call: the brief points to the files and does not copy them):
-  - `Coordinator: <orchestrator_dir>/<KEY>`
-  - "Your slice and the `Contracts` are in `<KEY>/PLAN.md`. Read it again each time the coordinator sends you a message."
-  - "Wait for the coordinator's go. Then implement the slice, run the review steps of `/dev-flow-review` on your own work,
-    and fix what they find."
-  - The report rules (below).
-  Thus a contract change needs no brief change, and a restarted session reads the current state.
-- `open.sh` gets a third mode, `coordinated`: the claude tab reads the brief and waits for the coordinator. It does not wait for the user's go.
+- Propose repos: the git repos under the profile `paths` globs (depth 2), ranked by the ticket text. If the only glob is `*`, ask.
+- Ask the questions and the repo list in one stop. Write the answers to `# Decisions`.
+- For each confirmed repo: `start.sh`, brief, `open.sh start`, as `/dev-flow-start` does. Branch name from that repo's profile.
+  The brief gets `## Coordination`: `Coordinator: DIR`, "Your slice and `Contracts` are in `DIR/PLAN.md`. Read it again each
+  time the coordinator sends you a message.", and the report rules.
 
-### Reports from a repo session
+### Plan (stop 4)
 
-The repo session runs `/dev-flow-report TYPE TEXT` (my call: a new small skill, so that `allowed-tools` pre-approves the
-script and the session does not stop at a permission prompt). The skill runs `scripts/report.sh <ticket folder> <repo> TYPE TEXT`:
+- Write `# Contracts` and `# Slices`. Open `hunk diff --watch -- PLAN.md` in a pane to the right of the coordinator.
+- The user comments in Hunk and pushes `alt+c` (the coordinator does them with `/dev-flow-feedback`), or gives the go.
+- On the go: commit `PLAN.md`, then send each repo `"<KEY>: go. Read DIR/PLAN.md, do your slice."`.
 
-1. It appends one line to `<KEY>/inbox.md`: time, repo, type, text. The file is the record. This is the only file that a repo session writes in the ticket folder, and it only appends.
-2. It runs `prompt.sh <ticket folder> "/dev-flow-coordinate <KEY> inbox"`. The prompt only wakes the coordinator.
-3. If the prompt fails (no agent, `blocked`), it runs `herdr notification show` so that the user sees it. The line stays in the inbox.
+### Reports and relay
 
-The coordinator reads the new lines of `inbox.md` each time it wakes, and keeps the last line number that it read in
-`status.md`. Thus a lost prompt delays a report, but does not lose it.
+- A repo session runs `/dev-flow-report TYPE TEXT`. Its `allowed-tools` approve `scripts/report.sh`, so there is no permission stop.
+- `report.sh DIR REPO TYPE TEXT`: append to `inbox.md`, then `prompt.sh DIR "/dev-flow-coordinate KEY inbox"`.
+  If the prompt fails, `herdr notification show`. The line stays in the inbox, so a lost prompt only delays the report.
+- Types: `ready`, `question`, `contract`, `summary`.
+- The coordinator reads the inbox from `Inbox read:`, updates `# Repos`, and tells the user with `herdr notification show`
+  for `ready` and `question`.
+- `contract`: update `# Contracts`, commit, and send `"<KEY>: contract changed by <repo>. Read DIR/PLAN.md again."` to the other repos.
+- If a prompt to a repo fails, set its state to `question` with the reason, and tell the user.
 
-The same rule applies from the coordinator to a repo session: the slice and `Contracts` are in `PLAN.md`, and the prompt only
-says "read PLAN.md again". If that prompt fails, the coordinator tells the user and marks the repo `notify-failed` in `status.md`.
+### Draft PRs (stop 8)
 
-| TYPE | When |
-|---|---|
-| `ready` | The slice is implemented and self-reviewed. |
-| `question` | An ambiguity that the session cannot decide. The session waits. |
-| `contract` | The session changed a response shape or other `Contracts` item. Text: what changed. |
-| `summary` | The PR summary file is written or written again. `/dev-flow-feedback` in a coordinated worktree writes the file and reports `summary` after each round. |
-
-Stop 8 (my call): the coordinator shows the state of each repo and the summary files. The user decides when the reviews
-are complete and gives the go. No report opens stop 8 by itself.
-
-`prompt.sh` finds the coordinator pane by `cwd == <ticket folder>`, the same as for Hunk.
-
-### Contract relay
-
-On `contract`, the coordinator:
-1. Updates `Contracts` in `PLAN.md`.
-2. Sends `"<KEY> contract change from <repo>: <text>. Update your slice."` to each other repo session that uses the contract.
-3. Tells the user in the coordinator session.
-
-### Plan pane (my call)
-
-At stop 4, the coordinator adds a `plan` tab to its own herdr workspace that runs `hx <KEY>/PLAN.md`.
-The coordinator workspace is made at step 1 with the `claude` tab only.
-
-### PR summary and draft PR (uses the slice 21 summary file)
-
-- After `ready`, the repo session writes `${CLAUDE_PLUGIN_DATA}/<REPO_ID>/<slug>.pr.md`: a title line, then the body. It reports `summary`.
-- At stop 8, the coordinator lists the summary files. The user edits them and gives the go.
-- On the go, for each repo: `git push -u REMOTE BRANCH`, then the profile Host `Draft:` line with the title and the body file.
-- New Host line `Draft:`. Default with no Host section: `gh pr create --draft --title TITLE --body-file FILE --base BASE`.
-- `check-profile.sh` fails a `Draft:` line that does not contain `--draft`. This makes "draft only" a check, not only a rule in text.
-- The coordinator reads each PR URL from the command output and writes it to `status.md`.
+- The summary is the slice 21 file `<slug>.pr.md`. `/dev-flow-feedback` writes it again each round and reports `summary`.
+- The user decides when the reviews are complete and gives the go.
+- For each repo: `git push -u REMOTE BRANCH`, then the profile Host `Draft:` line with the title and body file.
+  Default: `gh pr create --draft --title TITLE --body-file FILE --base BASE`.
+- `check-profile.sh` fails a `Draft:` line with no `--draft`. Write each PR URL to `# Repos`.
 
 ### Knowledge note
 
-- New optional profile frontmatter key `knowledge:`, a folder (vault root for that profile). No key: no note.
-- Path: `<knowledge>/<PROJECT>/<KEY>.md`, where `PROJECT` is the part of `KEY` before `-`.
-- New optional Tracker line `Link:`, for example `https://<site>.atlassian.net/browse/KEY`. With no `Link:` line, the note has no ticket link.
-- Content: frontmatter (`date`, `tags: [work/<context>, jira/<project-lower>/<number>]`, `tickets: [KEY]`), the ticket link,
-  the PR links, the goal, the final `Contracts`, the slices, and `decisions.md`.
+- Profile frontmatter `knowledge:` (vault folder for that profile) and Tracker line `Link:` (ticket URL template). Both optional.
+- `<knowledge>/<PROJECT>/<KEY>.md`: frontmatter (`date`, `tags: [work/<context>, jira/<project>/<number>]`, `tickets: [KEY]`),
+  the ticket link, the PR links, `# Goal`, `# Contracts`, `# Slices`, and `# Decisions` from `PLAN.md`.
 - If the file exists, append a dated `## dev-flow` section. Do not change other text.
 
 ## Slices
 
-Order (user decision): first complete slice 21 of the current spine, both parts (the PR summary file, and the fix-or-draft question with `<slug>.review.md`). Then move the completed spine to `docs/plans/2026-setup-spine.md`, and start a new `PLAN.md` for this project.
-Slice 7 uses the PR summary file from slice 21. It adds only the draft PR.
+Order: the first spine is complete (slices 1 to 21). Move it to `docs/plans/2026-setup-spine.md` and start a new `PLAN.md`.
 
-1. Ticket folder and coordinator workspace: `orchestrator_dir`, `dev-flow-coordinate` start, restart from `status.md`.
-2. Repo proposal and the questions stop: `decisions.md`.
-3. Repo sessions: worktrees, briefs with `## Coordination`, `open.sh coordinated`.
-4. Cross-repo plan with the `plan` tab, and the go stop.
-5. Dispatch and reports: `/dev-flow-report`, `report.sh`, `inbox.md`, notifications, `status.md`.
-6. Contract relay.
-7. Draft PRs from the slice 21 summary files: Host `Draft:`, `check-profile.sh` draft check.
-8. Knowledge note: `knowledge:`, Tracker `Link:`.
+1. **Coordinator start.** `orchestrator_dir`, `coordinate.sh` (git ticket folder), the `dev-flow-coordinate` hand-off, restart from `PLAN.md`.
+2. **Repos.** Questions and repo proposal at stop 2, `# Decisions`, repo sessions with `## Coordination` briefs.
+3. **Plan.** `# Contracts` and `# Slices`, `hunk diff` review, go, dispatch.
+4. **Reports and relay.** `/dev-flow-report`, `report.sh`, `inbox.md`, notifications, contract relay.
+5. **Draft PRs and knowledge note.** Host `Draft:`, the `--draft` check, `knowledge:`, Tracker `Link:`.
+
+Then the investigation spike (`2026-12-14-context-store-investigation.md`).
 
 ## Unverified
 
-- That a herdr prompt to a Claude session that is `working` queues and does not get lost. Herdr rejects a `blocked` agent.
-- That `prompt.sh` from inside a repo session (Bash tool) can reach herdr. Hunk could, from a pane.
-- That `gh pr create --draft` output gives the URL as the last line.
+- That `hunk diff` and `alt+c` work in a ticket folder that is a new git repo. Check in slice 1.
+- That a herdr prompt to a `working` Claude session queues and is not lost. herdr rejects a `blocked` agent.
+- That `prompt.sh` from a repo session (Bash tool) can reach herdr.
+- That `gh pr create --draft` prints the URL as its last line.
 
 ## Left to the builder
 
 - The exact text of the skill steps (STE, imperative).
-- The ranking rule for the repo proposal.
-- Tests in `scripts/test.sh` for the new scripts and the `Draft:` check.
+- The repo ranking rule.
+- Tests in `scripts/test.sh` for `coordinate.sh`, `report.sh`, and the `Draft:` check.
 
 ## Related investigation
 
-`2026-12-14-context-store-investigation.md`: tagged preferences, a SQLite ticket index, and memories. It runs as spike slices after this project starts. Its result can change where the coordinator gets preferences and how it finds earlier ticket notes.
+`2026-12-14-context-store-investigation.md`: tagged preferences, a SQLite ticket index, and memories.
