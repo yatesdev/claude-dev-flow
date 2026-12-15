@@ -149,7 +149,7 @@ mkdir -p "$tmp/herdrbin"
 cat > "$tmp/herdrbin/herdr" <<'EOF'
 #!/bin/sh
 case "$1 $2" in
-  "agent list") [ -n "${FAKE_AGENTS:-}" ] && { echo "$FAKE_AGENTS"; exit 0; }; echo '{"result":{"agents":[{"agent":"claude","cwd":"/w/a","pane_id":"w1:p1"},{"agent":"codex","cwd":"/w/b","pane_id":"w2:p1"},{"agent":"claude","cwd":"/w/c","pane_id":"w3:p1"},{"agent":"claude","cwd":"/w/c","pane_id":"w3:p2"}]}}' ;;
+  "agent list") [ -n "${FAKE_AGENTS:-}" ] && { echo "$FAKE_AGENTS"; exit 0; }; echo '{"result":{"agents":[{"agent":"claude","cwd":"/w/a","pane_id":"w1:p1"},{"agent":"codex","cwd":"/w/b","pane_id":"w2:p1"},{"agent":"claude","cwd":"/w/c","pane_id":"w3:p1","workspace_id":"w3","agent_status":"idle"},{"agent":"claude","cwd":"/w/c","pane_id":"w4:p1","workspace_id":"w4","agent_status":"working"}]}}' ;;
   "agent prompt"|"pane run") shift 2; printf '%s|' "$@" >> "$FAKE_LOG"; echo >> "$FAKE_LOG" ;;
   "workspace create") echo '{"result":{"workspace":{"workspace_id":"w9"},"tab":{"tab_id":"w9:t1"},"root_pane":{"pane_id":"w9:p1"}}}' ;;
   "pane split") shift 2; { printf 'split|'; printf '%s|' "$@"; } >> "$FAKE_LOG"; echo >> "$FAKE_LOG"; echo '{"result":{"pane":{"pane_id":"w9:p2"}}}' ;;
@@ -161,12 +161,15 @@ chmod +x "$tmp/herdrbin/herdr"
 hp() { env -u TMUX -u ZELLIJ PATH="$tmp/herdrbin:$PATH" FAKE_LOG="$tmp/herdr.log" "$@"; }
 hp sh "$here/mux-herdr.sh" prompt /w/a /dev-flow-feedback
 check herdr-prompt "$(cat "$tmp/herdr.log")" "w1:p1|/dev-flow-feedback|"
-check herdr-prompt-none "$(hp sh "$here/mux-herdr.sh" prompt /w/b x 2>&1 || echo exit1)" "no single Claude agent in herdr with cwd /w/b
+check herdr-prompt-none "$(hp sh "$here/mux-herdr.sh" prompt /w/b x 2>&1 || echo exit1)" "found 0 Claude agents in herdr with cwd /w/b, want 1. Agents with that cwd: w2:p1 codex.
 exit1"
-check herdr-prompt-many "$(hp sh "$here/mux-herdr.sh" prompt /w/c x 2>&1 || echo exit1)" "no single Claude agent in herdr with cwd /w/c
+check herdr-prompt-many "$(hp env -u HERDR_WORKSPACE_ID sh "$here/mux-herdr.sh" prompt /w/c x 2>&1 || echo exit1)" "found 2 Claude agents in herdr with cwd /w/c, want 1. Agents with that cwd: w3:p1 claude idle, w4:p1 claude working.
 exit1"
-check herdr-prompt-nolist "$(hp FAKE_AGENTS='{"result":{}}' sh "$here/mux-herdr.sh" prompt /w/a x 2>&1 || echo exit1)" "no single Claude agent in herdr with cwd /w/a
+check herdr-prompt-nolist "$(hp FAKE_AGENTS='{"result":{}}' sh "$here/mux-herdr.sh" prompt /w/a x 2>&1 || echo exit1)" "found 0 Claude agents in herdr with cwd /w/a, want 1. No agent has that cwd.
 exit1"
+rm -f "$tmp/herdr.log"
+hp HERDR_WORKSPACE_ID=w4 sh "$here/mux-herdr.sh" prompt /w/c y
+check herdr-prompt-same-workspace "$(cat "$tmp/herdr.log")" "w4:p1|y|"
 rm "$tmp/herdr.log"
 hp HERDR_ENV=1 sh "$here/prompt.sh" /w/a /dev-flow-feedback
 check prompt-sh "$(cat "$tmp/herdr.log")" "w1:p1|/dev-flow-feedback|"
@@ -184,7 +187,7 @@ check install-hunk-none "$(PATH=/usr/bin:/bin sh "$here/install-hunk.sh"; ls "$t
 mkdir -p "$tmp/config/hunk/extensions" && echo old > "$tmp/config/hunk/extensions/devflow.ts"
 check install-hunk "$(PATH="$tmp/hunkbin:$PATH" sh "$here/install-hunk.sh" | sed "s|$tmp|T|" | sort | tr '\n' ' ')" "INSTALLED=T/config/hunk/extensions/devflow/index.tsx INSTALLED=T/config/hunk/extensions/devflow/notes.ts INSTALLED=T/xdgdata/claude-dev-flow/bin/mux-herdr.sh INSTALLED=T/xdgdata/claude-dev-flow/bin/mux-tmux.sh INSTALLED=T/xdgdata/claude-dev-flow/bin/mux-zellij.sh INSTALLED=T/xdgdata/claude-dev-flow/bin/prompt.sh REMOVED=T/config/hunk/extensions/devflow.ts "
 check install-hunk-again "$(PATH="$tmp/hunkbin:$PATH" sh "$here/install-hunk.sh")" ""
-check install-hunk-runs "$(hp HERDR_ENV=1 sh "$tmp/xdgdata/claude-dev-flow/bin/prompt.sh" /w/b x 2>&1 || echo exit1)" "no single Claude agent in herdr with cwd /w/b
+check install-hunk-runs "$(hp HERDR_ENV=1 sh "$tmp/xdgdata/claude-dev-flow/bin/prompt.sh" /w/b x 2>&1 || echo exit1)" "found 0 Claude agents in herdr with cwd /w/b, want 1. Agents with that cwd: w2:p1 codex.
 exit1"
 
 rm -f "$tmp/herdr.log"

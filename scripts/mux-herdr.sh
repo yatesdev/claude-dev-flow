@@ -29,7 +29,18 @@ case $verb in
     echo "$p" ;;
   notify) herdr notification show "$1" --body "$2" --sound request >/dev/null ;;
   prompt)
-    p=$(herdr agent list | jq -r --arg wt "$1" '[.result.agents[]? | select(.agent == "claude" and .cwd == $wt) | .pane_id] | if length == 1 then .[0] else empty end')
-    [ -n "$p" ] || { echo "no single Claude agent in herdr with cwd $1" >&2; exit 1; }
+    list=$(herdr agent list)
+    p=$(printf %s "$list" | jq -r --arg wt "$1" --arg ws "${HERDR_WORKSPACE_ID:-}" '
+      [.result.agents[]? | select(.agent == "claude" and .cwd == $wt)] as $c
+      | ($c | map(select(.workspace_id == $ws))) as $s
+      | if ($c | length) == 1 then $c[0].pane_id elif ($s | length) == 1 then $s[0].pane_id else empty end')
+    if [ -z "$p" ]; then
+      printf %s "$list" | jq -r --arg wt "$1" '
+        [.result.agents[]? | select(.cwd == $wt)] as $a
+        | "found \($a | map(select(.agent == "claude")) | length) Claude agents in herdr with cwd \($wt), want 1. "
+          + if ($a | length) == 0 then "No agent has that cwd."
+            else "Agents with that cwd: " + ($a | map([.pane_id, .agent, .agent_status] | map(select(. != null)) | join(" ")) | join(", ")) + "." end' >&2
+      exit 1
+    fi
     herdr agent prompt "$p" "$2" >/dev/null ;;
 esac
