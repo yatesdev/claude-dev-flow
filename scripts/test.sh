@@ -29,6 +29,8 @@ check repo-id "$(sh "$here/repo-id.sh" /a/b)" b-a51458f8
 check profiles-valid "$(sh "$here/check-profile.sh" "$plugin"/*.md "$here"/../examples/profiles/*.md "$here"/../examples/profile-pack/dev-flow/profiles/*.md 2>&1 && echo ok)" ok
 printf -- '---\nname: wrong\n---\n## Tracker\n- Create: x\n- Body format: html\n' > "$tmp/bad.md"
 check profile-invalid "$(sh "$here/check-profile.sh" "$tmp/bad.md" 2>&1 | wc -l | tr -d ' ')" 7
+printf -- "---\nname: draft\ncontract: 1\n---\n## Tracker\n## Branch\n## Label\n## Base\n## Host\n- Draft: \`gh pr create --title TITLE\`\n" > "$tmp/draft.md"
+check check-profile-draft "$(sh "$here/check-profile.sh" "$tmp/draft.md" 2>&1)" "$tmp/draft.md: Draft line has no --draft"
 
 ctx=$(cd "$here" && sh "$here/ctx.sh")
 check ctx-root "$(val "$ctx" ROOT)" "$(cd "$here" && git rev-parse --path-format=absolute --git-common-dir | sed 's|/\.git$||')"
@@ -38,9 +40,10 @@ check ctx-mux-unset "$(val "$(sh "$here/ctx.sh" 'mux=${user_config.mux}')" MUX)"
 check ctx-mux-none "$(val "$(sh "$here/ctx.sh" mux=none)" MUX_OK)" 1
 check ctx-mux-herdr-out "$(val "$(HERDR_ENV='' sh "$here/ctx.sh" mux=herdr)" MUX_OK)" 0
 check ctx-tabs-user "$(val "$(cd / && sh "$here/ctx.sh" tabs=a=b)" TABS)" a=b
-printf -- "---\nname: jira\ncontract: 1\ntickets: ~/t\n---\n## Tracker\n- Key pattern: \`[A-Z]+-[0-9]+\` (example: \`API-1\`).\n" > "$up/jira.md"
+printf -- "---\nname: jira\ncontract: 1\ntickets: ~/t\nknowledge: ~/vault/Work\n---\n## Tracker\n- Key pattern: \`[A-Z]+-[0-9]+\` (example: \`API-1\`).\n" > "$up/jira.md"
 out=$(cd / && sh "$here/ctx.sh" key=API-12)
 check ctx-key "$(val "$out" PROFILE) $(val "$out" TICKETS)" "jira $HOME/t"
+check ctx-knowledge "$(val "$out" KNOWLEDGE)" "$HOME/vault/Work"
 out=$(cd / && sh "$here/ctx.sh" key=API-12x)
 check ctx-key-nomatch "$(val "$out" PROFILE) $(val "$out" TICKETS)" "dev-personal "
 rm "$up/jira.md"
@@ -251,6 +254,20 @@ echo keep > "$tmp/olddata/ste100/notes.md"
 out=$(cd / && sh "$here/ctx.sh" "data=$tmp/olddata")
 check ctx-briefs "$(val "$out" BRIEFS)" "$XDG_DATA_HOME/claude-dev-flow/briefs"
 check ctx-briefs-moved "$(cd "$XDG_DATA_HOME/claude-dev-flow/briefs/r-12345678" && find . -type f | sort | tr '\n' ' ')$(cd "$tmp/olddata" && find . -type f | sort | tr '\n' ' ')" "./s.md ./s.pr.md ./r-12345678/repo-dictionary.tsv ./ste100/notes.md "
+
+gd() { o=$(jq -cn --arg c "$1" --arg d "$2" '{tool_input:{command:$c},cwd:$d}' | sh "$here/guard.sh"); if [ -n "$o" ]; then printf %s "$o" | jq -r .hookSpecificOutput.permissionDecision; else echo allow; fi; }
+check guard-nondraft "$(gd 'gh pr create --title t --body-file f' /)" deny
+check guard-nondraft-chain "$(gd 'git push -u origin b && gh pr create --title t' /)" deny
+check guard-draft "$(gd 'gh pr create --draft --title t --body-file f' /)" allow
+check guard-glab "$(gd 'glab mr create -t t' /)" deny
+check guard-other "$(gd 'git status' /)" allow
+printf '# API-9: x\nWorktree: %s\n\n## Coordination\nCoordinator: %s\n' "$tmp/cc" "$tmp/orch/API-9" > "$XDG_DATA_HOME/claude-dev-flow/briefs/$ccid/x.md"
+awk -v l="- [working] $tmp/cc | b | $tmp/cc | x |" '{ print } $0 == "# Repos" { print l }' "$tmp/orch/API-9/PLAN.md" > "$tmp/p" && mv "$tmp/p" "$tmp/orch/API-9/PLAN.md"
+check guard-push-early "$(gd 'git push -u origin b' "$tmp/cc")" deny
+check guard-push-early-C "$(gd "git -C $tmp/cc push origin b" /)" deny
+check guard-push-free "$(gd 'git push' "$tmp/repo")" allow
+sed "s|^- \[working\] $tmp/cc |- [pr] $tmp/cc |" "$tmp/orch/API-9/PLAN.md" > "$tmp/p" && mv "$tmp/p" "$tmp/orch/API-9/PLAN.md"
+check guard-push-go "$(gd 'git push -u origin b' "$tmp/cc")" allow
 
 out=$(sh "$here/start.sh" "$tmp/repo" feature/API-3-c main "$tmp/data")
 cwt=$(val "$out" WT)

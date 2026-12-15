@@ -75,3 +75,6 @@ if [ -n "$data" ] && [ -d "$data" ]; then
   done
 fi
 echo "BRIEFS=$briefs"
+knowledge=$(front knowledge)
+case $knowledge in \~/*) knowledge=$HOME/${knowledge#??} ;; esac
+echo "KNOWLEDGE=$knowledge"

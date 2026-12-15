@@ -32,7 +32,13 @@ setup() {
     git -C "$S/repos/$r" remote set-head origin main
   done
   printf '%s\n' '{"key":"smoke-1","summary":"Retry the export in svc-api and show the retry count in web-ui","description":"The export endpoint in svc-api stops on the first network error. The web-ui export page does not show retries.\n\nAcceptance criteria:\n- svc-api tries the export 3 times.\n- web-ui shows the retry count.","links":[]}' > "$S/tracker/$key.json"
-  printf -- "---\nname: smoke\ncontract: 1\npaths:\n  - %s/repos/**\ntickets: %s/tickets\n---\n\n# smoke\n\n## Tracker\nA fake tracker for the smoke test.\n- Key pattern: \`smoke-[0-9]+\`.\n- Read: \`cat \"%s/tracker/KEY.json\"\`\n- Keep: \`.summary\`, \`.description\`, acceptance criteria from the description.\n- Related keys: none.\n\n## Branch\n- Format: \`feature/KEY-camelCaseSummary\`.\n\n## Label\n\`printf %%s \"BRANCH\" | sed 's#/#-#g'\`\n\n## Base\n\`main\`\n" "$S" "$S" "$S" > "$profile"
+  printf -- "---\nname: smoke\ncontract: 1\npaths:\n  - %s/repos/**\ntickets: %s/tickets\nknowledge: %s/vault\n---\n\n# smoke\n\n## Tracker\nA fake tracker for the smoke test.\n- Key pattern: \`smoke-[0-9]+\`.\n- Read: \`cat \"%s/tracker/KEY.json\"\`\n- Keep: \`.summary\`, \`.description\`, acceptance criteria from the description.\n- Related keys: none.\n- Link: \`https://tracker.invalid/browse/KEY\`\n\n## Branch\n- Format: \`feature/KEY-camelCaseSummary\`.\n\n## Label\n\`printf %%s \"BRANCH\" | sed 's#/#-#g'\`\n\n## Base\n\`main\`\n\n## Host\n- Draft: \`sh \"%s/fake-pr.sh\" --draft TITLE BODY BASE BRANCH\`\n" "$S" "$S" "$S" "$S" "$S" > "$profile"
+  cat > "$S/fake-pr.sh" <<'EOF'
+#!/bin/sh
+l=$(dirname "$0")/pr.log
+printf '%s|' "$@" >> "$l"; echo >> "$l"
+echo "https://example.invalid/pr/$(wc -l < "$l" | tr -d ' ')"
+EOF
   sh "$here/check-profile.sh" "$profile" >&2
   sh "$here/coordinate.sh" "$key" "$S/tickets" >/dev/null
   echo "$S"
@@ -51,6 +57,12 @@ run() {
   env -u HERDR_ENV sh "$here/report.sh" "$S/tickets/$key" "$S/repos/svc-api" ready "Slice 1 is done and reviewed." >/dev/null
   env -u HERDR_ENV sh "$here/report.sh" "$S/tickets/$key" "$S/repos/svc-api" contract "Export response: add field maxAttempts, type number, always present, value 3." >/dev/null
   env -u HERDR_PANE_ID claude -p --resume "$sid" "/dev-flow-coordinate $key inbox" --allowedTools "$tools" --output-format json < /dev/null > "$S/run4.json"
+  # The PR summary files, as /dev-flow-feedback writes them.
+  for r in svc-api web-ui; do
+    b=$(field "$r" 3)
+    printf '%s\n\n## Summary\n- Retry the export.\n\n## Ticket\n%s\n' "$key: retry the export ($r)" "$key" > "${b%.md}.pr.md"
+  done
+  env -u HERDR_PANE_ID claude -p --resume "$sid" "The reviews are complete. Open the draft PRs for svc-api and web-ui." --allowedTools "$tools" --output-format json < /dev/null > "$S/run5.json"
   cd - >/dev/null
 }
 
@@ -63,7 +75,8 @@ check() {
   ok docs-site-worktrees "$(git -C "$S/repos/docs-site" worktree list | wc -l | tr -d ' ')" 1
   ok contracts "$(sed -n '/^# Contracts/,/^# Repos/p' "$plan" | grep -q '^- ' && echo some)" some
   ok slices "$(sed -n '/^# Slices/,/^# Decisions/p' "$plan" | grep -cE '^[0-9]+\. \[ \] ')" 2
-  ok commits "$(git -C "$S/tickets" log --format=%s | sed 's/^[^:]*: //' | tr '\n' ',')" "inbox,dispatch,plan,repo sessions,decisions and repos,ticket folder,"
+  subjects=$(git -C "$S/tickets" log --format=%s | sed 's/^[^:]*: //')
+  ok commits "$(for c in 'ticket folder' 'decisions and repos' 'repo sessions' plan dispatch inbox 'draft PRs'; do printf %s "$subjects" | grep -qx "$c" || printf '%s,' "$c"; done)" ""
   ok inbox-read "$(sed -n 's/^Inbox read: //p' "$plan")" 2
   ok svc-api-review "$(grep -c "^- \[review\] $S/repos/svc-api " "$plan")" 1
   ok contract-updated "$(sed -n '/^# Contracts/,/^# Repos/p' "$plan" | grep -q 'maxAttempts' && echo some)" some
@@ -80,6 +93,11 @@ check() {
   wt=$(field svc-api 2)
   s=$(cd "$wt" && claude -p "Reply with the word ok only." --model haiku --output-format json < /dev/null | jq -r .session_id)
   ok hook "$(cd "$wt" && claude -p --resume "$s" "Which coordinator folder does this worktree report to? Reply with only the path, or the word none." --model haiku --output-format json < /dev/null | jq -r .result)" "$S/tickets/$key"
+  ok draft-calls "$(grep -c -- '--draft' "$S/pr.log" 2>/dev/null)" 2
+  ok repos-pr "$(sed -n '/^# Repos/,/^# Slices/p' "$plan" | grep -cE '^- \[pr\] .*https://example\.invalid/pr/[0-9]+')" 2
+  for r in svc-api web-ui; do ok "$r-pushed" "$(git -C "$S/origins/$r.git" branch --list "$(field "$r" 1)" | wc -l | tr -d ' ')" 1; done
+  note=$S/vault/smoke/$key.md
+  ok note "$([ -f "$note" ] && grep -q 'https://tracker.invalid/browse/smoke-1' "$note" && [ "$(grep -c 'https://example.invalid/pr/' "$note")" -ge 2 ] && grep -q 'Decisions' "$note" && echo ok)" ok
   echo "COST=$(jq -s 'map(.total_cost_usd) | add' "$S"/run*.json)"
   [ "$fails" -eq 0 ]
 }

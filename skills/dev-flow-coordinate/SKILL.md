@@ -13,7 +13,7 @@ Do the steps in sequence. Never push, and never open a PR in this skill.
 1. **Key.** `KEY` is the first argument. If there is no key, ask for it.
 2. **Context.** `sh ${CLAUDE_PLUGIN_ROOT}/scripts/ctx.sh 'mux=${user_config.mux}' 'profiles=${user_config.profiles_dir}' key=KEY`.
    Do not remove the single quotation marks. If it gives an error, show the error. Stop.
-   It selects the profile whose Tracker `Key pattern:` matches `KEY`. Keep `PROFILE`, `PROFILE_FILE`, and `TICKETS`.
+   It selects the profile whose Tracker `Key pattern:` matches `KEY`. Keep `PROFILE`, `PROFILE_FILE`, `TICKETS`, and `KNOWLEDGE`.
    If `MUX` is not `herdr` or `MUX_OK` is not `1`, tell the user that the coordinator needs herdr. Stop.
 3. **Folder.** If `TICKETS` is not empty: `sh ${CLAUDE_PLUGIN_ROOT}/scripts/coordinate.sh KEY "$TICKETS"`.
    Else: `sh ${CLAUDE_PLUGIN_ROOT}/scripts/coordinate.sh KEY '${user_config.orchestrator_dir}'`. Keep `DIR` and `CREATED`.
@@ -103,3 +103,27 @@ Do the steps in sequence. Never push, and never open a PR in this skill.
     For `ready` and `question`, also run `sh ${CLAUDE_PLUGIN_ROOT}/scripts/mux-herdr.sh notify "KEY: TYPE" "REPO: TEXT"`.
     Then set the `Inbox read:` line to the number of lines in `inbox.md`.
     `git -C "$DIR" add PLAN.md inbox.md && git -C "$DIR" commit -m "KEY: inbox" -- PLAN.md inbox.md`. Stop.
+14. **Stop: draft PRs.** Do this step only when the user says that the reviews are complete and gives the go for draft PRs.
+    Every PR is a draft. There are no exceptions. A `PreToolUse` hook denies `gh pr create` and `glab mr create` with no `--draft`.
+    For each `# Repos` line that the user includes, with its `REPO`, `BRANCH`, `WT`, and `BRIEF`:
+    - `PR` = `${BRIEF%.md}.pr.md`. If it does not exist, tell the user that the repo has no PR summary, and skip the repo.
+      `TITLE` = its first line. Write the other lines to a temporary file `BODY`.
+    - `cd REPO && sh ${CLAUDE_PLUGIN_ROOT}/scripts/ctx.sh 'profiles=${user_config.profiles_dir}'` in one Bash call. Keep `REMOTE`, `PROFILE_FILE`.
+      `BASE` = the Base of that profile.
+    - Set the line to `[pr]`, then `git -C "$DIR" commit -m "KEY: pr go REPO" -- PLAN.md`.
+    - `git -C "$WT" push -u "$REMOTE" BRANCH`.
+    - In `WT`, run the Host `Draft:` line of that profile with `TITLE`, `BODY`, `BASE`, and `BRANCH`. With no `Draft:` line:
+      `gh pr create --draft --title 'TITLE' --body-file "$BODY" --base BASE --head BRANCH`. Write each `'` in `TITLE` as `'\''`.
+    - Read the PR URL from the output. Write it after the last `|` of the line.
+
+    `git -C "$DIR" commit -m "KEY: draft PRs" -- PLAN.md`. Give each repo and its PR URL. Then do step 15.
+15. **Knowledge note.** If `KNOWLEDGE` is empty, tell the user that the profile has no `knowledge:` folder. Stop.
+    - `PROJECT` = the part of `KEY` before the first `-`. `NOTE` = `KNOWLEDGE/PROJECT/KEY.md`.
+    - `LINK` = the Tracker `Link:` line of `PROFILE_FILE` with `KEY`, or no link if the profile has no `Link:` line.
+    - Content: `# KEY: summary`, the ticket `LINK`, one line for each PR URL, then `## Goal`, `## Contracts`, `## Slices`,
+      and `## Decisions`, copied from `DIR/PLAN.md`.
+    - If `NOTE` does not exist, write it with this frontmatter, then the content:
+      `date: <now, YYYY-MM-DDTHH:MM:SS>`, `tags:` with `jira/<project, lowercase>/<number>`, and `tickets:` with `KEY`.
+    - If `NOTE` exists, do not change its text. Add `## dev-flow <date>` at the end, then the content with each heading one level lower.
+
+    Tell the user the path of `NOTE`. Stop.

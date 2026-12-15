@@ -7,6 +7,9 @@ for f; do
   [ "$name" = "$(basename "$f" .md)" ] || err "name is '$name', file name is '$(basename "$f" .md)'"
   grep -q '^contract: 1$' "$f" || err "no 'contract: 1'"
   for s in Tracker Branch Label Base; do grep -q "^## $s\$" "$f" || err "no '## $s' section"; done
+  if grep -q '^- Draft:' "$f"; then
+    grep '^- Draft:' "$f" | grep -q -- '--draft' || err "Draft line has no --draft"
+  fi
   if grep -q '^- Create' "$f"; then
     for k in "Body format" Key; do grep -q "^- $k:" "$f" || err "has Create but no '- $k:'"; done
     sed -n 's/^- Body format: //p' "$f" | grep -qxE 'markdown|adf|text' || err "Body format is not markdown, adf, or text"

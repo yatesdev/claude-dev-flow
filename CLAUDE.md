@@ -41,7 +41,8 @@ A Claude Code plugin (`dev-flow`) made of Markdown skills and profiles. Only `te
   `Tracker` must give a key pattern, a read command, what to keep, and related keys. A new profile needs all of these.
 - Optional profile frontmatter `writing-style: ste|none` (missing means none). `ste` makes `ticket` and `feedback` run the
   STE procedure. Each profile has `contract: 1`. `ctx.sh` stops on a different number.
-  Change the number only for a change that breaks the current profiles. Other optional keys: `tabs:`, `ticket-style:`, `remote:` (default `origin`, given as `REMOTE` by `ctx.sh`), and `tickets:` (coordinator tickets root, given as `TICKETS`).
+  Change the number only for a change that breaks the current profiles. Other optional keys: `tabs:`, `ticket-style:`, `remote:` (default `origin`, given as `REMOTE` by `ctx.sh`), `tickets:` (coordinator tickets root, given as `TICKETS`), and `knowledge:` (vault folder for the coordinator note, given as `KNOWLEDGE`).
+  Optional profile lines: Host `Draft:` (must have `--draft`, `check-profile.sh` checks it) and Tracker `Link:` (ticket URL with `KEY`).
 - `start` and `pr-review` repeat the same environment check (step 1). Change both together.
 - Fixed shell work is in scripts, so the model makes fewer calls: `start.sh` and `review.sh` create the worktree and
   print `WT BRIEF SID MB`; `open.sh <MUX> start|review|coordinated` opens the workspace and tabs (`review` and `coordinated` do not take the focus). The model only decides and writes the brief.
@@ -59,6 +60,8 @@ A Claude Code plugin (`dev-flow`) made of Markdown skills and profiles. Only `te
 - Hooks are in `hooks/hooks.json`, only for rules that must not depend on the model. Each hook exits 0 with no output when it does
   not apply. `SessionStart` (`resume|clear|compact`) runs `coord-context.sh ${CLAUDE_PLUGIN_DATA}`: in a worktree whose brief
   has `Coordinator:`, it prints `Coordinator: DIR. Read DIR/PLAN.md.`, so the session keeps its coordinator after `/clear`.
+  `PreToolUse` (`Bash`) runs `guard.sh`: it denies `gh pr create` and `glab mr create` with no `--draft` in all sessions, and
+  `git push` (also `git -C WT push`) in a coordinated worktree until the ticket `PLAN.md` marks that repo `[pr]`. It reads only the command text.
 - Terminal tools are adapters: `scripts/mux-<name>.sh check|open|tab|start|focus|tabs|remove|prompt|workspace|split|notify`. `open.sh` runs `start` after
   the last `tab`. An adapter can ignore a verb. zellij makes the session at `start`, from one layout, because a background
   zellij session with no client does not add tabs. `open.sh` uses them. With `none`, it prints `RUN=` and `TAB=` lines.
