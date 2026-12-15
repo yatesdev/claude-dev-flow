@@ -96,7 +96,7 @@ A Claude Code plugin (`dev-flow`) made of Markdown skills and profiles. Only `te
 - Test the shared scripts: `sh scripts/test.sh`. Linux: run it in `debian:12-slim` (dash) and `alpine` (BusyBox). It tests the tmux adapter on a private server (`TMUX_TMPDIR`), not the herdr adapter.
 - Live coordinator test: `sh scripts/smoke-coordinator.sh all` (in herdr, after a merge to `main`, about $1). It runs real `claude -p`
   sessions against the installed plugin on throwaway repos with key `smoke-1`, checks only files, git, and herdr state, and cleans up.
-  Its repo sessions stop at the trust dialog (new repos), so it does not test them. Evals do not run on macOS: the eval sandbox breaks `/usr/bin/git`.
+  It uses the fixed sandbox `/tmp/devflow-smoke`, so the trust dialogs for its 3 repos come only on the first run. Evals do not run on macOS: the eval sandbox breaks `/usr/bin/git`.
 - `REPO_ID` comes only from `scripts/repo-id.sh <ROOT>`. Briefs and the repo dictionary use it, so a change moves both.
 - Skills get `ROOT PROFILE PROFILE_FILE REPO_ID STYLE MUX MUX_OK TABS` in one call from `scripts/ctx.sh` (run in the repo). It wraps `profile.sh` and `repo-id.sh`.
   Its arguments are `key=value`: `mux`, `tabs`, `profiles`, `data`, and `key` (select the profile by its Tracker `Key pattern:`, not by the repo path). `scripts/test.sh` puts a fake `claude` first on `PATH`. Each skill that uses it gives `profiles`.

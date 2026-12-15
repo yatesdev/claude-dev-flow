@@ -19,7 +19,10 @@ ok() { if [ "$2" = "$3" ]; then echo "PASS $1"; else echo "FAIL $1: got '$2', wa
 
 setup() {
   [ ! -e "$profile" ] || { echo "$profile exists. Run clean first." >&2; exit 1; }
-  S=$(cd "$(mktemp -d /tmp/devflow-smoke.XXXX)" && pwd -P)
+  # A fixed path: Claude Code keys folder trust on the repo path, so the trust dialogs come only on the first run.
+  [ ! -e /tmp/devflow-smoke ] || { echo "/tmp/devflow-smoke exists. Run: sh $0 clean $(cd /tmp/devflow-smoke && pwd -P)" >&2; exit 1; }
+  mkdir /tmp/devflow-smoke
+  S=$(cd /tmp/devflow-smoke && pwd -P)
   mkdir -p "$S/origins" "$S/repos" "$S/tracker" "$(dirname "$profile")"
   for r in svc-api web-ui docs-site; do
     g init -q --bare "$S/origins/$r.git"
@@ -115,7 +118,7 @@ clean() {
     rm -f "$f" "${f%.md}.pr.md" "${f%.md}.review.md"
     rmdir "$(dirname "$f")" 2>/dev/null || true
   done
-  case $S in /tmp/devflow-smoke.*|/private/tmp/devflow-smoke.*) rm -rf "$S" ;; esac
+  case $S in /tmp/devflow-smoke|/private/tmp/devflow-smoke) rm -rf "$S" ;; esac
   rm -f "$profile"
 }
 
