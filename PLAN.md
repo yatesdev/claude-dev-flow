@@ -17,11 +17,12 @@ Design: `docs/superpowers/specs/2026-12-14-coordinator-design.md`. First spine (
 
 # Slices
 <!-- [x] done, [>] current, [ ] next -->
-1. [>] Coordinator start: `orchestrator_dir`, `coordinate.sh` (git ticket folder), `/dev-flow-coordinate` hand-off to a herdr workspace, restart from `PLAN.md`
-2. [ ] Repos: questions and repo proposal at one stop, `# Decisions`, repo sessions with `## Coordination` briefs
+1. [x] Coordinator start: `orchestrator_dir`, `coordinate.sh` (git ticket folder), `/dev-flow-coordinate` hand-off to a herdr workspace, restart from `PLAN.md`
+2. [>] Repos: questions and repo proposal at one stop, `# Decisions`, repo sessions with `## Coordination` briefs
 3. [ ] Plan: `# Contracts` and `# Slices`, review in `hunk diff` beside the coordinator, go, dispatch
 4. [ ] Reports and relay: `/dev-flow-report`, `report.sh`, `inbox.md`, notifications, contract relay
 5. [ ] Draft PRs and knowledge note: Host `Draft:`, `--draft` check, `knowledge:`, Tracker `Link:`
 6. [ ] Investigation spike: tagged preferences, vault index, memories (`docs/superpowers/specs/2026-12-14-context-store-investigation.md`)
 
 # Handoff
+Slice 1 left: the coordinator only reports state. No ticket read, no questions, no repos (slice 2). The `inbox` argument does nothing (slice 4). herdr only.

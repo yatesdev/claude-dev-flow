@@ -29,6 +29,11 @@
       "title": "Your profiles folder",
       "description": "Folder with your profile files. A file with the same name as a plugin profile replaces it. If not set: ~/.config/dev-flow/profiles."
     },
+    "orchestrator_dir": {
+      "type": "directory",
+      "title": "Coordinator folder",
+      "description": "Folder for the ticket folders of /dev-flow-coordinate. Each ticket gets <folder>/<KEY>/, a git repo. If not set: ~/dev-flow."
+    },
     "backup_sync": {
       "type": "string",
       "title": "Dictionary backup sync",

@@ -136,7 +136,8 @@ cat > "$tmp/herdrbin/herdr" <<'EOF'
 #!/bin/sh
 case "$1 $2" in
   "agent list") [ -n "${FAKE_AGENTS:-}" ] && { echo "$FAKE_AGENTS"; exit 0; }; echo '{"result":{"agents":[{"agent":"claude","cwd":"/w/a","pane_id":"w1:p1"},{"agent":"codex","cwd":"/w/b","pane_id":"w2:p1"},{"agent":"claude","cwd":"/w/c","pane_id":"w3:p1"},{"agent":"claude","cwd":"/w/c","pane_id":"w3:p2"}]}}' ;;
-  "agent prompt") shift 2; printf '%s|' "$@" >> "$FAKE_LOG"; echo >> "$FAKE_LOG" ;;
+  "agent prompt"|"pane run") shift 2; printf '%s|' "$@" >> "$FAKE_LOG"; echo >> "$FAKE_LOG" ;;
+  "workspace create") echo '{"result":{"workspace":{"workspace_id":"w9"},"tab":{"tab_id":"w9:t1"},"root_pane":{"pane_id":"w9:p1"}}}' ;;
   *) echo "unexpected herdr $*" >&2; exit 1 ;;
 esac
 EOF
@@ -169,6 +170,22 @@ check install-hunk "$(PATH="$tmp/hunkbin:$PATH" sh "$here/install-hunk.sh" | sed
 check install-hunk-again "$(PATH="$tmp/hunkbin:$PATH" sh "$here/install-hunk.sh")" ""
 check install-hunk-runs "$(hp HERDR_ENV=1 sh "$tmp/xdgdata/claude-dev-flow/bin/prompt.sh" /w/b x 2>&1 || echo exit1)" "no single Claude agent in herdr with cwd /w/b
 exit1"
+
+rm -f "$tmp/herdr.log"
+check herdr-workspace "$(hp sh "$here/mux-herdr.sh" workspace /d/API-9 API-9 'claude x') $(cat "$tmp/herdr.log")" "w9 w9:p1|claude x|"
+check tmux-workspace "$(env TMUX=x sh "$here/mux-tmux.sh" workspace /d L c 2>&1 || echo exit1)" "workspace: not supported by tmux
+exit1"
+cz() { env GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t sh "$here/coordinate.sh" "$@"; }
+out=$(cz API-9 "$tmp/orch")
+check coordinate-new "$(val "$out" DIR) $(val "$out" CREATED) $(git -C "$tmp/orch/API-9" rev-list --count HEAD) $(git -C "$tmp/orch/API-9" ls-files | tr '\n' ' ')" "$tmp/orch/API-9 1 1 PLAN.md inbox.md "
+check coordinate-plan "$(grep -c '^# ' "$tmp/orch/API-9/PLAN.md") $(grep -c '^Inbox read: 0$' "$tmp/orch/API-9/PLAN.md") $(head -1 "$tmp/orch/API-9/PLAN.md")" "6 1 # Goal"
+out=$(cz API-9 "$tmp/orch")
+check coordinate-again "$(val "$out" CREATED) $(git -C "$tmp/orch/API-9" rev-list --count HEAD)" "0 1"
+check coordinate-badkey "$(cz ../x "$tmp/orch" 2>&1 || echo exit1)" "bad key: ../x
+exit1"
+check coordinate-default "$(HOME="$tmp/home" cz API-8 "\${user_config.orchestrator_dir}" | sed -n 's/^DIR=//p')" "$tmp/home/dev-flow/API-8"
+ln -s "$tmp/orch" "$tmp/orchlink"
+check coordinate-resolved "$(cz API-9 "$tmp/orchlink" | sed -n 's/^DIR=//p')" "$tmp/orch/API-9"
 
 out=$(sh "$here/start.sh" "$tmp/repo" feature/API-3-c main "$tmp/data")
 cwt=$(val "$out" WT)

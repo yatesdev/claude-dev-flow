@@ -1,0 +1,25 @@
+---
+name: dev-flow-coordinate
+description: >-
+  Coordinate one ticket across more than one repo from a ticket folder (a git repo with PLAN.md), in its own herdr workspace.
+  Use for "/dev-flow-coordinate API-1998", "coordinate API-1998", or "fetch API-1998 across repos".
+allowed-tools: Bash(sh ${CLAUDE_PLUGIN_ROOT}/scripts/*)
+---
+
+# Coordinate a ticket
+
+Do the steps in sequence. Never push, and never open a PR in this skill.
+
+1. **Context.** `sh ${CLAUDE_PLUGIN_ROOT}/scripts/ctx.sh 'mux=${user_config.mux}' 'profiles=${user_config.profiles_dir}'`.
+   Do not remove the single quotation marks. If it gives an error, show the error. Stop.
+   If `MUX` is not `herdr` or `MUX_OK` is not `1`, tell the user that the coordinator needs herdr. Stop.
+2. **Key.** `KEY` is the first argument. If there is no key, ask for it.
+3. **Folder.** `sh ${CLAUDE_PLUGIN_ROOT}/scripts/coordinate.sh KEY '${user_config.orchestrator_dir}'`. Keep `DIR` and `CREATED`.
+   If it gives an error, show the error. Stop.
+4. **Hand-off.** If `pwd -P` is not `DIR`, this session is not the coordinator:
+   `sh ${CLAUDE_PLUGIN_ROOT}/scripts/mux-herdr.sh workspace "$DIR" KEY "claude --name KEY '/dev-flow-coordinate KEY'"`.
+   Keep the workspace ID `W`. Tell the user: "The coordinator for KEY runs in herdr workspace W (`DIR`)." Stop.
+   Do not do the next steps in this session.
+5. **Coordinator.** This session is the coordinator. Read `DIR/PLAN.md`. It holds the full state of the ticket.
+   - `CREATED` is `1`, or `# Repos` is empty: tell the user that the ticket folder is ready. Stop.
+   - Else: give the `# Repos` lines and the `# Handoff` text in a maximum of 6 lines. Stop.

@@ -24,5 +24,5 @@ case $verb in
     zellij kill-session "$1"
     rm -f "$(file "$1")"
     git -C "$2" worktree remove "$2" ;;
-  prompt) echo "prompt: not supported by zellij" >&2; exit 1 ;;
+  prompt|workspace) echo "$verb: not supported by zellij" >&2; exit 1 ;;
 esac
