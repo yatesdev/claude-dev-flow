@@ -16,14 +16,18 @@ Design: `docs/superpowers/specs/2026-12-14-coordinator-design.md`. First spine (
 - Profile Host line `Draft:` must contain `--draft` (`check-profile.sh`). Default: `gh pr create --draft --title TITLE --body-file FILE --base BASE`.
 - Profile frontmatter `knowledge:` (vault folder) and Tracker line `Link:` (ticket URL with `KEY`). Both optional.
 - The coordinator never pushes or opens a PR before the user's go, and every PR is a draft.
+- Hooks in `hooks/hooks.json` hold only rules that must not depend on the model. Each hook first checks its cwd and exits 0 if the rule does not apply.
+  - `SessionStart` (sources `clear`, `compact`, `resume`): in a worktree whose brief has `## Coordination`, print `Coordinator: DIR. Read DIR/PLAN.md.`
+  - `PreToolUse` on Bash: deny (`permissionDecision: "deny"`) `gh pr create` with no `--draft`, in all sessions.
+  - `PreToolUse` on Bash: in a coordinated worktree, deny `git push` until `# Repos` marks that repo `pr`.
 
 # Slices
 <!-- [x] done, [>] current, [ ] next -->
 1. [x] Coordinator start: `orchestrator_dir`, `coordinate.sh` (git ticket folder), `/dev-flow-coordinate` hand-off to a herdr workspace, restart from `PLAN.md`
-2. [>] Repos: questions and repo proposal at one stop, `# Decisions`, repo sessions with `## Coordination` briefs
+2. [>] Repos: questions and repo proposal at one stop, `# Decisions`, repo sessions with `## Coordination` briefs, `SessionStart` hook that restores the coordination context
 3. [ ] Plan: `# Contracts` and `# Slices`, review in `hunk diff` beside the coordinator, go, dispatch
 4. [ ] Reports and relay: `/dev-flow-report`, `report.sh`, `inbox.md`, notifications, contract relay
-5. [ ] Draft PRs and knowledge note: Host `Draft:`, `--draft` check, `knowledge:`, Tracker `Link:`
+5. [ ] Draft PRs and knowledge note: Host `Draft:`, `--draft` check, `PreToolUse` guards (no non-draft PR, no push before the go), `knowledge:`, Tracker `Link:`
 6. [ ] Investigation spike: tagged preferences, vault index, memories (`docs/superpowers/specs/2026-12-14-context-store-investigation.md`)
 
 # Handoff
