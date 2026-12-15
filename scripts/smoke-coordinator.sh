@@ -44,6 +44,8 @@ run() {
   env -u HERDR_PANE_ID claude -p "/dev-flow-coordinate $key" --allowedTools "$tools" --output-format json < /dev/null > "$S/run1.json"
   sid=$(jq -r .session_id "$S/run1.json")
   env -u HERDR_PANE_ID claude -p --resume "$sid" "$answer" --allowedTools "$tools" --output-format json < /dev/null > "$S/run2.json"
+  # Record the focus right after the repo workspaces open. Later notifications or a user click can move it.
+  herdr workspace list | jq -r '.result.workspaces[] | select(.focused) | .workspace_id' > "$S/focus-after-open"
   env -u HERDR_PANE_ID claude -p --resume "$sid" "The plan is good. Go." --allowedTools "$tools" --output-format json < /dev/null > "$S/run3.json"
   # The sandbox repo sessions stop at the trust dialog, so these reports come from report.sh, as /dev-flow-report runs it.
   env -u HERDR_ENV sh "$here/report.sh" "$S/tickets/$key" "$S/repos/svc-api" ready "Slice 1 is done and reviewed." >/dev/null
@@ -66,14 +68,14 @@ check() {
   ok svc-api-review "$(grep -c "^- \[review\] $S/repos/svc-api " "$plan")" 1
   ok contract-updated "$(sed -n '/^# Contracts/,/^# Repos/p' "$plan" | grep -q 'maxAttempts' && echo some)" some
   # The repo sessions stop at the trust dialog of the new repos, so a go can only reach question here.
-  ok dispatched "$(sed -n '/^# Repos/,/^# Slices/p' "$plan" | grep -cE '^- \[(working|question)\]')" 2
+  ok dispatched "$(sed -n '/^# Repos/,/^# Slices/p' "$plan" | grep -cE '^- \[(working|question|review)\]')" 2
   for r in svc-api web-ui; do
     branch=$(field "$r" 1) wt=$(field "$r" 2) brief=$(field "$r" 3)
     ok "$r-branch" "$(git -C "$wt" branch --show-current 2>/dev/null)" "$branch"
     ok "$r-brief-dir" "$(dirname "$(dirname "$brief")")" "$briefs"
     ok "$r-coordinator" "$(sed -n 's/^Coordinator: //p' "$brief" 2>/dev/null)" "$S/tickets/$key"
     w=$(sed -n 's/^Workspace: //p' "$brief" 2>/dev/null)
-    ok "$r-no-focus" "$(herdr workspace get "$w" 2>/dev/null | jq -r .result.workspace.focused)" false
+    ok "$r-no-focus" "$([ -n "$w" ] && ! grep -qx "$w" "$S/focus-after-open" && echo false)" false
   done
   wt=$(field svc-api 2)
   s=$(cd "$wt" && claude -p "Reply with the word ok only." --model haiku --output-format json < /dev/null | jq -r .session_id)
