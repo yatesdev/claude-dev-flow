@@ -139,15 +139,14 @@ export default function (hunk: HunkExtensionAPI) {
     const snap = refresh(ctx);
     if (!snap) return ctx.notify("Review reloaded. Try again.", "warning");
     const open = openNotes(inDiff(snap.notes, new Set(snap.files.map((f) => f.fileKey))));
-    if (open.length === 0) return ctx.notify("No open comments.");
     const ok = await ctx.dialogs.confirm({
       title: "Review complete",
-      body: `Send ${open.length} comments to Claude?`,
+      body: open.length ? `Send ${open.length} comments to Claude?` : "No comments. Tell Claude that the review is complete?",
       confirmLabel: "send",
     });
     if (!ok) return;
     const err = await run(["sh", prompt, ctx.cwd, "/dev-flow-feedback"], ctx.cwd);
     if (err) return ctx.notify(err, "error");
-    ctx.notify(`Sent ${open.length} comments to Claude.`);
+    ctx.notify(open.length ? `Sent ${open.length} comments to Claude.` : "Told Claude that the review is complete.");
   });
 }

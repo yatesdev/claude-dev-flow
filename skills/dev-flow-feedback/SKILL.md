@@ -18,6 +18,8 @@ Do the steps in sequence. Do not push.
    If `MODE` is `review`, use only `hunk`. A GitHub reply on the PR of another person is public.
    No source: tell the user that there is no Hunk session (and, if `MODE` is not `review`, no GitHub PR). Stop.
 3. **Select.** `C list`. It gives JSON. Select the comments to do. Do not change code in this step.
+   If you select no comments, the user completed the review with no comments (Hunk `alt+c` sends this too). Go to step 8.
+   For `review`, step 8 adds `## Round <date and time>` with the line "Review complete, no comments.".
    - `hunk`: the list has all notes, yours and the user's. Select each user note that has no reply from you, and that is:
      - a top-level note.
      - a reply to one of your top-level findings. If it is `fix`, the work is that finding. If not, the work is an answer.

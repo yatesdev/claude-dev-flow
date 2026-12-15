@@ -46,10 +46,20 @@ The default tabs use `lazygit`, `hx`, and `hunk`. Change the `tabs` value to use
 |---|---|
 | `alt+q` | Show or hide the fix queue: each Claude finding, `[x]` if marked. Click a row to go to it. |
 | `alt+f` | Mark or unmark the Claude finding on the selected hunk for a fix. |
-| `alt+c` | Send your open comments and fix marks to Claude. |
+| `alt+c` | Send your open comments and fix marks to Claude. With none, tell Claude that the review is complete, so it writes the PR summary. |
 
 You can also reply `fix` to a Claude finding. Hunk asks for approval, then sends `/dev-flow-feedback` to the Claude session of the worktree.
-Only herdr can send it now. In kitty on macOS, set `macos_option_as_alt left`, or Hunk does not get `alt+c`.
+Only herdr can send it now. On macOS, the terminal must send Option as Alt: kitty `macos_option_as_alt left`,
+Ghostty `macos-option-as-alt = left` (Ghostty does this by default only for the U.S. keyboard layouts).
+If another tool takes an Alt key first (for example a window manager), bind the command to a different key in
+`~/.config/hunk/config.toml`:
+
+```toml
+[keybindings]
+"devflow.complete" = "alt+s"
+```
+
+The command names are `devflow.complete`, `devflow.toggleFix`, and `devflow.queue`.
 
 After each feedback round, `/dev-flow-feedback` writes a result file next to the brief:
 
