@@ -49,6 +49,11 @@ A Claude Code plugin (`dev-flow`) made of Markdown skills and profiles. Only `te
   makes `<orchestrator_dir>/<KEY>/` with `PLAN.md` and `inbox.md`, inside one git repo at `<orchestrator_dir>` (Claude Code trust on a repo root covers its folders, not a nested repo), and prints the resolved `DIR`.
   `/dev-flow-coordinate` hands off to a new Claude in that folder through the `workspace` verb, so the coordinator's cwd is
   always `DIR` and `prompt.sh` finds it. `PLAN.md` there is the full state. Only the coordinator writes it.
+  `repos.sh PROFILE_FILE [EXCLUDE]` lists the git repos (depth 2) under the profile `paths`, for the repo proposal.
+  The coordinator starts repo sessions with `dev-flow-start` steps 1 and 4 to 7, and adds `## Coordination` (`Coordinator: DIR`) to each brief.
+- Hooks are in `hooks/hooks.json`, only for rules that must not depend on the model. Each hook exits 0 with no output when it does
+  not apply. `SessionStart` (`resume|clear|compact`) runs `coord-context.sh ${CLAUDE_PLUGIN_DATA}`: in a worktree whose brief
+  has `Coordinator:`, it prints `Coordinator: DIR. Read DIR/PLAN.md.`, so the session keeps its coordinator after `/clear`.
 - Terminal tools are adapters: `scripts/mux-<name>.sh check|open|tab|start|focus|tabs|remove|prompt|workspace`. `open.sh` runs `start` after
   the last `tab`. An adapter can ignore a verb. zellij makes the session at `start`, from one layout, because a background
   zellij session with no client does not add tabs. `open.sh` uses them. With `none`, it prints `RUN=` and `TAB=` lines.

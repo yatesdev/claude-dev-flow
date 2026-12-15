@@ -197,6 +197,19 @@ check coordinate-tilde "$(HOME="$tmp/home" cz API-7 "$tilde/tk" | sed -n 's/^DIR
 ln -s "$tmp/orch" "$tmp/orchlink"
 check coordinate-resolved "$(cz API-9 "$tmp/orchlink" | sed -n 's/^DIR=//p')" "$tmp/orch/API-9"
 
+mkdir -p "$tmp/rp/a/.git" "$tmp/rp/g/b/.git" "$tmp/rp/a/.claude/worktrees/x" "$tmp/rp/tickets/.git" "$tmp/rp/d/e/f/.git"
+echo "gitdir: x" > "$tmp/rp/a/.claude/worktrees/x/.git"
+printf -- '---\nname: rp\npaths:\n  - %s/rp/**\n---\n' "$tmp" > "$tmp/rp.md"
+check repos-list "$(sh "$here/repos.sh" "$tmp/rp.md" "$tmp/rp/tickets" | tr '\n' ' ')" "$tmp/rp/a $tmp/rp/g/b "
+check repos-star "$(sh "$here/repos.sh" "$plugin/dev-personal.md")" ""
+
+g init -q "$tmp/cc"
+ccid=$(sh "$here/repo-id.sh" "$tmp/cc")
+mkdir -p "$tmp/ccdata/$ccid"
+printf '# API-9: x\nWorktree: %s\n\n## Coordination\nCoordinator: /d/API-9\n' "$tmp/cc" > "$tmp/ccdata/$ccid/x.md"
+check coord-context "$(printf '{"cwd":"%s","source":"clear"}' "$tmp/cc" | sh "$here/coord-context.sh" "$tmp/ccdata")" "Coordinator: /d/API-9. Read /d/API-9/PLAN.md."
+check coord-context-none "$(printf '{"cwd":"/","source":"clear"}' | sh "$here/coord-context.sh" "$tmp/ccdata"; echo "exit=$?")" "exit=0"
+
 out=$(sh "$here/start.sh" "$tmp/repo" feature/API-3-c main "$tmp/data")
 cwt=$(val "$out" WT)
 cbrief=$(val "$out" BRIEF)
