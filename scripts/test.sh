@@ -219,9 +219,9 @@ check tmux-notify "$(env TMUX=x sh "$here/mux-tmux.sh" notify T B 2>&1 || echo e
 exit1"
 rm -f "$tmp/herdr.log"
 d9=$tmp/orch/API-9
-out=$(hp HERDR_ENV=1 FAKE_AGENTS="{\"result\":{\"agents\":[{\"agent\":\"claude\",\"cwd\":\"$d9\",\"pane_id\":\"w5:p1\"}]}}" sh "$here/report.sh" "$d9" /r/svc ready "Slice done.
-All tests pass.")
-check report-delivered "$(val "$out" DELIVERED) $(tail -1 "$d9/inbox.md" | cut -d' ' -f2-) $(cat "$tmp/herdr.log")" "1 /r/svc ready Slice done. All tests pass. w5:p1|/dev-flow-coordinate API-9 inbox|"
+out=$(hp HERDR_ENV=1 FAKE_AGENTS="{\"result\":{\"agents\":[{\"agent\":\"claude\",\"cwd\":\"$d9\",\"pane_id\":\"w5:p1\"}]}}" sh "$here/report.sh" "$d9" "/r/my svc" ready 'Slice done.
+All tests pass. a\nb \c end')
+check report-delivered "$(val "$out" DELIVERED) $(tail -1 "$d9/inbox.md" | cut -f2- | tr '\t' '|') $(cat "$tmp/herdr.log")" '1 /r/my svc|ready|Slice done. All tests pass. a\nb \c end w5:p1|/dev-flow-coordinate API-9 inbox|'
 rm -f "$tmp/herdr.log"
 out=$(hp HERDR_ENV=1 sh "$here/report.sh" "$d9" /r/svc question "Which field?")
 check report-notify "$(val "$out" DELIVERED) $(wc -l < "$d9/inbox.md" | tr -d ' ') $(cat "$tmp/herdr.log")" "0 2 notify|API-9: question|--body|/r/svc: Which field?|--sound|request|"
@@ -261,11 +261,28 @@ check guard-nondraft-chain "$(gd 'git push -u origin b && gh pr create --title t
 check guard-draft "$(gd 'gh pr create --draft --title t --body-file f' /)" allow
 check guard-glab "$(gd 'glab mr create -t t' /)" deny
 check guard-other "$(gd 'git status' /)" allow
+check guard-commit-msg "$(gd 'git commit -m "Use gh pr create; then git push"' /)" allow
+check guard-echo-text "$(gd 'echo run gh pr create later' /)" allow
+check guard-heredoc "$(gd "$(printf 'cat > f <<EOF\ngh pr create --fill\nEOF')" /)" allow
+check guard-short-d "$(gd 'gh pr create -d --title t' /)" allow
+check guard-draft-false "$(gd 'gh pr create --draft=false --title t' /)" deny
+check guard-repo-flag "$(gd 'gh -R o/r pr create --title t' /)" deny
+check guard-draft-elsewhere "$(gd 'gh pr create --title t; echo --draft' /)" deny
+check guard-newline "$(gd "$(printf 'git status\ngh pr create --title t')" /)" deny
+check guard-ready "$(gd 'gh pr ready 5' /)" deny
+check guard-unparsable "$(gd 'echo "unclosed' /)" allow
 printf '# API-9: x\nWorktree: %s\n\n## Coordination\nCoordinator: %s\n' "$tmp/cc" "$tmp/orch/API-9" > "$XDG_DATA_HOME/claude-dev-flow/briefs/$ccid/x.md"
 awk -v l="- [working] $tmp/cc | b | $tmp/cc | x |" '{ print } $0 == "# Repos" { print l }' "$tmp/orch/API-9/PLAN.md" > "$tmp/p" && mv "$tmp/p" "$tmp/orch/API-9/PLAN.md"
 check guard-push-early "$(gd 'git push -u origin b' "$tmp/cc")" deny
 check guard-push-early-C "$(gd "git -C $tmp/cc push origin b" /)" deny
 check guard-push-free "$(gd 'git push' "$tmp/repo")" allow
+check guard-push-quoted-C "$(gd "git -C \"$tmp/cc\" push" /)" deny
+check guard-push-cd "$(gd "cd $tmp/cc && git push" /)" deny
+check guard-push-opts "$(gd 'git -c k=v --no-pager push' "$tmp/cc")" deny
+check guard-push-path "$(gd '/usr/bin/git push' "$tmp/cc")" deny
+check guard-push-subshell "$(gd '(git push)' "$tmp/cc")" deny
+check guard-pr-early "$(gd 'gh pr create --draft --title t' "$tmp/cc")" deny
+check guard-commit-in-wt "$(gd 'git commit -m "before git push"' "$tmp/cc")" allow
 sed "s|^- \[working\] $tmp/cc |- [pr] $tmp/cc |" "$tmp/orch/API-9/PLAN.md" > "$tmp/p" && mv "$tmp/p" "$tmp/orch/API-9/PLAN.md"
 check guard-push-go "$(gd 'git push -u origin b' "$tmp/cc")" allow
 

@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A Claude Code plugin (`dev-flow`) made of Markdown skills and profiles. Only `technical-writing-style` has code (Python stdlib, `sh`).
+A Claude Code plugin (`dev-flow`) made of Markdown skills and profiles. Only `technical-writing-style` and `scripts/guard.py` have Python code (stdlib only).
 
 - Validate manifests: `claude plugin validate .` (LICENSE and icon warnings apply only to directory submission).
 - Test the STE lint: `python3 -I skills/technical-writing-style/test_lint.py`. It uses its own fixture, not the STE data.
@@ -60,7 +60,9 @@ A Claude Code plugin (`dev-flow`) made of Markdown skills and profiles. Only `te
 - Hooks are in `hooks/hooks.json`, only for rules that must not depend on the model. Each hook exits 0 with no output when it does
   not apply. `SessionStart` (`resume|clear|compact`) runs `coord-context.sh ${CLAUDE_PLUGIN_DATA}`: in a worktree whose brief
   has `Coordinator:`, it prints `Coordinator: DIR. Read DIR/PLAN.md.`, so the session keeps its coordinator after `/clear`.
-  `PreToolUse` (`Bash`) runs `guard.sh`: it denies `gh pr create` and `glab mr create` with no `--draft` in all sessions, and
+  `PreToolUse` (`Bash`) runs `guard.sh`. It starts `guard.py` only when the input has `push`, `create`, or `ready` (about 10 ms
+  otherwise). `guard.py` splits the command with `shlex` (quotes, heredocs, `;`, `&&`, `cd`, `git -C`/`-c`), so text in a
+  commit message or an `echo` is not a command. With no `python3` or on an error, it allows. Rules: it denies `gh pr create` and `glab mr create` with no `--draft` in all sessions, and
   `git push` (also `git -C WT push`) in a coordinated worktree until the ticket `PLAN.md` marks that repo `[pr]`. It reads only the command text.
 - Terminal tools are adapters: `scripts/mux-<name>.sh check|open|tab|start|focus|tabs|remove|prompt|workspace|split|notify`. `open.sh` runs `start` after
   the last `tab`. An adapter can ignore a verb. zellij makes the session at `start`, from one layout, because a background

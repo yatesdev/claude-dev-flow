@@ -18,6 +18,6 @@ allowed-tools: Bash(sh ${CLAUDE_PLUGIN_ROOT}/scripts/*)
 3. **Report.** `sh ${CLAUDE_PLUGIN_ROOT}/scripts/report.sh "$DIR" "$ROOT" TYPE 'TEXT'`. Write each `'` in the text as `'\''`.
 4. **Tell the user** in one line:
    - `DELIVERED=1`: the coordinator has the report.
-   - `DELIVERED=0`: the report is in the inbox, and the coordinator did not wake. herdr showed a notification.
+   - `DELIVERED=0`: the report is in the inbox, and the coordinator did not wake. The terminal tool showed a notification if it can (herdr can).
 
    If `TYPE` is `question`, do not continue with the open point. Wait for the coordinator's answer.

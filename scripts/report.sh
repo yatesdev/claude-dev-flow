@@ -6,8 +6,8 @@ case $type in ready|question|contract|summary) ;; *) echo "type must be ready, q
 [ -f "$dir/inbox.md" ] || { echo "no inbox: $dir/inbox.md" >&2; exit 1; }
 here=$(cd "$(dirname "$0")" && pwd)
 key=$(basename "$dir")
-text=$(printf %s "$4" | tr '\n' ' ' | sed 's/  */ /g; s/ *$//')
-echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) $repo $type $text" >> "$dir/inbox.md"
+text=$(printf %s "$4" | tr '\n\t' '  ' | sed 's/  */ /g; s/ *$//')
+printf '%s\t%s\t%s\t%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$repo" "$type" "$text" >> "$dir/inbox.md"
 # The inbox line is the record. The prompt only wakes the coordinator, so a failed prompt delays the report but does not lose it.
 if sh "$here/prompt.sh" "$dir" "/dev-flow-coordinate $key inbox" >/dev/null 2>&1; then
   echo "DELIVERED=1"

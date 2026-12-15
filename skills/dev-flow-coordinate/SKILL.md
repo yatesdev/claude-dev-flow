@@ -24,16 +24,20 @@ Do the steps in sequence. Never push, and never open a PR in this skill.
    Do not do the next steps in this session.
 5. **Coordinator.** This session is the coordinator. Read `DIR/PLAN.md`. It holds the full state of the ticket.
    - If the second argument is `inbox`, a repo session reported. Do step 13. Stop.
-   - A `# Repos` line with `[planned]` and no `WT`: its session did not start. Do step 10 for those repos only, with the `BRANCH` of that line.
-   - Else, if all `# Repos` lines are `[planned]` and `# Slices` is empty: do step 11.
+   - If `DIR/inbox.md` has more lines than the `Inbox read:` number, a wake-up was lost. Do step 13 first, then the rules below.
+   - A `# Repos` line with no `WT` (`[planned]` or `[question]`): its session did not start. Do step 10 for those repos only,
+     with the `BRANCH` of that line.
+   - Else, if `# Repos` has lines and `# Slices` is empty: do step 11.
    - Else, if all `# Repos` lines are `[planned]`: the plan waits for the user (stop 11). Tell the user. Stop.
+   - Else, if a `[pr]` line has no PR URL in its 5th field, the push or the PR failed. Give the error, and do step 14 again
+     for that repo only when the user asks.
    - Else, if `# Repos` has lines, give the `# Repos` lines and the `# Handoff` text in a maximum of 6 lines. Stop.
 6. **Ticket.** Read `KEY` with the Tracker `Read:` command of `PROFILE_FILE`. Keep the summary, description, acceptance
    criteria, and related keys. Write `# Goal` in `DIR/PLAN.md`: `KEY: summary`, then the goal in one line.
 7. **Repos.** `sh ${CLAUDE_PLUGIN_ROOT}/scripts/repos.sh "$PROFILE_FILE" "$(dirname "$DIR")"`. It lists the git repos under the profile `paths`.
    - No output: ask the user for the repo paths in step 8.
    - Else: select a maximum of 5 repos that the ticket text agrees with (repo names, services, file paths).
-   - For each repo: `cd REPO && sh ${CLAUDE_PLUGIN_ROOT}/scripts/ctx.sh 'profiles=${user_config.profiles_dir}'`. Keep its `PROFILE_FILE`.
+   - For each repo: `cd REPO && sh ${CLAUDE_PLUGIN_ROOT}/scripts/ctx.sh 'profiles=${user_config.profiles_dir}'`. Keep its `PROFILE_FILE` as `REPO_PROFILE_FILE`. Do not change `PROFILE_FILE`.
      `BRANCH` = the Branch format of that profile, with `KEY`.
 8. **Stop: questions and repos.** In one message, give:
    - The proposed repos, each with its path, its profile, and `BRANCH`.
@@ -50,7 +54,7 @@ Do the steps in sequence. Never push, and never open a PR in this skill.
 10. **Repo sessions.** First `sh ${CLAUDE_PLUGIN_ROOT}/scripts/install-hunk.sh`. Tell the user each `INSTALLED=` and `NOTE=` line.
     Then, for each confirmed repo `REPO` with its `BRANCH`. Do not ask questions in this step:
     - `cd REPO && sh ${CLAUDE_PLUGIN_ROOT}/scripts/ctx.sh 'mux=${user_config.mux}' 'tabs=${user_config.tabs}' 'profiles=${user_config.profiles_dir}' "data=${CLAUDE_PLUGIN_DATA}"`.
-      Run `cd` and `ctx.sh` in the same Bash call. Keep `ROOT`, `REMOTE`, `PROFILE_FILE`, `MUX`, `TABS`, and `BRIEFS`.
+      Run `cd` and `ctx.sh` in the same Bash call. Keep `ROOT`, `REMOTE`, `MUX`, `TABS`, `BRIEFS`, and its `PROFILE_FILE` as `REPO_PROFILE_FILE`. `PROFILE_FILE` stays the key profile.
       If `ROOT` is not `REPO`, write `- [question] REPO | BRANCH | | | ROOT is ROOT` in `# Repos`, tell the user, and go to the next repo.
     - `git -C "$ROOT" fetch --quiet "$REMOTE"`. `BASE` = the Base of that profile. Do not ask for a different base.
     - `LABEL` = the Label rule of that profile on `BRANCH`.
@@ -92,7 +96,7 @@ Do the steps in sequence. Never push, and never open a PR in this skill.
     - `git -C "$DIR" commit -m "KEY: dispatch" -- PLAN.md`
     - Report in a maximum of 4 lines: each repo and its state. Tell the user about each `[question]` line. Stop.
 13. **Inbox.** `N` = the number in the `Inbox read:` line of `DIR/PLAN.md`. Read the lines of `DIR/inbox.md` after line `N`.
-    Each line is `<time> REPO TYPE TEXT`. `WT` of a repo is in its `# Repos` line. For each line, in order:
+    Each line has 4 fields with a tab between them: time, `REPO`, `TYPE`, `TEXT`. `WT` of a repo is in its `# Repos` line. For each line, in order:
     - `ready`: set the repo line to `[review]`. Tell the user to run `/dev-flow-review` in the workspace of that repo.
     - `question`: set the repo line to `[question]`, with `TEXT` in the 5th field. Ask the user the question.
       When the user answers: `sh ${CLAUDE_PLUGIN_ROOT}/scripts/prompt.sh "$WT" "KEY: answer: <answer>"`,
@@ -103,29 +107,31 @@ Do the steps in sequence. Never push, and never open a PR in this skill.
     - `summary`: tell the user that the PR summary of that repo is ready (`<brief>.pr.md`, next to its brief).
 
     For `ready` and `question`, also run `sh ${CLAUDE_PLUGIN_ROOT}/scripts/mux-herdr.sh notify "KEY: TYPE" "REPO: TEXT"`.
-    Then set the `Inbox read:` line to the number of lines in `inbox.md`.
+    Then add the number of lines that you did to `N`, and write that number in the `Inbox read:` line. Do not count lines
+    that arrived while you worked: their wake-up comes next.
     `git -C "$DIR" add PLAN.md inbox.md && git -C "$DIR" commit -m "KEY: inbox" -- PLAN.md inbox.md`. Stop.
 14. **Stop: draft PRs.** Do this step only when the user says that the reviews are complete and gives the go for draft PRs.
     Every PR is a draft. There are no exceptions. A `PreToolUse` hook denies `gh pr create` and `glab mr create` with no `--draft`.
     For each `# Repos` line that the user includes, with its `REPO`, `BRANCH`, `WT`, and `BRIEF`:
     - `PR` = `${BRIEF%.md}.pr.md`. If it does not exist, tell the user that the repo has no PR summary, and skip the repo.
       `TITLE` = its first line. Write the other lines to a temporary file `BODY`.
-    - `cd REPO && sh ${CLAUDE_PLUGIN_ROOT}/scripts/ctx.sh 'profiles=${user_config.profiles_dir}'` in one Bash call. Keep `REMOTE`, `PROFILE_FILE`.
+    - `cd REPO && sh ${CLAUDE_PLUGIN_ROOT}/scripts/ctx.sh 'profiles=${user_config.profiles_dir}'` in one Bash call. Keep `REMOTE`, and its `PROFILE_FILE` as `REPO_PROFILE_FILE`. `PROFILE_FILE` stays the key profile.
       `BASE` = the Base of that profile.
     - Set the line to `[pr]`, then `git -C "$DIR" commit -m "KEY: pr go REPO" -- PLAN.md`.
     - `git -C "$WT" push -u "$REMOTE" BRANCH`.
     - In `WT`, run the Host `Draft:` line of that profile with `TITLE`, `BODY`, `BASE`, and `BRANCH`. With no `Draft:` line:
       `gh pr create --draft --title 'TITLE' --body-file "$BODY" --base BASE --head BRANCH`. Write each `'` in `TITLE` as `'\''`.
-    - Read the PR URL from the output. Put it in the 5th field of the line.
+    - Read the PR URL from the output. Put it in the 5th field of the line. If the push or the PR fails, put the error in the 5th field, tell the user, and go to the next repo.
 
     `git -C "$DIR" commit -m "KEY: draft PRs" -- PLAN.md`. Give each repo and its PR URL. Then do step 15.
 15. **Knowledge note.** If `KNOWLEDGE` is empty, tell the user that the profile has no `knowledge:` folder. Stop.
     - `PROJECT` = the part of `KEY` before the first `-`. `NOTE` = `KNOWLEDGE/PROJECT/KEY.md`.
     - `LINK` = the Tracker `Link:` line of `PROFILE_FILE` with `KEY`, or no link if the profile has no `Link:` line.
-    - Content: `# KEY: summary`, the ticket `LINK`, one line for each PR URL, then `## Goal`, `## Contracts`, `## Slices`,
+    - Content: `# KEY: summary` (from the `# Goal` line of `PLAN.md`), the ticket `LINK`, one line for each PR URL, then `## Goal`, `## Contracts`, `## Slices`,
       and `## Decisions`, copied from `DIR/PLAN.md`.
     - If `NOTE` does not exist, write it with this frontmatter, then the content:
       `date: <now, YYYY-MM-DDTHH:MM:SS>`, `tags:` with `jira/<project, lowercase>/<number>`, and `tickets:` with `KEY`.
     - If `NOTE` exists, do not change its text. Add `## dev-flow <date>` at the end, then the content with each heading one level lower.
+      If `NOTE` already has a `## dev-flow` section with the same PR URLs, do not add it again.
 
     Tell the user the path of `NOTE`. Stop.
