@@ -96,7 +96,7 @@ adapters, and `prompt.sh`. A dependent plugin cannot call them through `${CLAUDE
 | `PLAN.md` | coordinator | `# Goal`, `# Contracts`, `# Repos`, `# Slices`, `# Decisions`, `# Handoff`. |
 | `inbox.md` | repo sessions, append only | One line for each report: time, repo, type, text. |
 
-- `# Repos`: one line for each repo: `- [state] repo | WT | brief | PR url`. States: `planned`, `working`, `review`, `question`, `done`, `pr`.
+- `# Repos`: one line for each repo: `- [state] repo | branch | WT | brief | PR url`. The branch is fixed at the stop. States: `planned`, `working`, `review`, `question`, `done`, `pr`.
 - `# Slices`: one slice for each repo, in the spine format. The slice text is what the repo session does.
 - `# Decisions`: each question and the user's answer, in order.
 - `PLAN.md` also has the line `Inbox read: N`, the last inbox line that the coordinator has read.

@@ -23,7 +23,7 @@ Do the steps in sequence. Never push, and never open a PR in this skill.
    Keep the workspace ID `W`. Tell the user: "The coordinator for KEY runs in herdr workspace W (`DIR`)." Stop.
    Do not do the next steps in this session.
 5. **Coordinator.** This session is the coordinator. Read `DIR/PLAN.md`. It holds the full state of the ticket.
-   - A `# Repos` line with `[planned]` and no `WT`: its session did not start. Do step 10 for those repos only.
+   - A `# Repos` line with `[planned]` and no `WT`: its session did not start. Do step 10 for those repos only, with the `BRANCH` of that line.
    - Else, if `# Repos` has lines, give the `# Repos` lines and the `# Handoff` text in a maximum of 6 lines. Stop.
 6. **Ticket.** Read `KEY` with the Tracker `Read:` command of `PROFILE_FILE`. Keep the summary, description, acceptance
    criteria, and related keys. Write `# Goal` in `DIR/PLAN.md`: `KEY: summary`, then the goal in one line.
@@ -40,17 +40,17 @@ Do the steps in sequence. Never push, and never open a PR in this skill.
    Never start a session in a repo that the user did not confirm.
 9. **Record.** For each repo that the user added, find its `PROFILE_FILE` and `BRANCH` as in step 7.
    In `DIR/PLAN.md`, write each question and its answer under `# Decisions`.
-   Write one line for each confirmed repo under `# Repos`: `- [planned] REPO | | |`.
+   Write one line for each confirmed repo under `# Repos`: `- [planned] REPO | BRANCH | | |`. Step 10 and a restart use this `BRANCH`.
    `git -C "$DIR" add PLAN.md && git -C "$DIR" commit -m "KEY: decisions and repos" -- .`
 10. **Repo sessions.** First `sh ${CLAUDE_PLUGIN_ROOT}/scripts/install-hunk.sh`. Tell the user each `INSTALLED=` and `NOTE=` line.
     Then, for each confirmed repo `REPO` with its `BRANCH`. Do not ask questions in this step:
     - `cd REPO && sh ${CLAUDE_PLUGIN_ROOT}/scripts/ctx.sh 'mux=${user_config.mux}' 'tabs=${user_config.tabs}' 'profiles=${user_config.profiles_dir}' "data=${CLAUDE_PLUGIN_DATA}"`.
       Run `cd` and `ctx.sh` in the same Bash call. Keep `ROOT`, `REMOTE`, `PROFILE_FILE`, `MUX`, `TABS`, and `BRIEFS`.
-      If `ROOT` is not `REPO`, write `- [question] REPO | | | ROOT is ROOT` in `# Repos`, tell the user, and go to the next repo.
+      If `ROOT` is not `REPO`, write `- [question] REPO | BRANCH | | | ROOT is ROOT` in `# Repos`, tell the user, and go to the next repo.
     - `git -C "$ROOT" fetch --quiet "$REMOTE"`. `BASE` = the Base of that profile. Do not ask for a different base.
     - `LABEL` = the Label rule of that profile on `BRANCH`.
     - `sh ${CLAUDE_PLUGIN_ROOT}/scripts/start.sh "$ROOT" BRANCH "$BASE" "$BRIEFS"`. Keep `WT`, `BRIEF`, `SID`, `SESSION_FLAG`, `MB`.
-      If it gives an error, write `- [question] REPO | | | <error>` in `# Repos`, tell the user, and go to the next repo.
+      If it gives an error, write `- [question] REPO | BRANCH | | | <error>` in `# Repos`, tell the user, and go to the next repo.
     - Write `$BRIEF` with the brief template of step 6 in `${CLAUDE_PLUGIN_ROOT}/skills/dev-flow-start/SKILL.md`
       (read that file only for the template), with the ticket from step 6 and the decisions from step 9.
       At the end of the brief, add:
@@ -62,7 +62,7 @@ Do the steps in sequence. Never push, and never open a PR in this skill.
     ```
     - `sh ${CLAUDE_PLUGIN_ROOT}/scripts/open.sh "$MUX" coordinated "$ROOT" "$WT" "$LABEL" "$MB" "$SESSION_FLAG" "$SID" "$BRIEF" 'TABS'`.
       It does not take the focus. Keep `W`. Add the line `Workspace: W` to `$BRIEF`.
-    - Change the repo line in `# Repos` to `- [planned] REPO | WT | BRIEF |`.
+    - Change the repo line in `# Repos` to `- [planned] REPO | BRANCH | WT | BRIEF |`.
 
     Then `git -C "$DIR" commit -m "KEY: repo sessions" -- PLAN.md`.
 11. **Report** in a maximum of 6 lines: each repo with its workspace and branch. The next step is the plan. Stop.

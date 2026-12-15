@@ -8,7 +8,7 @@ Design: `docs/superpowers/specs/2026-12-14-coordinator-design.md`. First spine (
   The profile comes from `ctx.sh key=KEY` (first profile whose Tracker `Key pattern:` matches). `ctx.sh` prints `TICKETS=`.
 - Ticket folder: `<root>/<KEY>/`, a folder in one git repo at `<root>`. One trust dialog covers all tickets of that root.
 - `PLAN.md` in the ticket folder: `# Goal`, `# Contracts`, `# Repos`, `# Slices`, `# Decisions`, `# Handoff`, and `Inbox read: N`. Only the coordinator writes it.
-- `# Repos` line: `- [state] repo | WT | brief | PR url`. States: `planned`, `working`, `review`, `question`, `done`, `pr`.
+- `# Repos` line: `- [state] repo | branch | WT | brief | PR url`. The branch is written at the stop and never computed again. States: `planned`, `working`, `review`, `question`, `done`, `pr`.
 - `inbox.md`: repo sessions append one line for each report: `<time> <repo> <TYPE> <text>`. Types: `ready`, `question`, `contract`, `summary`.
 - Briefs: `$BRIEFS/<REPO_ID>/<slug>.md`, with `BRIEFS=${XDG_DATA_HOME:-~/.local/share}/claude-dev-flow/briefs` from `ctx.sh`. Never under `~/.claude`.
 - `scripts/coordinate.sh KEY` prints `DIR=`. `scripts/report.sh DIR REPO TYPE TEXT` appends to the inbox, then wakes the coordinator.
@@ -34,4 +34,4 @@ Design: `docs/superpowers/specs/2026-12-14-coordinator-design.md`. First spine (
 # Handoff
 Slice 1 left: the coordinator only reports state. No ticket read, no questions, no repos (slice 2). The `inbox` argument does nothing (slice 4). herdr only.
 Slice 2 left: no plan and no dispatch (slice 3). Repo sessions wait for a go. The repo ranking uses names and ticket text only. No live test of the SessionStart hook in a real /clear.
-Smoke test 1 (2026-12-15): briefs under ~/.claude needed a permission for each write, and a restart failed on an existing worktree. Both fixed.
+Smoke test 1 (2026-12-15): briefs under ~/.claude needed a permission for each write, and a restart failed on an existing worktree. Both fixed. A restart computed a new branch name and made a second worktree. The `# Repos` line now stores the branch.
