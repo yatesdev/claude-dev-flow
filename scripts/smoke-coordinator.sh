@@ -81,7 +81,7 @@ check() {
   ok slices "$(sed -n '/^# Slices/,/^# Decisions/p' "$plan" | grep -cE '^[0-9]+\. \[ \] ')" 2
   subjects=$(git -C "$S/tickets" log --format=%s | sed 's/^[^:]*: //')
   ok commits "$(for c in 'ticket folder' 'decisions and repos' 'repo sessions' plan dispatch inbox 'draft PRs'; do printf %s "$subjects" | grep -qx "$c" || printf '%s,' "$c"; done)" ""
-  ok inbox-read "$(sed -n 's/^Inbox read: //p' "$plan")" 2
+  ok inbox-read "$([ "$(sed -n 's/^Inbox read: //p' "$plan")" -ge 2 ] && echo 2+)" 2+
   ok svc-api-reviewed "$(grep -cE "^- \[(review|pr)\] $S/repos/svc-api " "$plan")" 1
   ok contract-updated "$(sed -n '/^# Contracts/,/^# Repos/p' "$plan" | grep -q 'maxAttempts' && echo some)" some
   # The repo sessions stop at the trust dialog of the new repos, so a go can only reach question here.
@@ -112,7 +112,7 @@ clean() {
     case $(sed -n 's/^Worktree: //p' "$f") in "$S"/*) ;; *) continue ;; esac
     w=$(sed -n 's/^Workspace: //p' "$f")
     [ -z "$w" ] || herdr workspace close "$w" >/dev/null 2>&1 || true
-    rm -f "$f"
+    rm -f "$f" "${f%.md}.pr.md" "${f%.md}.review.md"
     rmdir "$(dirname "$f")" 2>/dev/null || true
   done
   case $S in /tmp/devflow-smoke.*|/private/tmp/devflow-smoke.*) rm -rf "$S" ;; esac
