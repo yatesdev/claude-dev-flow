@@ -51,11 +51,12 @@ A Claude Code plugin (`dev-flow`) made of Markdown skills and profiles. Only `te
   always `DIR` and `prompt.sh` finds it. `PLAN.md` there is the full state. Only the coordinator writes it.
   `repos.sh PROFILE_FILE [EXCLUDE]` lists the git repos (depth 2) under the profile `paths`, for the repo proposal.
   The coordinator starts each repo session with its own commands (a Read of another SKILL.md gets no substitution), `open.sh coordinated` (no focus,
-  waits for the coordinator), and a brief with `## Coordination` (`Coordinator: DIR`).
+  waits for the coordinator), and a brief with `## Coordination` (`Coordinator: DIR`). The plan (`# Contracts`, `# Slices`) stays uncommitted
+  until the go, and `split` (herdr: `$HERDR_PANE_ID`) shows it in `hunk diff` beside the coordinator. Hunk sends its own cwd (verified), so `alt+c` reaches it.
 - Hooks are in `hooks/hooks.json`, only for rules that must not depend on the model. Each hook exits 0 with no output when it does
   not apply. `SessionStart` (`resume|clear|compact`) runs `coord-context.sh ${CLAUDE_PLUGIN_DATA}`: in a worktree whose brief
   has `Coordinator:`, it prints `Coordinator: DIR. Read DIR/PLAN.md.`, so the session keeps its coordinator after `/clear`.
-- Terminal tools are adapters: `scripts/mux-<name>.sh check|open|tab|start|focus|tabs|remove|prompt|workspace`. `open.sh` runs `start` after
+- Terminal tools are adapters: `scripts/mux-<name>.sh check|open|tab|start|focus|tabs|remove|prompt|workspace|split`. `open.sh` runs `start` after
   the last `tab`. An adapter can ignore a verb. zellij makes the session at `start`, from one layout, because a background
   zellij session with no client does not add tabs. `open.sh` uses them. With `none`, it prints `RUN=` and `TAB=` lines.
   A new tool needs one adapter file and an entry in the `mux` `options` in `plugin.json`.

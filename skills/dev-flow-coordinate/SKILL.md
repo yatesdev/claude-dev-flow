@@ -24,6 +24,8 @@ Do the steps in sequence. Never push, and never open a PR in this skill.
    Do not do the next steps in this session.
 5. **Coordinator.** This session is the coordinator. Read `DIR/PLAN.md`. It holds the full state of the ticket.
    - A `# Repos` line with `[planned]` and no `WT`: its session did not start. Do step 10 for those repos only, with the `BRANCH` of that line.
+   - Else, if all `# Repos` lines are `[planned]` and `# Slices` is empty: do step 11.
+   - Else, if all `# Repos` lines are `[planned]`: the plan waits for the user (stop 11). Tell the user. Stop.
    - Else, if `# Repos` has lines, give the `# Repos` lines and the `# Handoff` text in a maximum of 6 lines. Stop.
 6. **Ticket.** Read `KEY` with the Tracker `Read:` command of `PROFILE_FILE`. Keep the summary, description, acceptance
    criteria, and related keys. Write `# Goal` in `DIR/PLAN.md`: `KEY: summary`, then the goal in one line.
@@ -65,4 +67,20 @@ Do the steps in sequence. Never push, and never open a PR in this skill.
     - Change the repo line in `# Repos` to `- [planned] REPO | BRANCH | WT | BRIEF |`.
 
     Then `git -C "$DIR" commit -m "KEY: repo sessions" -- PLAN.md`.
-11. **Report** in a maximum of 6 lines: each repo with its workspace and branch. The next step is the plan. Stop.
+11. **Stop: plan.** Write the plan in `DIR/PLAN.md`. Do not commit it yet, so that the user sees it as a diff.
+    - `# Contracts`: each interface that more than one repo uses, with its exact shape. For example a response field,
+      its name, type, and when it is present. One bullet for each contract.
+    - `# Slices`: one slice for each repo in `# Repos`, in the same order:
+      `N. [ ] REPO: <what this repo does, in one line>`, then indented lines with the files, the contracts that it
+      produces or uses, and its done condition (one test that fails if it breaks).
+    - `sh ${CLAUDE_PLUGIN_ROOT}/scripts/mux-herdr.sh split "$DIR" "hunk diff --watch -- PLAN.md"`. It opens Hunk to the right of this session.
+      If it gives an error, tell the user to run `hunk diff --watch -- PLAN.md` in `DIR`.
+    - Tell the user, in a maximum of 4 lines: the plan is ready in Hunk. Comment in Hunk and push `alt+c`, or give the go here.
+      Stop. Comments come back as `/dev-flow-feedback`, which changes `PLAN.md`. Then stop again.
+12. **Go.** Do this step only when the user gives the go for the plan.
+    - `git -C "$DIR" add PLAN.md && git -C "$DIR" commit -m "KEY: plan" -- PLAN.md`
+    - For each `# Repos` line with a `WT`:
+      `sh ${CLAUDE_PLUGIN_ROOT}/scripts/prompt.sh "$WT" "KEY: go. Read DIR/PLAN.md and do slice N (REPO)."`.
+      If it succeeds, set the line to `[working]`. If it fails, set the line to `[question]` and add the error after the last `|`.
+    - `git -C "$DIR" commit -m "KEY: dispatch" -- PLAN.md`
+    - Report in a maximum of 4 lines: each repo and its state. Tell the user about each `[question]` line. Stop.

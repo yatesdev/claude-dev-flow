@@ -40,8 +40,11 @@ setup() {
 
 run() {
   cd "$S/tickets/$key"
-  claude -p "/dev-flow-coordinate $key" --allowedTools "$tools" --output-format json < /dev/null > "$S/run1.json"
-  claude -p --resume "$(jq -r .session_id "$S/run1.json")" "$answer" --allowedTools "$tools" --output-format json < /dev/null > "$S/run2.json"
+  # No HERDR_PANE_ID, so that the plan pane does not split the pane of the session that runs this test.
+  env -u HERDR_PANE_ID claude -p "/dev-flow-coordinate $key" --allowedTools "$tools" --output-format json < /dev/null > "$S/run1.json"
+  sid=$(jq -r .session_id "$S/run1.json")
+  env -u HERDR_PANE_ID claude -p --resume "$sid" "$answer" --allowedTools "$tools" --output-format json < /dev/null > "$S/run2.json"
+  env -u HERDR_PANE_ID claude -p --resume "$sid" "The plan is good. Go." --allowedTools "$tools" --output-format json < /dev/null > "$S/run3.json"
   cd - >/dev/null
 }
 
@@ -49,10 +52,14 @@ check() {
   plan=$S/tickets/$key/PLAN.md
   ok goal "$(grep -c "^$key: " "$plan")" 1
   ok decisions "$(sed -n '/^# Decisions/,/^# Handoff/p' "$plan" | grep -q '^- ' && echo some)" some
-  ok repos "$(sed -n '/^# Repos/,/^# Slices/p' "$plan" | grep -c '^- \[planned\]')" 2
+  ok repos "$(sed -n '/^# Repos/,/^# Slices/p' "$plan" | grep -c '^- \[')" 2
   ok no-docs-site "$(grep -c 'docs-site' "$plan" || true)" 0
   ok docs-site-worktrees "$(git -C "$S/repos/docs-site" worktree list | wc -l | tr -d ' ')" 1
-  ok commits "$(git -C "$S/tickets" log --oneline | wc -l | tr -d ' ')" 3
+  ok contracts "$(sed -n '/^# Contracts/,/^# Repos/p' "$plan" | grep -q '^- ' && echo some)" some
+  ok slices "$(sed -n '/^# Slices/,/^# Decisions/p' "$plan" | grep -cE '^[0-9]+\. \[ \] ')" 2
+  ok commits "$(git -C "$S/tickets" log --format=%s | sed 's/^[^:]*: //' | tr '\n' ',')" "dispatch,plan,repo sessions,decisions and repos,ticket folder,"
+  # The repo sessions stop at the trust dialog of the new repos, so a go can only reach question here.
+  ok dispatched "$(sed -n '/^# Repos/,/^# Slices/p' "$plan" | grep -cE '^- \[(working|question)\]')" 2
   for r in svc-api web-ui; do
     branch=$(field "$r" 1) wt=$(field "$r" 2) brief=$(field "$r" 3)
     ok "$r-branch" "$(git -C "$wt" branch --show-current 2>/dev/null)" "$branch"

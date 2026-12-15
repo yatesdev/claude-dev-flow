@@ -22,6 +22,11 @@ case $verb in
     out=$(herdr workspace create --cwd "$1" --label "$2" --no-focus)
     herdr pane run "$(printf %s "$out" | jq -r .result.root_pane.pane_id)" "$3" >/dev/null
     printf %s "$out" | jq -r .result.workspace.workspace_id ;;
+  split)
+    [ -n "${HERDR_PANE_ID:-}" ] || { echo "split: no current herdr pane" >&2; exit 1; }
+    p=$(herdr pane split "$HERDR_PANE_ID" --direction right --cwd "$1" | jq -r .result.pane.pane_id)
+    herdr pane run "$p" "$2" >/dev/null
+    echo "$p" ;;
   prompt)
     p=$(herdr agent list | jq -r --arg wt "$1" '[.result.agents[]? | select(.agent == "claude" and .cwd == $wt) | .pane_id] | if length == 1 then .[0] else empty end')
     [ -n "$p" ] || { echo "no single Claude agent in herdr with cwd $1" >&2; exit 1; }

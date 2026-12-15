@@ -149,6 +149,7 @@ case "$1 $2" in
   "agent list") [ -n "${FAKE_AGENTS:-}" ] && { echo "$FAKE_AGENTS"; exit 0; }; echo '{"result":{"agents":[{"agent":"claude","cwd":"/w/a","pane_id":"w1:p1"},{"agent":"codex","cwd":"/w/b","pane_id":"w2:p1"},{"agent":"claude","cwd":"/w/c","pane_id":"w3:p1"},{"agent":"claude","cwd":"/w/c","pane_id":"w3:p2"}]}}' ;;
   "agent prompt"|"pane run") shift 2; printf '%s|' "$@" >> "$FAKE_LOG"; echo >> "$FAKE_LOG" ;;
   "workspace create") echo '{"result":{"workspace":{"workspace_id":"w9"},"tab":{"tab_id":"w9:t1"},"root_pane":{"pane_id":"w9:p1"}}}' ;;
+  "pane split") shift 2; { printf 'split|'; printf '%s|' "$@"; } >> "$FAKE_LOG"; echo >> "$FAKE_LOG"; echo '{"result":{"pane":{"pane_id":"w9:p2"}}}' ;;
   *) echo "unexpected herdr $*" >&2; exit 1 ;;
 esac
 EOF
@@ -184,6 +185,12 @@ exit1"
 
 rm -f "$tmp/herdr.log"
 check herdr-workspace "$(hp sh "$here/mux-herdr.sh" workspace /d/API-9 API-9 'claude x') $(cat "$tmp/herdr.log")" "w9 w9:p1|claude x|"
+rm -f "$tmp/herdr.log"
+check herdr-split "$(hp HERDR_PANE_ID=w9:p1 sh "$here/mux-herdr.sh" split /d/K 'hunk diff -- PLAN.md') $(cat "$tmp/herdr.log" | tr '\n' ' ')" "w9:p2 split|w9:p1|--direction|right|--cwd|/d/K| w9:p2|hunk diff -- PLAN.md| "
+check herdr-split-nopane "$(hp env -u HERDR_PANE_ID sh "$here/mux-herdr.sh" split /d/K x 2>&1 || echo exit1)" "split: no current herdr pane
+exit1"
+check tmux-split "$(env TMUX=x sh "$here/mux-tmux.sh" split /d c 2>&1 || echo exit1)" "split: not supported by tmux
+exit1"
 check tmux-workspace "$(env TMUX=x sh "$here/mux-tmux.sh" workspace /d L c 2>&1 || echo exit1)" "workspace: not supported by tmux
 exit1"
 cz() { env GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t sh "$here/coordinate.sh" "$@"; }

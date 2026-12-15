@@ -26,8 +26,8 @@ Design: `docs/superpowers/specs/2026-12-14-coordinator-design.md`. First spine (
 <!-- [x] done, [>] current, [ ] next -->
 1. [x] Coordinator start: `orchestrator_dir`, `coordinate.sh` (git ticket folder), `/dev-flow-coordinate` hand-off to a herdr workspace, restart from `PLAN.md`
 2. [x] Repos: questions and repo proposal at one stop, `# Decisions`, repo sessions with `## Coordination` briefs, `SessionStart` hook that restores the coordination context
-3. [>] Plan: `# Contracts` and `# Slices`, review in `hunk diff` beside the coordinator, go, dispatch
-4. [ ] Reports and relay: `/dev-flow-report`, `report.sh`, `inbox.md`, notifications, contract relay
+3. [x] Plan: `# Contracts` and `# Slices`, review in `hunk diff` beside the coordinator, go, dispatch
+4. [>] Reports and relay: `/dev-flow-report`, `report.sh`, `inbox.md`, notifications, contract relay
 5. [ ] Draft PRs and knowledge note: Host `Draft:`, `--draft` check, `PreToolUse` guards (no non-draft PR, no push before the go), `knowledge:`, Tracker `Link:`
 6. [ ] Investigation spike: tagged preferences, vault index, memories (`docs/superpowers/specs/2026-12-14-context-store-investigation.md`)
 
@@ -35,3 +35,4 @@ Design: `docs/superpowers/specs/2026-12-14-coordinator-design.md`. First spine (
 Slice 1 left: the coordinator only reports state. No ticket read, no questions, no repos (slice 2). The `inbox` argument does nothing (slice 4). herdr only.
 Slice 2 left: no plan and no dispatch (slice 3). Repo sessions wait for a go. The repo ranking uses names and ticket text only. No live test of the SessionStart hook in a real /clear.
 Smoke test 1 (2026-12-15): briefs under ~/.claude needed a permission for each write, and a restart failed on an existing worktree. Both fixed. A restart computed a new branch name and made a second worktree. The `# Repos` line now stores the branch.
+Slice 3 left: reports from repo sessions (slice 4). /dev-flow-feedback on PLAN.md comments not tested live. A prompt to a working repo session is not tested to queue.

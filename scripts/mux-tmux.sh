@@ -20,5 +20,5 @@ case $verb in
   remove)
     tmux kill-session -t "=$1"
     git -C "$2" worktree remove "$2" ;;
-  prompt|workspace) echo "$verb: not supported by tmux" >&2; exit 1 ;;
+  prompt|workspace|split) echo "$verb: not supported by tmux" >&2; exit 1 ;;
 esac
