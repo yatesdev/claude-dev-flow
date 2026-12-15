@@ -44,13 +44,14 @@ A Claude Code plugin (`dev-flow`) made of Markdown skills and profiles. Only `te
   Change the number only for a change that breaks the current profiles. Other optional keys: `tabs:`, `ticket-style:`, `remote:` (default `origin`, given as `REMOTE` by `ctx.sh`), and `tickets:` (coordinator tickets root, given as `TICKETS`).
 - `start` and `pr-review` repeat the same environment check (step 1). Change both together.
 - Fixed shell work is in scripts, so the model makes fewer calls: `start.sh` and `review.sh` create the worktree and
-  print `WT BRIEF SID MB`; `open.sh <MUX> start|review` opens the workspace and tabs. The model only decides and writes the brief.
+  print `WT BRIEF SID MB`; `open.sh <MUX> start|review|coordinated` opens the workspace and tabs (`review` and `coordinated` do not take the focus). The model only decides and writes the brief.
 - Coordinator (`PLAN.md` spine, design `docs/superpowers/specs/2026-12-14-coordinator-design.md`): `coordinate.sh KEY [ROOT]`
   makes `<orchestrator_dir>/<KEY>/` with `PLAN.md` and `inbox.md`, inside one git repo at `<orchestrator_dir>` (Claude Code trust on a repo root covers its folders, not a nested repo), and prints the resolved `DIR`.
   `/dev-flow-coordinate` hands off to a new Claude in that folder through the `workspace` verb, so the coordinator's cwd is
   always `DIR` and `prompt.sh` finds it. `PLAN.md` there is the full state. Only the coordinator writes it.
   `repos.sh PROFILE_FILE [EXCLUDE]` lists the git repos (depth 2) under the profile `paths`, for the repo proposal.
-  The coordinator starts repo sessions with `dev-flow-start` steps 1 and 4 to 7, and adds `## Coordination` (`Coordinator: DIR`) to each brief.
+  The coordinator starts each repo session with its own commands (a Read of another SKILL.md gets no substitution), `open.sh coordinated` (no focus,
+  waits for the coordinator), and a brief with `## Coordination` (`Coordinator: DIR`).
 - Hooks are in `hooks/hooks.json`, only for rules that must not depend on the model. Each hook exits 0 with no output when it does
   not apply. `SessionStart` (`resume|clear|compact`) runs `coord-context.sh ${CLAUDE_PLUGIN_DATA}`: in a worktree whose brief
   has `Coordinator:`, it prints `Coordinator: DIR. Read DIR/PLAN.md.`, so the session keeps its coordinator after `/clear`.

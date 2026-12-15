@@ -11,7 +11,8 @@ awk '
   case $glob in \~/*) glob=$HOME/${glob#??} ;; esac
   base=${glob%/\*\*}
   base=${base%/\*}
+  base=${base%/}
   case $base in *[*?[]*) continue ;; esac
-  [ -d "$base" ] || continue
+  base=$(cd "$base" 2>/dev/null && pwd -P) || continue
   find "$base" -maxdepth 3 -type d -name .git -prune | sed 's|/\.git$||'
-done | { if [ -n "$exclude" ]; then grep -vx -- "$exclude"; else cat; fi; } | sort -u
+done | { if [ -n "$exclude" ]; then grep -vxF -- "$exclude"; else cat; fi; } | sort -u

@@ -102,6 +102,8 @@ wt=$tmp/repo/.claude/worktrees/feature-API-1-a
 out=$(sh "$here/open.sh" none start "$tmp/repo" "$wt" L abc --session-id s b 'git=lazygit;;hunk=hunk diff {mb}')
 check open-none "$(val "$out" RUN | cut -c1-4)" 'cd "'
 check open-none-tabs "$(val "$out" TAB | tr '\n' '|')" 'git=lazygit|hunk=hunk diff abc|'
+out=$(sh "$here/open.sh" none coordinated "$tmp/repo" "$wt" L abc --session-id s b 'git=lazygit')
+check open-coordinated "$(val "$out" RUN | grep -c "Wait for the coordinator's go.")" 1
 echo "r=c" > "$tmp/data/$(sh "$here/repo-id.sh" "$tmp/repo")/tabs"
 out=$(cd "$tmp/repo" && sh "$here/ctx.sh" tabs=a=b "profiles=$up" "data=$tmp/data")
 check ctx-tabs-repo "$(val "$out" TABS)" r=c
@@ -202,6 +204,8 @@ echo "gitdir: x" > "$tmp/rp/a/.claude/worktrees/x/.git"
 printf -- '---\nname: rp\npaths:\n  - %s/rp/**\n---\n' "$tmp" > "$tmp/rp.md"
 check repos-list "$(sh "$here/repos.sh" "$tmp/rp.md" "$tmp/rp/tickets" | tr '\n' ' ')" "$tmp/rp/a $tmp/rp/g/b "
 check repos-star "$(sh "$here/repos.sh" "$plugin/dev-personal.md")" ""
+printf -- '---\nname: rp\npaths:\n  - %s/rp/\n---\n' "$tmp" > "$tmp/rp2.md"
+check repos-slash "$(sh "$here/repos.sh" "$tmp/rp2.md" "$tmp/rp/tickets" | tr '\n' ' ')" "$tmp/rp/a $tmp/rp/g/b "
 
 g init -q "$tmp/cc"
 ccid=$(sh "$here/repo-id.sh" "$tmp/cc")

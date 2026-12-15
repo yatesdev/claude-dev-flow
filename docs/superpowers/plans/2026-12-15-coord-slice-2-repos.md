@@ -11,7 +11,7 @@ flowchart LR
   T[Tracker Read] --> P[repos.sh: repos under profile paths]
   P --> Q[one stop: questions and repos]
   Q --> D[PLAN.md: Goal, Decisions, Repos]
-  D --> S[dev-flow-start steps 3-7 per repo]
+  D --> S[repo sessions, coordinated mode]
   S --> B[brief with ## Coordination]
   H[SessionStart hook] -.clear, compact, resume.-> B
 ```
@@ -24,7 +24,7 @@ flowchart LR
 - `hooks/hooks.json` → `SessionStart`, matcher `resume|clear|compact`, runs `coord-context.sh ${CLAUDE_PLUGIN_DATA}`.
 - `skills/dev-flow-coordinate/SKILL.md` → empty `# Repos`: Tracker Read, write `# Goal`.
 - `skills/dev-flow-coordinate/SKILL.md` → `repos.sh`, rank, one stop. Write `# Decisions`, `# Repos` as `planned`.
-- `skills/dev-flow-coordinate/SKILL.md` → per repo: `dev-flow-start` steps 3 to 7, brief `## Coordination`, commit.
+- `skills/dev-flow-coordinate/SKILL.md` → per repo: commands with substituted values, brief `## Coordination`, `open.sh coordinated`, commit.
 - `README.md`, `CLAUDE.md` → repo proposal, coordination hook, brief section.
 - `PLAN.md` → slice 2 `[x]`, slice 3 `[>]`, Handoff.
 
