@@ -1,7 +1,7 @@
 ---
 name: dev-flow-coordinate
 description: >-
-  Coordinate one ticket across more than one repo from a ticket folder (a git repo with PLAN.md), in its own herdr workspace.
+  Coordinate one ticket across more than one repo from a ticket folder (with PLAN.md, in one git repo for all tickets), in its own herdr workspace.
   Use for "/dev-flow-coordinate API-1998", "coordinate API-1998", or "fetch API-1998 across repos".
 allowed-tools: Bash(sh ${CLAUDE_PLUGIN_ROOT}/scripts/*)
 ---

@@ -46,7 +46,7 @@ A Claude Code plugin (`dev-flow`) made of Markdown skills and profiles. Only `te
 - Fixed shell work is in scripts, so the model makes fewer calls: `start.sh` and `review.sh` create the worktree and
   print `WT BRIEF SID MB`; `open.sh <MUX> start|review` opens the workspace and tabs. The model only decides and writes the brief.
 - Coordinator (`PLAN.md` spine, design `docs/superpowers/specs/2026-12-14-coordinator-design.md`): `coordinate.sh KEY [ROOT]`
-  makes `<orchestrator_dir>/<KEY>/` (a git repo with `PLAN.md` and `inbox.md`) and prints the resolved `DIR`.
+  makes `<orchestrator_dir>/<KEY>/` with `PLAN.md` and `inbox.md`, inside one git repo at `<orchestrator_dir>` (Claude Code trust on a repo root covers its folders, not a nested repo), and prints the resolved `DIR`.
   `/dev-flow-coordinate` hands off to a new Claude in that folder through the `workspace` verb, so the coordinator's cwd is
   always `DIR` and `prompt.sh` finds it. `PLAN.md` there is the full state. Only the coordinator writes it.
 - Terminal tools are adapters: `scripts/mux-<name>.sh check|open|tab|start|focus|tabs|remove|prompt|workspace`. `open.sh` runs `start` after

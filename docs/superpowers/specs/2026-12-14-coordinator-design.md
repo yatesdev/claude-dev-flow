@@ -78,7 +78,7 @@ adapters, and `prompt.sh`. A dependent plugin cannot call them through `${CLAUDE
 | Revision 1 | Revision 2 | Why |
 |---|---|---|
 | Four state files: `PLAN.md`, `status.md`, `decisions.md`, `inbox.md` | Two: `PLAN.md` (coordinator) and `inbox.md` (repo sessions append) | `PLAN.md` gets `# Repos` and `# Decisions` sections. One file to read for the full state. |
-| Ticket folder is a plain folder | Ticket folder is a git repo | `git log` is the history of the plan and the decisions. `hunk diff` works on it, so plan review uses the Hunk loop that exists. |
+| Ticket folder is a plain folder | One git repo at `orchestrator_dir`, one folder per ticket | `git log` is the history of the plan and the decisions. `hunk diff` works on it, so plan review uses the Hunk loop that exists. |
 | New `plan` tab with `hx` | `hunk diff` beside the coordinator | The same review as for code: comments, `alt+c`, and the coordinator's cwd is the folder, so `alt+c` reaches it. |
 | New `open.sh coordinated` mode | No new mode | The start prompt already waits for a go. The coordinator's prompt is that go. |
 | A brief per repo with a copy of the slice | The brief points to `PLAN.md` | One source of truth. A contract change needs no brief change. |
@@ -89,7 +89,7 @@ adapters, and `prompt.sh`. A dependent plugin cannot call them through `${CLAUDE
 
 ### Ticket folder
 
-`<orchestrator_dir>/<KEY>/`, a git repo. `orchestrator_dir` is a new `userConfig` item, default `~/dev-flow`.
+`<orchestrator_dir>/<KEY>/`, a folder in one git repo at `<orchestrator_dir>`. A nested repo for each ticket would need its own Claude Code trust dialog: trust on a repo root covers its folders but not a nested repo (code.claude.com/docs/en/permissions). `orchestrator_dir` is a new `userConfig` item, default `~/dev-flow`.
 
 | File | Writer | Content |
 |---|---|---|

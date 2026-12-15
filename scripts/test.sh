@@ -177,10 +177,12 @@ check tmux-workspace "$(env TMUX=x sh "$here/mux-tmux.sh" workspace /d L c 2>&1 
 exit1"
 cz() { env GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t sh "$here/coordinate.sh" "$@"; }
 out=$(cz API-9 "$tmp/orch")
-check coordinate-new "$(val "$out" DIR) $(val "$out" CREATED) $(git -C "$tmp/orch/API-9" rev-list --count HEAD) $(git -C "$tmp/orch/API-9" ls-files | tr '\n' ' ')" "$tmp/orch/API-9 1 1 PLAN.md inbox.md "
+check coordinate-new "$(val "$out" DIR) $(val "$out" CREATED) $(git -C "$tmp/orch" rev-list --count HEAD) $(git -C "$tmp/orch" ls-files | tr '\n' ' ')" "$tmp/orch/API-9 1 1 API-9/PLAN.md API-9/inbox.md "
 check coordinate-plan "$(grep -c '^# ' "$tmp/orch/API-9/PLAN.md") $(grep -c '^Inbox read: 0$' "$tmp/orch/API-9/PLAN.md") $(head -1 "$tmp/orch/API-9/PLAN.md")" "6 1 # Goal"
 out=$(cz API-9 "$tmp/orch")
-check coordinate-again "$(val "$out" CREATED) $(git -C "$tmp/orch/API-9" rev-list --count HEAD)" "0 1"
+check coordinate-again "$(val "$out" CREATED) $(git -C "$tmp/orch" rev-list --count HEAD)" "0 1"
+cz API-10 "$tmp/orch" >/dev/null
+check coordinate-one-repo "$(git -C "$tmp/orch" rev-list --count HEAD) $([ -e "$tmp/orch/API-10/.git" ] && echo nested || echo flat) $(git -C "$tmp/orch/API-10" rev-parse --show-toplevel)" "2 flat $tmp/orch"
 check coordinate-badkey "$(cz ../x "$tmp/orch" 2>&1 || echo exit1)" "bad key: ../x
 exit1"
 check coordinate-default "$(HOME="$tmp/home" cz API-8 "\${user_config.orchestrator_dir}" | sed -n 's/^DIR=//p')" "$tmp/home/dev-flow/API-8"

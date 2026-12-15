@@ -6,13 +6,14 @@ case $key in *[!A-Za-z0-9_-]*|'') echo "bad key: $key" >&2; exit 1 ;; esac
 case $root in *user_config.*|'') root=$HOME/dev-flow ;; esac
 dir=$root/$key
 created=0
-if [ ! -d "$dir/.git" ]; then
+# One repo for all tickets: Claude Code trust on the repo root covers each ticket folder, a nested repo would not.
+[ -d "$root/.git" ] || { mkdir -p "$root"; git -C "$root" init --quiet; }
+if [ ! -e "$dir/PLAN.md" ]; then
   mkdir -p "$dir"
-  git -C "$dir" init --quiet
   printf '# Goal\n%s\n\n# Contracts\n\n# Repos\n\n# Slices\n\n# Decisions\n\n# Handoff\n\nInbox read: 0\n' "$key" > "$dir/PLAN.md"
   : > "$dir/inbox.md"
-  git -C "$dir" add PLAN.md inbox.md
-  git -C "$dir" commit --quiet -m "$key: ticket folder"
+  git -C "$root" add "$key"
+  git -C "$root" commit --quiet -m "$key: ticket folder" -- "$key"
   created=1
 fi
 echo "DIR=$(cd "$dir" && pwd -P)"

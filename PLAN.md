@@ -4,7 +4,7 @@ One coordinator session runs a ticket across repos: questions, one plan, repo se
 Design: `docs/superpowers/specs/2026-12-14-coordinator-design.md`. First spine (slices 1 to 21): `docs/plans/2026-setup-spine.md`.
 
 # Contracts
-- Ticket folder: `<orchestrator_dir>/<KEY>/`, a git repo. `orchestrator_dir` is a `userConfig` item, default `~/dev-flow`.
+- Ticket folder: `<orchestrator_dir>/<KEY>/`, a folder in one git repo at `<orchestrator_dir>`. One trust dialog covers all tickets. `orchestrator_dir` is a `userConfig` item, default `~/dev-flow`.
 - `PLAN.md` in the ticket folder: `# Goal`, `# Contracts`, `# Repos`, `# Slices`, `# Decisions`, `# Handoff`, and `Inbox read: N`. Only the coordinator writes it.
 - `# Repos` line: `- [state] repo | WT | brief | PR url`. States: `planned`, `working`, `review`, `question`, `done`, `pr`.
 - `inbox.md`: repo sessions append one line for each report: `<time> <repo> <TYPE> <text>`. Types: `ready`, `question`, `contract`, `summary`.
