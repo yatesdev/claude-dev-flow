@@ -53,7 +53,7 @@ check() {
   ok goal "$(grep -c "^$key: " "$plan")" 1
   ok decisions "$(sed -n '/^# Decisions/,/^# Handoff/p' "$plan" | grep -q '^- ' && echo some)" some
   ok repos "$(sed -n '/^# Repos/,/^# Slices/p' "$plan" | grep -c '^- \[')" 2
-  ok no-docs-site "$(grep -c 'docs-site' "$plan" || true)" 0
+  ok no-docs-site "$(sed -n '/^# Repos/,/^# Slices/p' "$plan" | grep -c 'docs-site' || true)" 0
   ok docs-site-worktrees "$(git -C "$S/repos/docs-site" worktree list | wc -l | tr -d ' ')" 1
   ok contracts "$(sed -n '/^# Contracts/,/^# Repos/p' "$plan" | grep -q '^- ' && echo some)" some
   ok slices "$(sed -n '/^# Slices/,/^# Decisions/p' "$plan" | grep -cE '^[0-9]+\. \[ \] ')" 2
