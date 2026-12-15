@@ -9,8 +9,10 @@ if [ $# -eq 5 ]; then
   [ -d "$wt" ] || { echo "worktree not found: $wt" >&2; exit 1; }
 else
   wt=$root/.claude/worktrees/$slug
-  [ ! -e "$wt" ] || { echo "worktree exists: $wt" >&2; exit 1; }
-  if git -C "$root" show-ref --verify --quiet "refs/heads/$branch"; then
+  if [ -e "$wt" ]; then
+    [ "$(git -C "$wt" branch --show-current 2>/dev/null)" = "$branch" ] || { echo "worktree exists on another branch: $wt" >&2; exit 1; }
+    echo "NOTE=worktree exists, reused"
+  elif git -C "$root" show-ref --verify --quiet "refs/heads/$branch"; then
     git -C "$root" worktree add --quiet "$wt" "$branch" >&2
     echo "NOTE=branch exists, base not used"
   else

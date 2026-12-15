@@ -60,3 +60,18 @@ echo "PKG=$(for p in brew apt-get dnf pacman apk; do command -v "$p" >/dev/null 
 tickets=$(front tickets)
 case $tickets in \~/*) tickets=$HOME/${tickets#??} ;; esac
 echo "TICKETS=$tickets"
+# Briefs are outside ~/.claude, because Claude Code asks permission for each write under it.
+briefs=${XDG_DATA_HOME:-$HOME/.local/share}/claude-dev-flow/briefs
+if [ -n "$data" ] && [ -d "$data" ]; then
+  for f in "$data"/*/*.md; do
+    [ -f "$f" ] || continue
+    case $f in
+      *.pr.md|*.review.md) ;;
+      *) grep -q '^Worktree: ' "$f" || continue ;;
+    esac
+    to=$briefs/$(basename "$(dirname "$f")")
+    mkdir -p "$to"
+    [ -e "$to/$(basename "$f")" ] || mv "$f" "$to/"
+  done
+fi
+echo "BRIEFS=$briefs"

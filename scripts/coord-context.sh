@@ -1,6 +1,6 @@
 #!/bin/sh
 # SessionStart hook: it must never stop the session, so every failure exits 0 with no output.
-data=${1:-}
+data=${1:-${XDG_DATA_HOME:-$HOME/.local/share}/claude-dev-flow/briefs}
 here=$(cd "$(dirname "$0")" && pwd)
 cwd=$(jq -r '.cwd // empty' 2>/dev/null) || exit 0
 [ -n "$cwd" ] && [ -n "$data" ] || exit 0

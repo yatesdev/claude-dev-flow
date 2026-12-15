@@ -83,7 +83,10 @@ check start-brief "$brief" "$tmp/data/$(sh "$here/repo-id.sh" "$tmp/repo")/featu
 echo "Session: abc" > "$brief"
 out=$(sh "$here/start.sh" "$tmp/repo" feature/API-1-a main "$tmp/data" "$(val "$out" WT)")
 check start-resume "$(val "$out" SESSION_FLAG) $(val "$out" SID)" "--resume abc"
-check start-exists "$(sh "$here/start.sh" "$tmp/repo" feature/API-1-a main "$tmp/data" 2>&1 || true)" "worktree exists: $tmp/repo/.claude/worktrees/feature-API-1-a"
+check start-exists "$(val "$(sh "$here/start.sh" "$tmp/repo" feature/API-1-a main "$tmp/data" 2>&1)" NOTE)" "worktree exists, reused"
+mkdir -p "$tmp/repo/.claude/worktrees/feature-API-2-b"
+check start-exists-other "$(sh "$here/start.sh" "$tmp/repo" feature/API-2-b main "$tmp/data" 2>&1 || true)" "worktree exists on another branch: $tmp/repo/.claude/worktrees/feature-API-2-b"
+rmdir "$tmp/repo/.claude/worktrees/feature-API-2-b"
 
 out=$(sh "$here/review.sh" "$tmp/repo" upstream feature/x main "$tmp/data")
 check review-wt "$(val "$out" WT)" "$tmp/repo/.claude/worktrees/review-feature-x"
@@ -213,6 +216,18 @@ mkdir -p "$tmp/ccdata/$ccid"
 printf '# API-9: x\nWorktree: %s\n\n## Coordination\nCoordinator: /d/API-9\n' "$tmp/cc" > "$tmp/ccdata/$ccid/x.md"
 check coord-context "$(printf '{"cwd":"%s","source":"clear"}' "$tmp/cc" | sh "$here/coord-context.sh" "$tmp/ccdata")" "Coordinator: /d/API-9. Read /d/API-9/PLAN.md."
 check coord-context-none "$(printf '{"cwd":"/","source":"clear"}' | sh "$here/coord-context.sh" "$tmp/ccdata"; echo "exit=$?")" "exit=0"
+mkdir -p "$XDG_DATA_HOME/claude-dev-flow/briefs/$ccid"
+cp "$tmp/ccdata/$ccid/x.md" "$XDG_DATA_HOME/claude-dev-flow/briefs/$ccid/x.md"
+check coord-context-default "$(printf '{"cwd":"%s","source":"clear"}' "$tmp/cc" | sh "$here/coord-context.sh")" "Coordinator: /d/API-9. Read /d/API-9/PLAN.md."
+
+mkdir -p "$tmp/olddata/r-12345678" "$tmp/olddata/ste100"
+printf 'Worktree: /w\n' > "$tmp/olddata/r-12345678/s.md"
+echo pr > "$tmp/olddata/r-12345678/s.pr.md"
+echo keep > "$tmp/olddata/r-12345678/repo-dictionary.tsv"
+echo keep > "$tmp/olddata/ste100/notes.md"
+out=$(cd / && sh "$here/ctx.sh" "data=$tmp/olddata")
+check ctx-briefs "$(val "$out" BRIEFS)" "$XDG_DATA_HOME/claude-dev-flow/briefs"
+check ctx-briefs-moved "$(cd "$XDG_DATA_HOME/claude-dev-flow/briefs/r-12345678" && find . -type f | sort | tr '\n' ' ')$(cd "$tmp/olddata" && find . -type f | sort | tr '\n' ' ')" "./s.md ./s.pr.md ./r-12345678/repo-dictionary.tsv ./ste100/notes.md "
 
 out=$(sh "$here/start.sh" "$tmp/repo" feature/API-3-c main "$tmp/data")
 cwt=$(val "$out" WT)

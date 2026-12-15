@@ -18,7 +18,7 @@ Do the steps in sequence.
    - `MUX_OK=0`: tell the user that this session is not in `MUX`. Stop.
    - `MISSING` not empty: give the user the missing tools and one install command for `PKG` (the package manager).
      If `MISSING` has `git`, `jq`, or `MUX`, stop. A missing tab tool gives only a tab that does not start.
-   - Keep `MUX`, `TABS`, `ROOT`, `REMOTE`, `PROFILE`, `PROFILE_FILE`, `REPO_ID`. Empty `ROOT`: not a git repo. Stop.
+   - Keep `MUX`, `TABS`, `ROOT`, `REMOTE`, `PROFILE`, `PROFILE_FILE`, `REPO_ID`, `BRIEFS`. Empty `ROOT`: not a git repo. Stop.
    - Read `PROFILE_FILE`. Its Tracker, Branch, Label, and Base sections control the steps below. Give the profile in one line.
    - `sh ${CLAUDE_PLUGIN_ROOT}/scripts/install-hunk.sh`. It copies the Hunk extension and `prompt.sh` if they changed.
      If it prints `INSTALLED=` lines, tell the user: "Restart Hunk to load `alt+c`. In kitty, set `macos_option_as_alt left`."
@@ -35,7 +35,7 @@ Do the steps in sequence.
    - No match: `BASE` = `DEFAULT`. Tell the user. Do not ask.
    - Matches: ask with AskUserQuestion. Options: `DEFAULT` (Recommended), then a maximum of 3 matches, blockers first.
      Label: ticket key and link type. Description: last commit date.
-5. **Worktree.** `sh ${CLAUDE_PLUGIN_ROOT}/scripts/start.sh "$ROOT" BRANCH "$BASE" "${CLAUDE_PLUGIN_DATA}"`.
+5. **Worktree.** `sh ${CLAUDE_PLUGIN_ROOT}/scripts/start.sh "$ROOT" BRANCH "$BASE" "$BRIEFS"`.
    Keep `WT`, `BRIEF`, `BRIEF_EXISTS`, `SID`, `SESSION_FLAG`, `MB`. Tell the user each `NOTE=`.
    If it fails, show the error and stop. Do not overwrite a worktree.
 6. **Brief.** Write `$BRIEF`. If `BRIEF_EXISTS` is 1, keep it and add only new user context.

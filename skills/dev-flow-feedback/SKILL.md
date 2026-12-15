@@ -10,9 +10,9 @@ allowed-tools: Bash(sh ${CLAUDE_PLUGIN_ROOT}/scripts/*)
 `C` is `sh ${CLAUDE_PLUGIN_ROOT}/scripts/comments-SRC.sh`. Write the full command each time. Do not put it in a shell variable.
 Do the steps in sequence. Do not push.
 
-1. **Context.** `sh ${CLAUDE_PLUGIN_ROOT}/scripts/ctx.sh 'profiles=${user_config.profiles_dir}'`. Do not remove the single quotation marks.
-   If it gives an error, show the error. Stop. Keep `PROFILE`, `REPO_ID`, `STYLE`, `SHARED_TERMS`.
-   - `WT` = `git rev-parse --show-toplevel`. `BRIEF` = `grep -lx "Worktree: $WT" ${CLAUDE_PLUGIN_DATA}/$REPO_ID/*.md`.
+1. **Context.** `sh ${CLAUDE_PLUGIN_ROOT}/scripts/ctx.sh 'profiles=${user_config.profiles_dir}' "data=${CLAUDE_PLUGIN_DATA}"`. Do not remove the single quotation marks.
+   If it gives an error, show the error. Stop. Keep `PROFILE`, `REPO_ID`, `STYLE`, `SHARED_TERMS`, `BRIEFS`.
+   - `WT` = `git rev-parse --show-toplevel`. `BRIEF` = `grep -lxF "Worktree: $WT" "$BRIEFS/$REPO_ID"/*.md`.
    - `MODE`: no `BRIEF` = `none`. A `BRIEF` file name that starts with `review-` = `review` (the PR of another person). Else `own`.
 2. **Source.** `SRC` = the first source with no error from `C check`: `hunk`, then `github`.
    If `MODE` is `review`, use only `hunk`. A GitHub reply on the PR of another person is public.

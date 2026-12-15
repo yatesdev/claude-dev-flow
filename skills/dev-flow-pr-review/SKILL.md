@@ -19,7 +19,7 @@ Do not post comments, reviews, or approvals on the PR.
    - `MUX_OK=0`: tell the user that this session is not in `MUX`. Stop.
    - `MISSING` not empty: give the user the missing tools and one install command for `PKG` (the package manager).
      If `MISSING` has `git`, `jq`, or `MUX`, stop. A missing tab tool gives only a tab that does not start.
-   - Keep `MUX`, `TABS`, `ROOT`, `REMOTE`, `PROFILE`, `PROFILE_FILE`. Empty `ROOT`: not a git repo. Stop.
+   - Keep `MUX`, `TABS`, `ROOT`, `REMOTE`, `PROFILE`, `PROFILE_FILE`, `BRIEFS`. Empty `ROOT`: not a git repo. Stop.
    - Read `PROFILE_FILE`. Give the profile in one line.
    - `sh ${CLAUDE_PLUGIN_ROOT}/scripts/install-hunk.sh`. It copies the Hunk extension and `prompt.sh` if they changed.
      If it prints `INSTALLED=` lines, tell the user: "Restart Hunk to load `alt+c`. In kitty, set `macos_option_as_alt left`."
@@ -44,7 +44,7 @@ Do not post comments, reviews, or approvals on the PR.
 3. **Ticket.** If there is a `KEY`, read it with the profile Tracker command. Keep summary, description, and acceptance criteria.
 4. **Worktree.** `LABEL` = `review-` + the profile Label rule on `HEAD_REF`.
    If there is a `KEY` and that rule output does not contain it, `LABEL` = `review-KEY-` + the rule output.
-   `sh ${CLAUDE_PLUGIN_ROOT}/scripts/review.sh "$ROOT" "$REMOTE" HEAD_REF BASE_REF "${CLAUDE_PLUGIN_DATA}" N same`.
+   `sh ${CLAUDE_PLUGIN_ROOT}/scripts/review.sh "$ROOT" "$REMOTE" HEAD_REF BASE_REF "$BRIEFS" N same`.
    Fork PR: the `Fork ref:` value with `N`, not `same`. No PR: no `N same`.
    - Keep `WT`, `BRIEF`, `SID`, `MB`, `CREATED_BRANCH`. Tell the user each `NOTE=`.
    - `REUSED=1`: the worktree exists. Change the brief only if the PR changed.

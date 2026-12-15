@@ -23,7 +23,7 @@ A Claude Code plugin (`dev-flow`) made of Markdown skills and profiles. Only `te
   STE data lives in `${CLAUDE_PLUGIN_DATA}/ste100/`, built by `setup <pdf>`. Never commit it: the ASD-STE100 text is copyrighted
   and this repo is public. `test_lint.py` fixture rows are not copied from the standard.
 - Repo dictionary: `${CLAUDE_PLUGIN_DATA}/<REPO_ID>/repo-dictionary.tsv` (cols word, pos, status TN|TV|N, use_instead, note),
-  next to the briefs. Its rows override the STE dictionary. `terms.py` writes it and copies it to
+  in plugin data (not with the briefs). Its rows override the STE dictionary. `terms.py` writes it and copies it to
   `${XDG_DATA_HOME:-~/.local/share}/claude-dev-flow/repo-dictionary/<REPO_ID>.tsv`, because uninstall deletes plugin data.
   If `userConfig.backup_sync` is `chezmoi`, the skill runs `chezmoi re-add` on the copy if chezmoi manages it.
 - Profile dictionary: `${CLAUDE_PLUGIN_DATA}/profile-<name>/profile-dictionary.tsv`, same columns, backup in
@@ -100,7 +100,11 @@ A Claude Code plugin (`dev-flow`) made of Markdown skills and profiles. Only `te
 - The claude tab starts with `claude --session-id $SID --name "$LABEL"`, so the session name matches the workspace label (tmux: session name, `.` and `:` changed to `-`).
   `SID` is stored in the brief as `Session:`. It restores the session with `claude --resume` if the agents view switches the tab to another session.
   `start.sh` reuses the `SID` of an existing brief with `--resume`.
-- Briefs go to `${CLAUDE_PLUGIN_DATA}/<repo dir name>-<8-char sha1 of ROOT>/<slug>.md`, outside the repo, so they are never committed.
+- Briefs go to `$BRIEFS/<repo dir name>-<8-char sha1 of ROOT>/<slug>.md`, outside the repo, so they are never committed.
+  `ctx.sh` prints `BRIEFS=${XDG_DATA_HOME:-~/.local/share}/claude-dev-flow/briefs`. They are not in `${CLAUDE_PLUGIN_DATA}`,
+  because Claude Code asks permission for each write under `~/.claude` (a coordinator writes many briefs), also in `claude -p`.
+  With `data=`, `ctx.sh` moves old briefs and their `.pr.md` and `.review.md` files from plugin data to `BRIEFS` one time.
+  `start.sh` reuses a worktree that exists on the same branch (`NOTE=worktree exists, reused`), so a restart can run it again.
   `feedback` writes `<slug>.pr.md` (own work) or `<slug>.review.md` (`review-` brief) next to it. `cleanup.sh` removes all three.
   Skills find the brief by its `Worktree:` line, not by the folder name.
   The repo subdirectory keeps the same slug in two repos apart; the hash keeps two checkouts with the same dir name apart. A `<repo>-<slug>` prefix can collide (`a-b`+`c` = `a`+`b-c`).

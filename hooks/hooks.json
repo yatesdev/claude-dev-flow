@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/coord-context.sh\" \"${CLAUDE_PLUGIN_DATA}\""
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/scripts/coord-context.sh\""
           }
         ]
       }

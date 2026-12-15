@@ -45,11 +45,11 @@ Do the steps in sequence. Never push, and never open a PR in this skill.
 10. **Repo sessions.** First `sh ${CLAUDE_PLUGIN_ROOT}/scripts/install-hunk.sh`. Tell the user each `INSTALLED=` and `NOTE=` line.
     Then, for each confirmed repo `REPO` with its `BRANCH`. Do not ask questions in this step:
     - `cd REPO && sh ${CLAUDE_PLUGIN_ROOT}/scripts/ctx.sh 'mux=${user_config.mux}' 'tabs=${user_config.tabs}' 'profiles=${user_config.profiles_dir}' "data=${CLAUDE_PLUGIN_DATA}"`.
-      Run `cd` and `ctx.sh` in the same Bash call. Keep `ROOT`, `REMOTE`, `PROFILE_FILE`, `MUX`, and `TABS`.
+      Run `cd` and `ctx.sh` in the same Bash call. Keep `ROOT`, `REMOTE`, `PROFILE_FILE`, `MUX`, `TABS`, and `BRIEFS`.
       If `ROOT` is not `REPO`, write `- [question] REPO | | | ROOT is ROOT` in `# Repos`, tell the user, and go to the next repo.
     - `git -C "$ROOT" fetch --quiet "$REMOTE"`. `BASE` = the Base of that profile. Do not ask for a different base.
     - `LABEL` = the Label rule of that profile on `BRANCH`.
-    - `sh ${CLAUDE_PLUGIN_ROOT}/scripts/start.sh "$ROOT" BRANCH "$BASE" "${CLAUDE_PLUGIN_DATA}"`. Keep `WT`, `BRIEF`, `SID`, `SESSION_FLAG`, `MB`.
+    - `sh ${CLAUDE_PLUGIN_ROOT}/scripts/start.sh "$ROOT" BRANCH "$BASE" "$BRIEFS"`. Keep `WT`, `BRIEF`, `SID`, `SESSION_FLAG`, `MB`.
       If it gives an error, write `- [question] REPO | | | <error>` in `# Repos`, tell the user, and go to the next repo.
     - Write `$BRIEF` with the brief template of step 6 in `${CLAUDE_PLUGIN_ROOT}/skills/dev-flow-start/SKILL.md`
       (read that file only for the template), with the ticket from step 6 and the decisions from step 9.
