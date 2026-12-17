@@ -1,6 +1,6 @@
 #!/bin/sh
 here=$(cd "$(dirname "$0")" && pwd)
-mux='' tabs='' data='' profiles='' key=''
+mux='' tabs='' data='' profiles='' key='' dir=.
 for a; do
   case $a in *user_config.*) continue ;; esac
   case $a in
@@ -9,11 +9,13 @@ for a; do
     data=*) data=${a#*=} ;;
     profiles=*) profiles=${a#*=} ;;
     key=*) key=${a#*=} ;;
+    root=*) dir=${a#*=} ;;
   esac
 done
 profiles=${profiles:-${XDG_CONFIG_HOME:-$HOME/.config}/dev-flow/profiles}
 case $profiles in \~/*) profiles=$HOME/${profiles#??} ;; esac
-root=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null | sed 's|/\.git$||')
+case $dir in \~/*) dir=$HOME/${dir#??} ;; esac
+root=$(git -C "$dir" rev-parse --path-format=absolute --git-common-dir 2>/dev/null | sed 's|/\.git$||')
 set --
 while IFS= read -r d; do
   [ -d "$d" ] && set -- "$@" "$d"

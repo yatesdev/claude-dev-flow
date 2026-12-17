@@ -105,7 +105,7 @@ Paths below, other than `docs/` and `PLAN.md`, are relative to `plugins/dev-flow
   It uses the fixed sandbox `/tmp/devflow-smoke`, so the trust dialogs for its 3 repos come only on the first run. Evals do not run on macOS: the eval sandbox breaks `/usr/bin/git`.
 - `REPO_ID` comes only from `scripts/repo-id.sh <ROOT>`. Briefs and the repo dictionary use it, so a change moves both.
 - Skills get `ROOT PROFILE PROFILE_FILE REPO_ID STYLE MUX MUX_OK TABS` in one call from `scripts/ctx.sh` (run in the repo). It wraps `profile.sh` and `repo-id.sh`.
-  Its arguments are `key=value`: `mux`, `tabs`, `profiles`, `data`, and `key` (select the profile by its Tracker `Key pattern:`, not by the repo path). `scripts/test.sh` puts a fake `claude` first on `PATH`. Each skill that uses it gives `profiles`.
+  Its arguments are `key=value`: `mux`, `tabs`, `profiles`, `data`, `key` (select the profile by its Tracker `Key pattern:`, not by the repo path), and `root` (the repo, in place of the cwd; `start` and `pr-review` pass it from the request, so another session or a panel can start them). `scripts/test.sh` puts a fake `claude` first on `PATH`. Each skill that uses it gives `profiles`.
 
 ## Runtime conventions the skills depend on
 

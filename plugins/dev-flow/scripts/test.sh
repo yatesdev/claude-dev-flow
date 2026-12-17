@@ -36,6 +36,7 @@ ctx=$(cd "$here" && sh "$here/ctx.sh")
 check ctx-root "$(val "$ctx" ROOT)" "$(cd "$here" && git rev-parse --path-format=absolute --git-common-dir | sed 's|/\.git$||')"
 check ctx-style "$(val "$ctx" STYLE)" none
 check ctx-norepo "$(cd / && sh "$here/ctx.sh" | sed '/^MISSING=/,$d' | tr '\n' ' ')" "ROOT= PROFILE=dev-personal PROFILE_FILE=$plugin/dev-personal.md PROFILES_DIR=$up REPO_ID= STYLE=none SHARED_TERMS= REMOTE=origin MUX= MUX_OK=1 TABS=git=lazygit;hx=hx .;hunk=hunk diff {mb} --watch "
+check ctx-root-arg "$(val "$(cd / && sh "$here/ctx.sh" "root=$here")" ROOT)" "$(val "$ctx" ROOT)"
 check ctx-mux-unset "$(val "$(sh "$here/ctx.sh" 'mux=${user_config.mux}')" MUX)" ""
 check ctx-mux-none "$(val "$(sh "$here/ctx.sh" mux=none)" MUX_OK)" 1
 check ctx-mux-herdr-out "$(val "$(HERDR_ENV='' sh "$here/ctx.sh" mux=herdr)" MUX_OK)" 0
