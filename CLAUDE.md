@@ -84,8 +84,9 @@ Paths below, other than `docs/` and `PLAN.md`, are relative to `plugins/dev-flow
   beside the Claude pane or to a new tab (`place`). With no live session, it starts `hunk diff <MB> --watch`, so a worktree has one Hunk session.
   `start.sh` and `review.sh` store MB in `$(git rev-parse --git-path devflow-mb)`; an older worktree falls back to `origin/HEAD`.
   `back` (`agent` verb, Hunk `alt+b`) focuses the Claude pane with cwd WT.
-- `hooks/register.tsx` is a hooks module (Claude Code mod API) in `hooks.json` `modules`. In a `.claude/worktrees/*` session it draws
-  a right-aligned `AbovePrompt` row: `1: Diff` arms it, then `1` (Side by Side), `2` (Tab), or `3` (Cancel). It runs `hunk.sh`. Check it with `claude plugin validate plugins/dev-flow`.
+- `hooks/register.tsx` is a hooks module (Claude Code mod API) in `hooks.json` `modules`. In a `.claude/worktrees/*` session a `ui.key`
+  hook takes ctrl+space at the prompt and shows a right-aligned `AbovePrompt` box: `1` Side by Side, `2` Tab, `3` or Escape Cancel. It runs `hunk.sh`.
+  `ui.key` is not raised for a bound chord, so ctrl+space must stay unbound in `keybindings.json`. Check it with `claude plugin validate plugins/dev-flow`.
 - User values are `userConfig` in `plugin.json`. Skills give `'${user_config.KEY}'` to scripts in single quotation marks.
   If the user did not set a value, the text stays `${user_config.KEY}`. In double quotation marks, Bash gives an error for it.
   `ctx.sh` reads that text as no value.
