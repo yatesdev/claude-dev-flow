@@ -55,8 +55,8 @@ The default tabs use `lazygit`, `hx`, and `hunk`. Change the `tabs` value to use
 | `alt+c` | Send your open comments and fix marks to Claude. With none, tell Claude that the review is complete, so it writes the PR summary. |
 | `alt+b` | Go back to the Claude session of the worktree. |
 
-In a worktree session, press ctrl+space at the Claude prompt. A box opens at the right, above the prompt.
-Press `1` to show Hunk beside Claude, `2` to show it in a new tab, or `3` or Escape to cancel. The band uses the live Hunk session of the worktree.
+In a worktree session, press `;` in an empty Claude prompt, or `alt+;` when the prompt has text. A box opens at the right, above the prompt.
+Press `d` to show Hunk beside Claude, `t` to show it in a new tab, or `x` or Escape to cancel. The band uses the live Hunk session of the worktree.
 If there is no live session, it starts `hunk diff <merge-base> --watch`. herdr only.
 
 You can also reply `fix` to a Claude finding. Hunk asks for approval, then sends `/dev-flow-feedback` to the Claude session of the worktree.

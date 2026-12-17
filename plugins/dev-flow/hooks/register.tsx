@@ -1,9 +1,9 @@
 import type { EngineInterface, Register } from 'claude-code'
 
 const WORKTREE = /\/\.claude\/worktrees\/[^/]+$/
-const MODES = { '1': 'beside', '2': 'tab' } as const
 
 let isOpen = false
+let isDraft = false
 let close: { cancel: () => void } | undefined
 
 function show($: EngineInterface, open: boolean) {
@@ -20,15 +20,21 @@ async function hunk($: EngineInterface, mode: 'beside' | 'tab') {
 }
 
 export const register: Register = on => {
-  on('ui.key', { component: 'Prompt', key: ['space', ' '], ctrl: true }, async ($, e, next) => {
-    if (!WORKTREE.test(await $.session.cwd())) return next(e)
+  on('ui.render', { component: 'PromptHint' }, ($, e, next) => {
+    isDraft = e.props.isDraft
+    return next(e)
+  })
+
+  on('ui.key', { component: 'Prompt', key: ';' }, async ($, e, next) => {
+    if ((isDraft && !e.meta) || !WORKTREE.test(await $.session.cwd())) return next(e)
     show($, !isOpen)
     return {}
   })
 
-  on('ui.key', { component: 'Prompt', key: ['1', '2', '3', 'escape'] }, ($, e, next) => {
-    if (!isOpen) return next(e)
-    if (e.key === '1' || e.key === '2') void hunk($, MODES[e.key])
+  on('ui.key', { component: 'Prompt', key: ['d', 't', 'x', 'escape'] }, ($, e, next) => {
+    if (!isOpen || e.ctrl || e.meta) return next(e)
+    if (e.key === 'd') void hunk($, 'beside')
+    else if (e.key === 't') void hunk($, 'tab')
     else show($, false)
     return {}
   })
@@ -39,9 +45,9 @@ export const register: Register = on => {
     return (
       <Box width="100%" justifyContent="flex-end">
         <Box borderStyle="round" gap={2} paddingX={1}>
-          <Button key="beside" hotkey="1" plain label="Side by Side" onPress={() => hunk($, 'beside')} />
-          <Button key="tab" hotkey="2" plain label="Tab" onPress={() => hunk($, 'tab')} />
-          <Button key="cancel" hotkey="3" plain label="Cancel" onPress={() => show($, false)} />
+          <Button key="beside" hotkey="d" plain label="Side by Side" onPress={() => hunk($, 'beside')} />
+          <Button key="tab" hotkey="t" plain label="Tab" onPress={() => hunk($, 'tab')} />
+          <Button key="cancel" hotkey="x" plain label="Cancel" onPress={() => show($, false)} />
         </Box>
       </Box>
     )
