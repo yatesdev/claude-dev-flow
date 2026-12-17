@@ -24,12 +24,17 @@ export const register: Register = on => {
     const cwd = await $.session.cwd()
     if (!WORKTREE.test(cwd)) return next(e)
     const { Box, Button } = $.ui.resolve(e)
-    if (!armed) return <Button key="diff" hotkey="d" plain label="hunk diff" onPress={() => arm($, true)} />
     return (
-      <Box gap={2}>
-        <Button key="beside" hotkey="d" plain label="beside" onPress={() => hunk($, cwd, 'beside')} />
-        <Button key="tab" hotkey="t" plain label="new tab" onPress={() => hunk($, cwd, 'tab')} />
-        <Button key="cancel" hotkey="x" plain label="cancel" onPress={() => arm($, false)} />
+      <Box width="100%" justifyContent="flex-end" gap={2}>
+        {armed ? (
+          <>
+            <Button key="beside" hotkey="d" plain label="Side by Side" onPress={() => hunk($, cwd, 'beside')} />
+            <Button key="tab" hotkey="t" plain label="Tab" onPress={() => hunk($, cwd, 'tab')} />
+            <Button key="cancel" hotkey="x" plain label="Cancel" onPress={() => arm($, false)} />
+          </>
+        ) : (
+          <Button key="diff" hotkey="d" plain label="Diff" onPress={() => arm($, true)} />
+        )}
       </Box>
     )
   })
