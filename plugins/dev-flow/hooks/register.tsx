@@ -28,12 +28,12 @@ export const register: Register = on => {
       <Box width="100%" justifyContent="flex-end" gap={2}>
         {armed ? (
           <>
-            <Button key="beside" hotkey="d" plain label="Side by Side" onPress={() => hunk($, cwd, 'beside')} />
-            <Button key="tab" hotkey="t" plain label="Tab" onPress={() => hunk($, cwd, 'tab')} />
-            <Button key="cancel" hotkey="x" plain label="Cancel" onPress={() => arm($, false)} />
+            <Button key="beside" hotkey="1" plain label="Side by Side" onPress={() => hunk($, cwd, 'beside')} />
+            <Button key="tab" hotkey="2" plain label="Tab" onPress={() => hunk($, cwd, 'tab')} />
+            <Button key="cancel" hotkey="3" plain label="Cancel" onPress={() => arm($, false)} />
           </>
         ) : (
-          <Button key="diff" hotkey="d" plain label="Diff" onPress={() => arm($, true)} />
+          <Button key="diff" hotkey="1" plain label="Diff" onPress={() => arm($, true)} />
         )}
       </Box>
     )
