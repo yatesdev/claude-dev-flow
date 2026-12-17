@@ -25,7 +25,16 @@ case $verb in
     out=$(herdr worktree open --cwd "$root" --path "$wt" --label "$label" "$f")
     herdr tab rename "$(printf %s "$out" | jq -r .result.tab.tab_id)" claude >/dev/null
     herdr pane run "$(printf %s "$out" | jq -r .result.root_pane.pane_id)" "$cmd" >/dev/null
-    printf %s "$out" | jq -r .result.workspace.workspace_id ;;
+    w=$(printf %s "$out" | jq -r .result.workspace.workspace_id)
+    # herdr has no CLI verb to move a workspace. insert_index is the current index of the workspace to insert before.
+    i=$(herdr workspace list | jq -r --arg w "$w" '.result.workspaces as $l
+      | ($l[] | select(.workspace_id == $w)) as $n
+      | [range($l | length) | select($l[.].worktree.repo_root == $n.worktree.repo_root and $l[.].workspace_id != $w)] as $m
+      | if ($n.worktree.repo_root == null or ($m | length) == 0) then empty
+        else ([$m[] | select($l[.].worktree.is_linked_worktree and $l[.].label > $n.label)] | first) // ($m[-1] + 1) end' 2>/dev/null) || i=
+    [ -z "$i" ] || printf '{"id":"sort","method":"workspace.move","params":{"workspace_id":"%s","insert_index":%s}}\n' "$w" "$i" |
+      nc -U -w 2 "${HERDR_SOCKET_PATH:-}" >/dev/null 2>&1 || true
+    echo "$w" ;;
   tab)
     w=$1 wt=$2 label=$3 cmd=$4
     p=$(herdr tab create --workspace "$w" --cwd "$wt" --label "$label" --no-focus | jq -r .result.root_pane.pane_id)

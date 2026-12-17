@@ -361,4 +361,27 @@ if command -v zellij >/dev/null; then
   mz remove "$w" "$tmp/zwt"
   check zellij-removed "$([ -e "$tmp/zwt" ] && echo 1 || echo 0)" 0
 fi
+mkdir "$tmp/hb"
+cat > "$tmp/hb/herdr" <<'EOF'
+#!/bin/sh
+case "$1 $2" in
+  "worktree open") echo '{"result":{"workspace":{"workspace_id":"wN"},"tab":{"tab_id":"t"},"root_pane":{"pane_id":"p"}}}' ;;
+  "workspace list") cat "$FAKE_LIST" ;;
+esac
+EOF
+cat > "$tmp/hb/nc" <<'EOF'
+#!/bin/sh
+cat > "$FAKE_NC"
+EOF
+chmod +x "$tmp/hb/herdr" "$tmp/hb/nc"
+hsort() {
+  printf '%s' "$1" | jq -c '{result:{workspaces:map({workspace_id:.[0],label:.[1],worktree:(if .[2] == "" then null else {repo_root:.[2],is_linked_worktree:.[3]} end)})}}' > "$tmp/hl"
+  rm -f "$tmp/hnc"
+  w=$(PATH="$tmp/hb:$PATH" FAKE_LIST="$tmp/hl" FAKE_NC="$tmp/hnc" sh "$here/mux-herdr.sh" open r wt "$2" 0 true)
+  echo "$w $(jq -r .params.insert_index "$tmp/hnc" 2>/dev/null || echo none)"
+}
+check herdr-sort-mid "$(hsort '[["w1","a","/a",false],["w2","x","",false],["w3","a-1","/a",true],["w4","a-3","/a",true],["wN","a-2","/a",true]]' a-2)" "wN 3"
+check herdr-sort-last "$(hsort '[["w1","a","/a",false],["wN","a-9","/a",true],["w3","a-1","/a",true],["w2","x","",false]]' a-9)" "wN 3"
+check herdr-sort-primary "$(hsort '[["w1","a","/a",false],["w2","x","",false],["wN","a-1","/a",true]]' a-1)" "wN 1"
+check herdr-sort-alone "$(hsort '[["w2","x","",false],["wN","a-1","/a",true]]' a-1)" "wN none"
 echo ok
