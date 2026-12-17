@@ -1,6 +1,22 @@
 #!/bin/sh
 set -eu
 verb=${1:-}; [ $# -gt 0 ] && shift
+agent() {
+  list=$(herdr agent list)
+  p=$(printf %s "$list" | jq -r --arg wt "$1" --arg ws "${HERDR_WORKSPACE_ID:-}" '
+    [.result.agents[]? | select(.agent == "claude" and .cwd == $wt)] as $c
+    | ($c | map(select(.workspace_id == $ws))) as $s
+    | if ($c | length) == 1 then $c[0].pane_id elif ($s | length) == 1 then $s[0].pane_id else empty end')
+  if [ -z "$p" ]; then
+    printf %s "$list" | jq -r --arg wt "$1" '
+      [.result.agents[]? | select(.cwd == $wt)] as $a
+      | "found \($a | map(select(.agent == "claude")) | length) Claude agents in herdr with cwd \($wt), want 1. "
+        + if ($a | length) == 0 then "No agent has that cwd."
+          else "Agents with that cwd: " + ($a | map([.pane_id, .agent, .agent_status] | map(select(. != null)) | join(" ")) | join(", ")) + "." end' >&2
+    exit 1
+  fi
+  echo "$p"
+}
 case $verb in
   check) [ "${HERDR_ENV:-}" = 1 ] ;;
   open)
@@ -28,19 +44,30 @@ case $verb in
     herdr pane run "$p" "$2" >/dev/null
     echo "$p" ;;
   notify) herdr notification show "$1" --body "$2" --sound request >/dev/null ;;
-  prompt)
-    list=$(herdr agent list)
-    p=$(printf %s "$list" | jq -r --arg wt "$1" --arg ws "${HERDR_WORKSPACE_ID:-}" '
-      [.result.agents[]? | select(.agent == "claude" and .cwd == $wt)] as $c
-      | ($c | map(select(.workspace_id == $ws))) as $s
-      | if ($c | length) == 1 then $c[0].pane_id elif ($s | length) == 1 then $s[0].pane_id else empty end')
-    if [ -z "$p" ]; then
-      printf %s "$list" | jq -r --arg wt "$1" '
-        [.result.agents[]? | select(.cwd == $wt)] as $a
-        | "found \($a | map(select(.agent == "claude")) | length) Claude agents in herdr with cwd \($wt), want 1. "
-          + if ($a | length) == 0 then "No agent has that cwd."
-            else "Agents with that cwd: " + ($a | map([.pane_id, .agent, .agent_status] | map(select(. != null)) | join(" ")) | join(", ")) + "." end' >&2
-      exit 1
+  prompt) p=$(agent "$1"); herdr agent prompt "$p" "$2" >/dev/null ;;
+  agent) p=$(agent "$1"); herdr agent focus "$p" >/dev/null ;;
+  place)
+    wt=$1 mode=$2 pid=$3 label=$4 cmd=$5
+    c=$(agent "$wt")
+    info=$(herdr pane get "$c")
+    ws=$(printf %s "$info" | jq -r .result.pane.workspace_id)
+    ct=$(printf %s "$info" | jq -r .result.pane.tab_id)
+    h=
+    if [ -n "$pid" ]; then
+      for p in $(herdr pane list | jq -r '.result.panes[].pane_id'); do
+        if herdr pane process-info --pane "$p" | jq -e --argjson pid "$pid" '.result.process_info.foreground_processes | any(.pid == $pid)' >/dev/null; then h=$p; break; fi
+      done
     fi
-    herdr agent prompt "$p" "$2" >/dev/null ;;
+    if [ -n "$h" ] && [ "$mode" = beside ]; then
+      herdr pane move "$h" --tab "$ct" --target-pane "$c" --split right --focus >/dev/null
+    elif [ -n "$h" ]; then
+      herdr pane move "$h" --new-tab --workspace "$ws" --label "$label" --focus >/dev/null
+    else
+      if [ "$mode" = beside ]; then
+        h=$(herdr pane split "$c" --direction right --cwd "$wt" | jq -r .result.pane.pane_id)
+      else
+        h=$(herdr tab create --workspace "$ws" --cwd "$wt" --label "$label" --focus | jq -r .result.root_pane.pane_id)
+      fi
+      herdr pane run "$h" "$cmd" >/dev/null
+    fi ;;
 esac

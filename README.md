@@ -53,6 +53,11 @@ The default tabs use `lazygit`, `hx`, and `hunk`. Change the `tabs` value to use
 | `alt+q` | Show or hide the fix queue: each Claude finding, `[x]` if marked. Click a row to go to it. |
 | `alt+f` | Mark or unmark the Claude finding on the selected hunk for a fix. |
 | `alt+c` | Send your open comments and fix marks to Claude. With none, tell Claude that the review is complete, so it writes the PR summary. |
+| `alt+b` | Go back to the Claude session of the worktree. |
+
+In a worktree session, the band above the Claude prompt shows `d: hunk diff`. Press ctrl+x tab to focus the band, then `d`.
+Then press `d` to show Hunk beside Claude, or `t` to show it in a new tab. The band uses the live Hunk session of the worktree.
+If there is no live session, it starts `hunk diff <merge-base> --watch`. herdr only.
 
 You can also reply `fix` to a Claude finding. Hunk asks for approval, then sends `/dev-flow-feedback` to the Claude session of the worktree.
 Only herdr can send it now. On macOS, the terminal must send Option as Alt: kitty `macos_option_as_alt left`,

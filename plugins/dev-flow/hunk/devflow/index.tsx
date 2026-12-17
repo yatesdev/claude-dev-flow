@@ -14,7 +14,8 @@ declare const Bun: {
   };
 };
 
-const prompt = `${process.env.XDG_DATA_HOME || `${process.env.HOME}/.local/share`}/claude-dev-flow/bin/prompt.sh`;
+const bin = `${process.env.XDG_DATA_HOME || `${process.env.HOME}/.local/share`}/claude-dev-flow/bin`;
+const prompt = `${bin}/prompt.sh`;
 
 type FileRef = { path: string };
 type Store = { notes: readonly Note[]; files: ReadonlyMap<string, FileRef>; stale: boolean };
@@ -133,6 +134,11 @@ export default function (hunk: HunkExtensionAPI) {
     } finally {
       toggling = false;
     }
+  });
+
+  hunk.registerCommand({ id: "back", title: "Back to Claude", key: "alt+b" }, async (ctx) => {
+    const err = await run(["sh", `${bin}/hunk.sh`, ctx.cwd, "back"], ctx.cwd);
+    if (err) ctx.notify(err, "error");
   });
 
   hunk.registerCommand({ id: "complete", title: "Review complete", key: "alt+c" }, async (ctx) => {

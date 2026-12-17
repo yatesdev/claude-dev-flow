@@ -29,4 +29,6 @@ echo "BRIEF=$brief"
 echo "BRIEF_EXISTS=$([ -e "$brief" ] && echo 1 || echo 0)"
 echo "SID=$sid"
 echo "SESSION_FLAG=$flag"
-echo "MB=$(git -C "$wt" merge-base "$base" HEAD)"
+mb=$(git -C "$wt" merge-base "$base" HEAD)
+printf '%s\n' "$mb" > "$(git -C "$wt" rev-parse --path-format=absolute --git-path devflow-mb)"
+echo "MB=$mb"

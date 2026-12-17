@@ -151,9 +151,14 @@ cat > "$tmp/herdrbin/herdr" <<'EOF'
 #!/bin/sh
 case "$1 $2" in
   "agent list") [ -n "${FAKE_AGENTS:-}" ] && { echo "$FAKE_AGENTS"; exit 0; }; echo '{"result":{"agents":[{"agent":"claude","cwd":"/w/a","pane_id":"w1:p1"},{"agent":"codex","cwd":"/w/b","pane_id":"w2:p1"},{"agent":"claude","cwd":"/w/c","pane_id":"w3:p1","workspace_id":"w3","agent_status":"idle"},{"agent":"claude","cwd":"/w/c","pane_id":"w4:p1","workspace_id":"w4","agent_status":"working"}]}}' ;;
-  "agent prompt"|"pane run") shift 2; printf '%s|' "$@" >> "$FAKE_LOG"; echo >> "$FAKE_LOG" ;;
+  "agent prompt"|"agent focus"|"pane run") shift 2; printf '%s|' "$@" >> "$FAKE_LOG"; echo >> "$FAKE_LOG" ;;
   "workspace create") echo '{"result":{"workspace":{"workspace_id":"w9"},"tab":{"tab_id":"w9:t1"},"root_pane":{"pane_id":"w9:p1"}}}' ;;
   "pane split") shift 2; { printf 'split|'; printf '%s|' "$@"; } >> "$FAKE_LOG"; echo >> "$FAKE_LOG"; echo '{"result":{"pane":{"pane_id":"w9:p2"}}}' ;;
+  "pane get") echo '{"result":{"pane":{"workspace_id":"w1","tab_id":"w1:t1"}}}' ;;
+  "pane list") echo '{"result":{"panes":[{"pane_id":"w1:p1"},{"pane_id":"w1:p4"}]}}' ;;
+  "pane process-info") [ "$4" = w1:p4 ] && pid=77 || pid=1; echo "{\"result\":{\"process_info\":{\"foreground_processes\":[{\"pid\":$pid}]}}}" ;;
+  "pane move") shift 2; { printf 'move|'; printf '%s|' "$@"; } >> "$FAKE_LOG"; echo >> "$FAKE_LOG" ;;
+  "tab create") shift 2; { printf 'tab|'; printf '%s|' "$@"; } >> "$FAKE_LOG"; echo >> "$FAKE_LOG"; echo '{"result":{"root_pane":{"pane_id":"w1:p9"}}}' ;;
   "notification show") shift 2; { printf 'notify|'; printf '%s|' "$@"; } >> "$FAKE_LOG"; echo >> "$FAKE_LOG" ;;
   *) echo "unexpected herdr $*" >&2; exit 1 ;;
 esac
@@ -186,7 +191,7 @@ fi
 export XDG_DATA_HOME="$tmp/xdgdata"
 check install-hunk-none "$(PATH=/usr/bin:/bin sh "$here/install-hunk.sh"; ls "$tmp/xdgdata" 2>/dev/null)" "NOTE=hunk not found, the Hunk extension is not installed"
 mkdir -p "$tmp/config/hunk/extensions" && echo old > "$tmp/config/hunk/extensions/devflow.ts"
-check install-hunk "$(PATH="$tmp/hunkbin:$PATH" sh "$here/install-hunk.sh" | sed "s|$tmp|T|" | sort | tr '\n' ' ')" "INSTALLED=T/config/hunk/extensions/devflow/index.tsx INSTALLED=T/config/hunk/extensions/devflow/notes.ts INSTALLED=T/xdgdata/claude-dev-flow/bin/mux-herdr.sh INSTALLED=T/xdgdata/claude-dev-flow/bin/mux-tmux.sh INSTALLED=T/xdgdata/claude-dev-flow/bin/mux-zellij.sh INSTALLED=T/xdgdata/claude-dev-flow/bin/prompt.sh REMOVED=T/config/hunk/extensions/devflow.ts "
+check install-hunk "$(PATH="$tmp/hunkbin:$PATH" sh "$here/install-hunk.sh" | sed "s|$tmp|T|" | sort | tr '\n' ' ')" "INSTALLED=T/config/hunk/extensions/devflow/index.tsx INSTALLED=T/config/hunk/extensions/devflow/notes.ts INSTALLED=T/xdgdata/claude-dev-flow/bin/hunk.sh INSTALLED=T/xdgdata/claude-dev-flow/bin/mux-herdr.sh INSTALLED=T/xdgdata/claude-dev-flow/bin/mux-tmux.sh INSTALLED=T/xdgdata/claude-dev-flow/bin/mux-zellij.sh INSTALLED=T/xdgdata/claude-dev-flow/bin/prompt.sh REMOVED=T/config/hunk/extensions/devflow.ts "
 check install-hunk-again "$(PATH="$tmp/hunkbin:$PATH" sh "$here/install-hunk.sh")" ""
 check install-hunk-runs "$(hp HERDR_ENV=1 sh "$tmp/xdgdata/claude-dev-flow/bin/prompt.sh" /w/b x 2>&1 || echo exit1)" "found 0 Claude agents in herdr with cwd /w/b, want 1. Agents with that cwd: w2:p1 codex.
 exit1"
@@ -196,6 +201,23 @@ check herdr-workspace "$(hp sh "$here/mux-herdr.sh" workspace /d/API-9 API-9 'cl
 rm -f "$tmp/herdr.log"
 check herdr-split "$(hp HERDR_PANE_ID=w9:p1 sh "$here/mux-herdr.sh" split /d/K 'hunk diff -- PLAN.md') $(cat "$tmp/herdr.log" | tr '\n' ' ')" "w9:p2 split|w9:p1|--direction|right|--cwd|/d/K| w9:p2|hunk diff -- PLAN.md| "
 check herdr-split-nopane "$(hp env -u HERDR_PANE_ID sh "$here/mux-herdr.sh" split /d/K x 2>&1 || echo exit1)" "split: no current herdr pane
+exit1"
+rm -f "$tmp/herdr.log"
+hp sh "$here/mux-herdr.sh" place /w/a beside 77 hunk 'hunk diff m --watch'
+hp sh "$here/mux-herdr.sh" place /w/a tab 77 hunk 'hunk diff m --watch'
+check herdr-place-found "$(cat "$tmp/herdr.log")" "move|w1:p4|--tab|w1:t1|--target-pane|w1:p1|--split|right|--focus|
+move|w1:p4|--new-tab|--workspace|w1|--label|hunk|--focus|"
+rm -f "$tmp/herdr.log"
+hp sh "$here/mux-herdr.sh" place /w/a beside '' hunk 'hunk diff m --watch'
+hp sh "$here/mux-herdr.sh" place /w/a tab 5 hunk 'hunk diff m --watch'
+check herdr-place-new "$(cat "$tmp/herdr.log")" "split|w1:p1|--direction|right|--cwd|/w/a|
+w9:p2|hunk diff m --watch|
+tab|--workspace|w1|--cwd|/w/a|--label|hunk|--focus|
+w1:p9|hunk diff m --watch|"
+rm -f "$tmp/herdr.log"
+hp sh "$here/mux-herdr.sh" agent /w/a
+check herdr-agent "$(cat "$tmp/herdr.log")" "w1:p1|"
+check herdr-agent-none "$(hp sh "$here/mux-herdr.sh" agent /w/b 2>&1 || echo exit1)" "found 0 Claude agents in herdr with cwd /w/b, want 1. Agents with that cwd: w2:p1 codex.
 exit1"
 check tmux-split "$(env TMUX=x sh "$here/mux-tmux.sh" split /d c 2>&1 || echo exit1)" "split: not supported by tmux
 exit1"

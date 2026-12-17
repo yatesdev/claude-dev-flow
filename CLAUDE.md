@@ -70,7 +70,7 @@ Paths below, other than `docs/` and `PLAN.md`, are relative to `plugins/dev-flow
   otherwise). `guard.py` splits the command with `shlex` (quotes, heredocs, `;`, `&&`, `cd`, `git -C`/`-c`), so text in a
   commit message or an `echo` is not a command. With no `python3` or on an error, it allows. Rules: it denies `gh pr create` and `glab mr create` with no `--draft` in all sessions, and
   `git push` (also `git -C WT push`) in a coordinated worktree until the ticket `PLAN.md` marks that repo `[pr]`. It reads only the command text.
-- Terminal tools are adapters: `scripts/mux-<name>.sh check|open|tab|start|focus|tabs|remove|prompt|workspace|split|notify`. `open.sh` runs `start` after
+- Terminal tools are adapters: `scripts/mux-<name>.sh check|open|tab|start|focus|tabs|remove|prompt|agent|place|workspace|split|notify`. `open.sh` runs `start` after
   the last `tab`. An adapter can ignore a verb. zellij makes the session at `start`, from one layout, because a background
   zellij session with no client does not add tabs. `open.sh` uses them. With `none`, it prints `RUN=` and `TAB=` lines.
   A new tool needs one adapter file and an entry in the `mux` `options` in `plugin.json`.
@@ -80,6 +80,12 @@ Paths below, other than `docs/` and `PLAN.md`, are relative to `plugins/dev-flow
   because the plugin cache path changes with each version. Type-check `devflow/` against the `hunkdiff` npm types with `tsc`.
   `hunk/devflow/notes.ts` has the open-note rules (tested by `notes.test.ts` with node 23+). A CLI note always has source `agent`,
   so an `alt+f` fix mark is a reply with the author `fix`. Hunk serves `react`, so do not add it as a dependency.
+- `scripts/hunk.sh WT beside|tab|back` moves the live Hunk session of WT (`hunk session list` pid, then the herdr pane with that foreground pid)
+  beside the Claude pane or to a new tab (`place`). With no live session, it starts `hunk diff <MB> --watch`, so a worktree has one Hunk session.
+  `start.sh` and `review.sh` store MB in `$(git rev-parse --git-path devflow-mb)`; an older worktree falls back to `origin/HEAD`.
+  `back` (`agent` verb, Hunk `alt+b`) focuses the Claude pane with cwd WT.
+- `hooks/register.tsx` is a hooks module (Claude Code mod API) in `hooks.json` `modules`. In a `.claude/worktrees/*` session it draws
+  an `AbovePrompt` row: `d` arms it, then `d` (beside), `t` (tab), or `x`. It runs `hunk.sh`. Check it with `claude plugin validate plugins/dev-flow`.
 - User values are `userConfig` in `plugin.json`. Skills give `'${user_config.KEY}'` to scripts in single quotation marks.
   If the user did not set a value, the text stays `${user_config.KEY}`. In double quotation marks, Bash gives an error for it.
   `ctx.sh` reads that text as no value.

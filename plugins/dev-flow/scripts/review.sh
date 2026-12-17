@@ -27,4 +27,6 @@ echo "SLUG=$slug"
 echo "WT=$wt"
 echo "BRIEF=$brief"
 echo "SID=$( (uuidgen 2>/dev/null || cat /proc/sys/kernel/random/uuid) | tr '[:upper:]' '[:lower:]')"
-echo "MB=$(git -C "$wt" merge-base "$remote/$base" HEAD)"
+mb=$(git -C "$wt" merge-base "$remote/$base" HEAD)
+printf '%s\n' "$mb" > "$(git -C "$wt" rev-parse --path-format=absolute --git-path devflow-mb)"
+echo "MB=$mb"

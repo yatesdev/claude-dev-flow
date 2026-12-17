@@ -1,0 +1,36 @@
+import type { EngineInterface, Register } from 'claude-code'
+
+const WORKTREE = /\/\.claude\/worktrees\/[^/]+$/
+
+let armed = false
+let disarm: { cancel: () => void } | undefined
+
+function arm($: EngineInterface, isArmed: boolean) {
+  armed = isArmed
+  disarm?.cancel()
+  disarm = isArmed ? $.clock.after(5000, () => arm($, false)) : undefined
+  $.ui.invalidate('ui.render')
+}
+
+async function hunk($: EngineInterface, cwd: string, mode: 'beside' | 'tab') {
+  arm($, false)
+  const ran = await $.process.run(['sh', `${$.plugin.root}/scripts/hunk.sh`, cwd, mode])
+  if (ran.exitCode !== 0) $.ui.toast(ran.stderr.trim() || `hunk.sh exited ${ran.exitCode}`)
+}
+
+export const register: Register = on => {
+  on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
+    if (e.props.hasSurvey) return next(e)
+    const cwd = await $.session.cwd()
+    if (!WORKTREE.test(cwd)) return next(e)
+    const { Box, Button } = $.ui.resolve(e)
+    if (!armed) return <Button key="diff" hotkey="d" plain label="hunk diff" onPress={() => arm($, true)} />
+    return (
+      <Box gap={2}>
+        <Button key="beside" hotkey="d" plain label="beside" onPress={() => hunk($, cwd, 'beside')} />
+        <Button key="tab" hotkey="t" plain label="new tab" onPress={() => hunk($, cwd, 'tab')} />
+        <Button key="cancel" hotkey="x" plain label="cancel" onPress={() => arm($, false)} />
+      </Box>
+    )
+  })
+}
