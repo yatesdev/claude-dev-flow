@@ -4,11 +4,17 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A Claude Code plugin (`dev-flow`) made of Markdown skills and profiles. Only `technical-writing-style` and `scripts/guard.py` have Python code (stdlib only).
+A Claude Code plugin marketplace (`dev-flow`, `.claude-plugin/marketplace.json`) with one folder for each plugin in `plugins/`:
 
-- Validate manifests: `claude plugin validate .` (LICENSE and icon warnings apply only to directory submission).
+- `plugins/dev-flow/`: Markdown skills and profiles. Only `technical-writing-style` and `scripts/guard.py` have Python code (stdlib only).
+
+A plugin cannot read files of another plugin, because Claude Code installs each plugin to its own cache folder (`installPath` in `~/.claude/plugins/installed_plugins.json`).
+Each plugin has its own `version`. Increase it in the `plugin.json` of the plugin that changed.
+Paths below, other than `docs/` and `PLAN.md`, are relative to `plugins/dev-flow/`. Run the commands from that folder.
+
+- Validate manifests: `claude plugin validate .` at the repo root (marketplace) and in each plugin folder (LICENSE and icon warnings apply only to directory submission).
 - Test the STE lint: `python3 -I skills/technical-writing-style/test_lint.py`. It uses its own fixture, not the STE data.
-- The plugin is installed from this local path, so edits load in place. Apply them with `/reload-plugins` or a new session.
+- The marketplace is installed from this local path, so edits load in place. Apply them with `/reload-plugins` or a new session.
 
 ## Architecture
 

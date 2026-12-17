@@ -1,6 +1,12 @@
 # dev-flow
 
-Claude Code plugin for a ticket workflow in git worktrees. macOS and Linux.
+Claude Code plugin marketplace for a ticket workflow in git worktrees. macOS and Linux.
+
+| Plugin | Folder | Use |
+|---|---|---|
+| `dev-flow` | `plugins/dev-flow/` | Ticket worktrees, review, feedback, and tickets, with per-context profiles |
+
+Skills of `dev-flow`:
 
 | Skill | Use |
 |---|---|
@@ -39,7 +45,7 @@ The default tabs use `lazygit`, `hx`, and `hunk`. Change the `tabs` value to use
 
 ### Review hand-off in Hunk
 
-`/dev-flow-start` and `/dev-flow-pr-review` copy `hunk/devflow/` to `~/.config/hunk/extensions/devflow/` and `prompt.sh` to
+`/dev-flow-start` and `/dev-flow-pr-review` copy `plugins/dev-flow/hunk/devflow/` to `~/.config/hunk/extensions/devflow/` and `prompt.sh` to
 `~/.local/share/claude-dev-flow/bin/`. After `/dev-flow-review`, comment in Hunk.
 
 | Key | Action |
@@ -85,14 +91,14 @@ The sequence is repo, then profile, then the `tabs` option.
 
 A profile gives the rules for a group of repos: tracker, branch format, label, base, and optional review steps.
 A repo uses the first profile whose `paths` agree with its root, else `dev-personal` (GitHub issues).
-Run `/dev-flow-profile` to make one, or put your profiles in `~/.config/dev-flow/profiles/`. `examples/profiles/dev-jira.md` is a Jira example.
-A team can give profiles, ticket style guides, and dictionaries in a profile pack plugin. See `examples/profile-pack/`.
+Run `/dev-flow-profile` to make one, or put your profiles in `~/.config/dev-flow/profiles/`. `plugins/dev-flow/examples/profiles/dev-jira.md` is a Jira example.
+A team can give profiles, ticket style guides, and dictionaries in a profile pack plugin. See `plugins/dev-flow/examples/profile-pack/`.
 
-`dev-flow-ticket` uses the style guide that the profile gives with `ticket-style:`, else `skills/dev-flow-ticket/style-guide.md`.
-To make a guide from your tickets, do the steps in `skills/dev-flow-ticket/build-style-guide.md`.
+`dev-flow-ticket` uses the style guide that the profile gives with `ticket-style:`, else `plugins/dev-flow/skills/dev-flow-ticket/style-guide.md`.
+To make a guide from your tickets, do the steps in `plugins/dev-flow/skills/dev-flow-ticket/build-style-guide.md`.
 
 The profile Tracker lines give the tracker commands: `Read:`, `Create:`, `Body format:`, `Payload:`, `Key:`, `Update:`, `Search:`.
-A line can give a command (`acli`, `gh`, a different CLI) or an MCP tool. `dev-personal` uses GitHub issues. `examples/profiles/dev-jira.md` uses `acli`.
+A line can give a command (`acli`, `gh`, a different CLI) or an MCP tool. `dev-personal` uses GitHub issues. `plugins/dev-flow/examples/profiles/dev-jira.md` uses `acli`.
 
 ## Change the plugin
 
@@ -103,8 +109,8 @@ claude plugin install dev-flow@dev-flow --config mux=tmux
 ```
 
 Installed from a local path, the plugin loads in place: changes apply at the next session or `/reload-plugins`.
-Tests: `sh scripts/test.sh`, `python3 -I skills/technical-writing-style/test_lint.py`, and
-`shellcheck -s sh scripts/*.sh skills/technical-writing-style/build/build.sh`.
+Tests: `sh plugins/dev-flow/scripts/test.sh`, `python3 -I plugins/dev-flow/skills/technical-writing-style/test_lint.py`, and
+`shellcheck -s sh plugins/dev-flow/scripts/*.sh plugins/dev-flow/skills/technical-writing-style/build/build.sh`.
 
 ## STE data (one time)
 

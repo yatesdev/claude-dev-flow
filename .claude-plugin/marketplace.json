@@ -9,7 +9,7 @@
     {
       "name": "dev-flow",
       "description": "Ticket workspaces, review workspaces, and review feedback, with per-context profiles.",
-      "source": "./",
+      "source": "./plugins/dev-flow",
       "category": "productivity"
     }
   ]
