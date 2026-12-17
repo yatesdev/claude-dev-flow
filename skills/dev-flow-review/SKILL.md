@@ -29,7 +29,9 @@ Do not post comments, reviews, or approvals on a PR. Do not change code in this 
    - `C check`. If it gives an error, there is no Hunk session. Do not do the rest of this step.
    - For each finding with a file and a line on the new side: `C add 'FILE' LINE 'SUMMARY' 'RATIONALE'`.
      Use single quotation marks. Write each `'` in the text as `'\''`.
-     `SUMMARY` is one sentence. `RATIONALE` is the reason and the fix, or empty.
+     `SUMMARY` is `[SOURCE] ` and one sentence. `SOURCE` is the review that found it: `code-review`, `ponytail`,
+     or the name of the profile `Review` step. Example: `[ponytail] Pass isStaging from the caller.`
+     `RATIONALE` is the reason and the fix, or empty.
 6. **Report.** A short summary of the change, then `## Correctness` and `## Over-engineering` (if ponytail ran).
    Put each finding that did not go into Hunk in the report. Then tell the user:
    "Comment in Hunk. `alt+q` shows the fix queue. `alt+f` marks the Claude finding on the selected hunk for a fix.
