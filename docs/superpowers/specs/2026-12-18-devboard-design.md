@@ -44,7 +44,7 @@ From the board, the user starts the dev-flow sessions, reads the ticket and its 
 
 ## Constraints
 
-- Jira site, field IDs, and GitHub org come from a config file, not from code.
+- The Jira field and status names, the GitHub org, and the paths come from a config file, not from code. The site and email come from `acli`.
   Current values: site `tradeswell.atlassian.net`, `Reviewers` = `customfield_10029`, GitHub org `Tradeswell`.
 - Ticket key match on a PR: the key in the PR title or the head branch, case ignored, not followed by a digit.
   GitHub search also matches PR bodies, so filter on title and branch (`match_prs` in `jira-status.py`).
@@ -127,8 +127,8 @@ config switch, and changes no other code. No other implementation is built now.
 | Card marker | Rule |
 |---|---|
 | none | No ticket folder |
-| `● waiting` | The coordinator pane is `idle` (herdr). Checked first |
-| `planning` | `PLAN.md` exists, and `# Repos` has no line |
+| `● waiting` | The coordinator pane is `idle` (herdr), and `# Repos` has no line or only `planned` lines (stops 8 and 11). Checked first. While repo sessions work, the coordinator is also `idle`, so `idle` alone does not mean "needs you" |
+| `planning` | `PLAN.md` exists, `# Repos` has no line or only `planned` lines, and the coordinator is not `idle` |
 | `● question` | A `# Repos` line is `question`, or `inbox.md` has an unread `question` line |
 | `● review` | A `# Repos` line is `review`, or `inbox.md` has an unread `ready` line |
 | `working` | Any line is `working` |
