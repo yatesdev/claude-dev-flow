@@ -77,7 +77,7 @@ Paths below, other than `docs/` and `PLAN.md`, are relative to `plugins/dev-flow
 - `prompt WT TEXT` sends TEXT to the Claude pane with cwd WT (herdr only, the others exit 1). Hunk starts it outside Claude,
   through `hunk/devflow/index.tsx` (`alt+c`) and `scripts/prompt.sh`, so `prompt.sh` uses the first adapter whose `check` passes,
   not `userConfig`. `install-hunk.sh` (step 1 of `start` and `pr-review`) copies these files to fixed XDG paths when they change,
-  because the plugin cache path changes with each version. Type-check `devflow/` against the `hunkdiff` npm types with `tsc`.
+  because the plugin cache path changes with each version. It also copies `coordinate.sh`, so devboard (a Jira board TUI) can start a coordinator with no Claude session. Type-check `devflow/` against the `hunkdiff` npm types with `tsc`.
   `hunk/devflow/notes.ts` has the open-note rules (tested by `notes.test.ts` with node 23+). A CLI note always has source `agent`,
   so an `alt+f` fix mark is a reply with the author `fix`. Hunk serves `react`, so do not add it as a dependency.
 - `scripts/hunk.sh WT beside|tab|back` moves the live Hunk session of WT (`hunk session list` pid, then the herdr pane with that foreground pid)

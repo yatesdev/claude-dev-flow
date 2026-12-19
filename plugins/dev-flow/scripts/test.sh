@@ -191,7 +191,7 @@ fi
 export XDG_DATA_HOME="$tmp/xdgdata"
 check install-hunk-none "$(PATH=/usr/bin:/bin sh "$here/install-hunk.sh"; ls "$tmp/xdgdata" 2>/dev/null)" "NOTE=hunk not found, the Hunk extension is not installed"
 mkdir -p "$tmp/config/hunk/extensions" && echo old > "$tmp/config/hunk/extensions/devflow.ts"
-check install-hunk "$(PATH="$tmp/hunkbin:$PATH" sh "$here/install-hunk.sh" | sed "s|$tmp|T|" | sort | tr '\n' ' ')" "INSTALLED=T/config/hunk/extensions/devflow/index.tsx INSTALLED=T/config/hunk/extensions/devflow/notes.ts INSTALLED=T/xdgdata/claude-dev-flow/bin/hunk.sh INSTALLED=T/xdgdata/claude-dev-flow/bin/mux-herdr.sh INSTALLED=T/xdgdata/claude-dev-flow/bin/mux-tmux.sh INSTALLED=T/xdgdata/claude-dev-flow/bin/mux-zellij.sh INSTALLED=T/xdgdata/claude-dev-flow/bin/notes-archive.sh INSTALLED=T/xdgdata/claude-dev-flow/bin/prompt.sh INSTALLED=T/xdgdata/claude-dev-flow/bin/repo-id.sh REMOVED=T/config/hunk/extensions/devflow.ts "
+check install-hunk "$(PATH="$tmp/hunkbin:$PATH" sh "$here/install-hunk.sh" | sed "s|$tmp|T|" | sort | tr '\n' ' ')" "INSTALLED=T/config/hunk/extensions/devflow/index.tsx INSTALLED=T/config/hunk/extensions/devflow/notes.ts INSTALLED=T/xdgdata/claude-dev-flow/bin/coordinate.sh INSTALLED=T/xdgdata/claude-dev-flow/bin/hunk.sh INSTALLED=T/xdgdata/claude-dev-flow/bin/mux-herdr.sh INSTALLED=T/xdgdata/claude-dev-flow/bin/mux-tmux.sh INSTALLED=T/xdgdata/claude-dev-flow/bin/mux-zellij.sh INSTALLED=T/xdgdata/claude-dev-flow/bin/notes-archive.sh INSTALLED=T/xdgdata/claude-dev-flow/bin/prompt.sh INSTALLED=T/xdgdata/claude-dev-flow/bin/repo-id.sh REMOVED=T/config/hunk/extensions/devflow.ts "
 check install-hunk-again "$(PATH="$tmp/hunkbin:$PATH" sh "$here/install-hunk.sh")" ""
 
 nwt=$tmp/repo/.claude/worktrees/notes-a
