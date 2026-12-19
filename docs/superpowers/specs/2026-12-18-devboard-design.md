@@ -17,7 +17,7 @@ From the board, the user starts the dev-flow sessions, reads the ticket and its 
   - `Review: reviewer`: status `Review and Test`, the user is in `Reviewers`, and the ticket is not assigned to the user.
 - Each card shows the open and merged PRs of the ticket from GitHub, with the feedback count, and the local state:
   worktree, ticket folder, and the coordinator state.
-- A ticket view with two tabs: `Ticket` (the Jira description as Markdown) and `Plan` (the `PLAN.md` of the ticket folder).
+- A ticket view with three tabs: `Ticket` (the Jira description as Markdown), `Comments` (the Jira comments, oldest first), and `Plan` (the `PLAN.md` of the ticket folder).
 - Actions:
   - On the user's own ticket, "Start work" and "Resume" always run `/dev-flow-coordinate KEY`, also for one repo.
   - On a `reviewer` ticket, "Review" runs `/dev-flow-pr-review URL` for each open PR.
@@ -94,7 +94,7 @@ From the board, the user starts the dev-flow sessions, reads the ticket and its 
 Swap layer: two traits, each with one `acli`/`gh` implementation. The rest of the code sees only the trait and its plain structs.
 
 ```rust
-trait Tracker { fn me(&self) -> Result<Me>; fn search(&self, jql: &str) -> Result<Vec<Issue>>; }   // AcliTracker
+trait Tracker { fn me(&self) -> Result<Me>; fn search(&self, jql: &str) -> Result<Vec<Issue>>; fn comments(&self, key: &str) -> Result<Vec<Comment>>; }   // AcliTracker
 trait CodeHost { fn prs(&self, keys: &[String]) -> Result<(String, Vec<Pr>)>; }                    // GhCodeHost
 ```
 
@@ -121,7 +121,11 @@ config switch, and changes no other code. No other implementation is built now.
    - Ticket folder: `<tickets root>/<KEY>/`. The tickets root comes from the config (Incremental: `~/development/incremental/tickets`).
    - Coordinator state: the `# Repos` lines of `PLAN.md` (`- [state] repo | branch | WT | brief | last`) and the lines of
      `inbox.md` after the `Inbox read: N` number.
-4. **Cache.** The last good Jira and GitHub result goes to `${XDG_CACHE_HOME:-~/.cache}/devboard/board.json`, with the load time.
+4. **Comments.** Loaded when the user opens the `Comments` tab, not in the board load: `acli jira workitem view KEY --fields comment --json`
+   (measured 0.48 s). Fields: `fields.comment.comments[]` with `author.displayName`, `created`, and `body` (ADF, the same converter as the description).
+   Do not use `acli jira workitem comment list`: its `body` is plain text that loses links, and it has no date (checked on UI-2245).
+   Comments stay in memory for each key until `r`. `Tracker` gets `fn comments(&self, key: &str) -> Result<Vec<Comment>>`.
+5. **Cache.** The last good Jira and GitHub result goes to `${XDG_CACHE_HOME:-~/.cache}/devboard/board.json`, with the load time.
 
 ### Coordinator state on a card
 
@@ -159,7 +163,7 @@ Ticket view (`Enter` on a card):
 
 ```
 ┌ API-1998  Add retry to export job ─────────── In Progress ┐
-│ [Ticket]  [Plan]                          ● question (api) │
+│ [Ticket]  [Comments 3]  [Plan]            ● question (api) │
 │ ...Markdown of the selected tab...                         │
 ├────────────────────────────────────────────────────────────┤
 │ s start/resume  e edit  h hunk  c coordinator  o jira  q   │
@@ -207,6 +211,7 @@ The TUI and the text mode use the same load code. The output is a contract with 
 |---|---|
 | `devboard --json` | Loads Jira, GitHub, and local state, writes the cache, and prints one JSON `Board` |
 | `devboard --json --cached` | Prints the cache at once, with no network call. Exit 3 if there is no cache |
+| `devboard comments KEY` | Prints the comments of KEY as JSON: `[{author, created, body}]`, `body` in Markdown |
 | `devboard act KEY` | Lists the actions of KEY from the cache, as JSON |
 | `devboard act KEY ID [--repo NAME] [--dry-run]` | Runs the action, the same as the TUI key. `--dry-run` prints the commands |
 
@@ -235,6 +240,7 @@ The TUI and the text mode use the same load code. The output is a contract with 
   0.39 to 0.42 s, which is the fixed `acli` start cost. `acli` search of the board JQL 0.62 to 0.96 s (6 tickets), and of the
   old full JQL 0.82 s (9 tickets). The 1.5 to 17 s in `jira-config.md` did not occur. Thus direct HTTP saves about 0.4 s
   for each load. Speed is not a reason for approach 2. The cache and the background load keep the board usable in both cases.
+- `acli jira workitem search --fields key` (with no other field) gives `null` entries. Always ask for `key` with at least one other field.
 - `acli` output can change with an `acli` update. The `AcliTracker` parse is the only place to fix, and a fixture test covers it.
 
 ## Left to the builder
