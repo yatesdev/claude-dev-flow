@@ -7,7 +7,7 @@ Design: `docs/superpowers/specs/2026-12-14-coordinator-design.md`. First spine (
 - Tickets root: profile frontmatter `tickets:`, else the `orchestrator_dir` setting, else `${XDG_DATA_HOME:-~/.local/share}/claude-dev-flow/tickets`.
   The profile comes from `ctx.sh key=KEY` (first profile whose Tracker `Key pattern:` matches). `ctx.sh` prints `TICKETS=`.
 - Ticket folder: `<root>/<KEY>/`, a folder in one git repo at `<root>`. One trust dialog covers all tickets of that root.
-- `PLAN.md` in the ticket folder: `# Goal`, `# Contracts`, `# Repos`, `# Slices`, `# Decisions`, `# Handoff`, and `Inbox read: N`. Only the coordinator writes it.
+- `PLAN.md` in the ticket folder: `# Goal`, `# Contracts`, `# Repos`, `# Slices`, `# Decisions`, `# Handoff`, and `Inbox read: N`. The coordinator and the user (devboard `e`, then `/dev-flow-coordinate KEY plan-edited`) write it.
 - `# Repos` line: `- [state] repo | branch | WT | brief | last`, always 5 fields. `last` is the PR url, a question, or an error. The branch is written at the stop and never computed again. States: `planned`, `working`, `review`, `question`, `done`, `pr`.
 - `inbox.md`: repo sessions append one line for each report, 4 fields with a tab between them: time, repo, TYPE, text. Types: `ready`, `question`, `contract`, `summary`.
 - Briefs: `$BRIEFS/<REPO_ID>/<slug>.md`, with `BRIEFS=${XDG_DATA_HOME:-~/.local/share}/claude-dev-flow/briefs` from `ctx.sh`. Never under `~/.claude`.

@@ -55,7 +55,7 @@ Paths below, other than `docs/` and `PLAN.md`, are relative to `plugins/dev-flow
 - Coordinator (`PLAN.md` spine, design `docs/superpowers/specs/2026-12-14-coordinator-design.md`): `coordinate.sh KEY [ROOT]`
   makes `<orchestrator_dir>/<KEY>/` with `PLAN.md` and `inbox.md`, inside one git repo at `<orchestrator_dir>` (Claude Code trust on a repo root covers its folders, not a nested repo), and prints the resolved `DIR`.
   `/dev-flow-coordinate` hands off to a new Claude in that folder through the `workspace` verb, so the coordinator's cwd is
-  always `DIR` and `prompt.sh` finds it. `PLAN.md` there is the full state. Only the coordinator writes it.
+  always `DIR` and `prompt.sh` finds it. `PLAN.md` there is the full state. The coordinator writes it. The user can also edit it (devboard `e`), then `/dev-flow-coordinate KEY plan-edited` reads the change.
   `repos.sh PROFILE_FILE [EXCLUDE]` lists the git repos (depth 2) under the profile `paths`, for the repo proposal.
   The coordinator starts each repo session with its own commands (a Read of another SKILL.md gets no substitution), `open.sh coordinated` (no focus,
   waits for the coordinator), and a brief with `## Coordination` (`Coordinator: DIR`). The plan (`# Contracts`, `# Slices`) stays uncommitted

@@ -24,6 +24,13 @@ Do the steps in sequence. Never push, and never open a PR in this skill.
    Do not do the next steps in this session.
 5. **Coordinator.** This session is the coordinator. Read `DIR/PLAN.md`. It holds the full state of the ticket.
    - If the second argument is `inbox`, a repo session reported. Do step 13. Stop.
+   - If the second argument is `plan-edited`, the user changed `DIR/PLAN.md` outside this session (devboard `e`).
+     Run `git -C "$DIR" diff -- PLAN.md` and give the changes in a maximum of 6 lines.
+     - If all `# Repos` lines are `[planned]` (before the go), do not commit, and do not treat the edit as the go. Stop.
+     - Else, for each changed slice or contract, send it to each repo line with a `WT` and the state `[working]` or `[review]`
+       that it affects: `sh ${CLAUDE_PLUGIN_ROOT}/scripts/prompt.sh "$WT" "KEY: plan changed by the user: <change>. Read DIR/PLAN.md again."`.
+       If it fails, set that line to `[question]` with the error.
+       `git -C "$DIR" commit -m "KEY: plan edited by the user" -- PLAN.md`. Tell the user which repos got the change. Stop.
    - If `DIR/inbox.md` has more lines than the `Inbox read:` number, a wake-up was lost. Do step 13 first, then the rules below.
    - A `# Repos` line with no `WT` (`[planned]` or `[question]`): its session did not start. Do step 10 for those repos only,
      with the `BRANCH` of that line.
