@@ -1,0 +1,202 @@
+# devboard: a Jira board TUI that starts dev-flow work
+
+## Intent
+
+The user wants a Jira board that is not tied to Claude. Today the board is `/jira-board`, a Claude Code mod pane in the
+`jira-incremental` plugin. It runs only inside a Claude session. The user did not use `tsk`, because it is a second list
+that the user must fill by hand. The new board reads Jira only and shows the local dev-flow state of each ticket.
+From the board, the user starts the dev-flow sessions, reads the ticket and its `PLAN.md`, and edits the plan.
+
+## Goals
+
+- A Rust TUI, `devboard`, that runs in its own terminal pane with no Claude session.
+- Jira is the only source of tickets. The user never types a ticket into the board.
+- Two stages from Jira:
+  - `In Progress`: assigned to the user.
+  - `Review`: status `Review and Test`, and the user is the assignee or is in `Reviewers`.
+    The card shows the user's role: `mine` or `reviewer`.
+- Each card shows the open and merged PRs of the ticket from GitHub, with the feedback count, and the local state:
+  worktree, ticket folder, and the coordinator state.
+- A ticket view with two tabs: `Ticket` (the Jira description as Markdown) and `Plan` (the `PLAN.md` of the ticket folder).
+- Actions:
+  - On the user's own ticket, "Start work" and "Resume" always run `/dev-flow-coordinate KEY`, also for one repo.
+  - On a `reviewer` ticket, "Review" runs `/dev-flow-pr-review URL` for each open PR.
+  - `e` opens `PLAN.md` in `$EDITOR`. When the editor closes and the file changed, the board sends one prompt to the coordinator.
+  - `h` opens `PLAN.md` in Hunk (comments, then `alt+c`, as today).
+  - `c` focuses the coordinator session. `o` opens the ticket in the browser.
+- When a coordinated ticket needs the user, the card shows a marker. The herdr notification comes from the coordinator (step 13), not from the board.
+
+## Non-goals
+
+- No `QA` and no `Ready for Release` stage. They can come later as config.
+- No answer to a coordinator question in the board. The user answers in the coordinator session.
+- No Jira writes: no transitions, no comments, no field edits.
+- No board for tickets of other people, and no sprint view.
+- No tmux or zellij support in the first version. herdr only, the same as the coordinator.
+
+## Anti-goals (failure, also if the code works)
+
+- The board needs a running Claude session to show tickets.
+- The user must type or copy a ticket into the board.
+- The board writes the content of `PLAN.md` itself. Exceptions: `coordinate.sh` makes the template, and the user's `$EDITOR` edit is copied back.
+- The board shows stale data with no sign that it is stale.
+- A token is in a log, in a cache file, or on screen.
+
+## Constraints
+
+- Jira site, field IDs, and GitHub org come from a config file, not from code.
+  Current values: site `tradeswell.atlassian.net`, `Reviewers` = `customfield_10029`, GitHub org `Tradeswell`.
+- Ticket key match on a PR: the key in the PR title or the head branch, case ignored, not followed by a digit.
+  GitHub search also matches PR bodies, so filter on title and branch (`match_prs` in `jira-status.py`).
+- A GitHub search query accepts a maximum of 5 boolean operators. Put a maximum of 6 keys in one `OR` query, and send all
+  chunks in one GraphQL call with aliases.
+- The coordinator contract (`PLAN.md` in `claude-dev-flow`) says "Only the coordinator writes it". That rule changes (see Changes to dev-flow).
+- The dev-flow scripts are at fixed paths: `${XDG_DATA_HOME:-~/.local/share}/claude-dev-flow/bin/` (`prompt.sh`, `mux-herdr.sh`, `hunk.sh`).
+  The board calls them, so it does not repeat the herdr logic.
+- macOS and Linux.
+
+## Approaches
+
+| # | Approach | Trade-off | Result |
+|---|---|---|---|
+| 1 | Rust, with `acli` and `gh` as commands | Uses the current logins. Each `acli` search takes 1.5 to 17 seconds. | Not chosen |
+| 2 | Rust, with direct HTTP to the Jira REST API and GitHub GraphQL | Needs a Jira API token. One auth path to keep. Possibly faster loads. | **Chosen by the user** |
+| 3 | A Rust shell over `jira-status.py` and `jira-act.py` | Fastest to build, but the scripts are in a Claude plugin cache, so the board stays tied to Claude. | Rejected |
+
+## Decisions
+
+| Item | Decision | Source |
+|---|---|---|
+| Form | Standalone Rust TUI, not a Claude mod | User |
+| Source of tickets | Jira only | User |
+| Tickets shown | Assigned to the user, and reviews | User |
+| Orchestration model | The board dispatches. Claude works. (Model A) | User |
+| Start work | Always `/dev-flow-coordinate`, also for one repo | User |
+| Needs-you signal | Marker on the card, and a herdr notification (A and C) | User |
+| Notification source | The coordinator's step 13 `notify` only. The board sends none, so no event gives two | Claude's call (builder check) |
+| Coordinator wait state | `herdr agent list`: a `claude` pane with `cwd` = the ticket folder and `agent_status` `idle` is `● waiting`. Covers stops 8 and 11, which write no file state | Claude's call (builder check) |
+| Tickets root | `config.toml` `paths.tickets`. It must agree with the profile `tickets:` line. The board shows an error if `<root>/.git` is missing | Claude's call (builder check) |
+| Plan view | Ticket and `PLAN.md` in the TUI. Edits in `$EDITOR` or Hunk | User |
+| `$EDITOR` edit | The board prompts the coordinator after a change | User |
+| Data access | Direct HTTP (approach 2) | User |
+| Reviews | Keep `/dev-flow-pr-review`, not the coordinator | Claude's call: a review has no ticket of the user's to coordinate |
+| Repo | New public repo `~/development/personal/devboard`. Name is a placeholder | Claude's call |
+| GitHub token | `gh auth token` at startup. No new token | Claude's call |
+| Jira token | Keychain item (`security find-generic-password -s devboard -a <email> -w`), `JIRA_API_TOKEN` overrides. Linux: the env var only | Claude's call |
+| Crates | `ratatui` + `crossterm`, `serde`/`serde_json`, `toml`, `ureq` (blocking HTTP, no async runtime) | Claude's call |
+| Refresh | Load at start, then each 5 minutes, and `r` for a refresh. Show the last cache at once, with its age | Claude's call |
+| Local state refresh | Read the ticket folders and briefs each 5 seconds (file mtime). No file-watch crate | Claude's call |
+
+## Design
+
+### Data
+
+1. **Jira.** One `POST /rest/api/3/search/jql` with this JQL, fields `summary,status,assignee,description`:
+
+   ```
+   (status = "In Progress" AND assignee = currentUser())
+   OR (status = "Review and Test" AND (assignee = currentUser() OR Reviewers = currentUser()))
+   ORDER BY key
+   ```
+
+   The `Reviewers` name and the status names come from the config. Auth: basic, the email and the API token.
+   The user's email comes from the config. Unverified: the endpoint name and its response shape. Read the Atlassian REST docs before the code.
+2. **GitHub.** One GraphQL call, as `github_prs` in `jira-status.py` does now: `viewer {login}`, then one aliased `search`
+   for each chunk of 6 keys, with `title headRefName number url state repository {name}`, the last 50 reviews, and the last 50 comments.
+   Feedback: count reviews and comments from human users other than the viewer. Ignore approvals and bots.
+3. **Local.**
+   - Brief: find the user's own brief in `$BRIEFS/*/*.md` by the key in the file name (not `review-`, not `.pr.md`, not `.review.md`).
+     The `Worktree:` line gives the worktree.
+   - Ticket folder: `<tickets root>/<KEY>/`. The tickets root comes from the config (Incremental: `~/development/incremental/tickets`).
+   - Coordinator state: the `# Repos` lines of `PLAN.md` (`- [state] repo | branch | WT | brief | last`) and the lines of
+     `inbox.md` after the `Inbox read: N` number.
+4. **Cache.** The last good Jira and GitHub result goes to `${XDG_CACHE_HOME:-~/.cache}/devboard/board.json`, with the load time.
+   The cache has no token.
+
+### Coordinator state on a card
+
+| Card marker | Rule |
+|---|---|
+| none | No ticket folder |
+| `● waiting` | The coordinator pane is `idle` (herdr). Checked first |
+| `planning` | `PLAN.md` exists, and `# Repos` has no line |
+| `● question` | A `# Repos` line is `question`, or `inbox.md` has an unread `question` line |
+| `● review` | A `# Repos` line is `review`, or `inbox.md` has an unread `ready` line |
+| `working` | Any line is `working` |
+| `pr` | All lines are `pr` (the skill does not write `done`) |
+
+`●` means "needs you". The board reads `herdr agent list` at each local refresh (5 s).
+
+### Screens
+
+Board: two columns, `In Progress` and `Review`. A card has the key, the summary, the PRs (`api#123 ✎2`), and the marker.
+A status line shows the load age, a load error, and `r refresh`.
+
+Ticket view (`Enter` on a card):
+
+```
+┌ API-1998  Add retry to export job ─────────── In Progress ┐
+│ [Ticket]  [Plan]                          ● question (api) │
+│ ...Markdown of the selected tab...                         │
+├────────────────────────────────────────────────────────────┤
+│ s start/resume  e edit  h hunk  c coordinator  o jira  q   │
+└────────────────────────────────────────────────────────────┘
+```
+
+Markdown: headings, lists, code, and bold as styles. No full Markdown renderer.
+
+### Actions
+
+| Key | Action | Command |
+|---|---|---|
+| `s` | Start or resume (own ticket) | Coordinator pane exists: `mux-herdr.sh agent <ticket folder>`. Else: `coordinate.sh KEY <tickets root>` (prints `DIR=`), then `mux-herdr.sh workspace DIR KEY "claude --name KEY '/dev-flow:dev-flow-coordinate KEY'"`. The session starts in `DIR`, so step 4 does no second hand-off |
+| `v` | Review (reviewer ticket) | For each open PR with a local clone: `mux-herdr.sh workspace <root> review-<repo>-<n> "claude --name ... '/dev-flow:dev-flow-pr-review URL root=<root>'"`, as `jira-act.py` does today. Known defect: `pr-review` opens its own workspace, so the launcher workspace stays. Fix later in dev-flow |
+| `e` | Edit plan | Copy `PLAN.md` to a temp file and keep its hash. Suspend the TUI, run `$EDITOR` on the copy, restore. No change: delete the copy. `PLAN.md` changed while the editor was open: do not copy back, keep the temp file, and show its path. Else copy back, then `prompt.sh <ticket folder> "/dev-flow-coordinate KEY plan-edited"`. A failed prompt shows the error on the status line |
+| `h` | Hunk | `hunk diff` on the ticket folder in a herdr pane at the right (`mux-herdr.sh split`) |
+| `c` | Coordinator | `mux-herdr.sh agent <ticket folder>` |
+| `o` | Jira | `open` (macOS) or `xdg-open` |
+
+`coordinate.sh` is not in `~/.local/share/claude-dev-flow/bin/` today. dev-flow change 3 adds it.
+
+### Config
+
+`${XDG_CONFIG_HOME:-~/.config}/devboard/config.toml`:
+
+```toml
+[jira]
+site = "tradeswell.atlassian.net"
+email = "<user email>"
+reviewers_field = "Reviewers"
+in_progress = "In Progress"
+review = "Review and Test"
+
+[github]
+org = "Tradeswell"
+
+[paths]
+repos = "~/development/incremental"
+tickets = "~/development/incremental/tickets"
+```
+
+## Changes to dev-flow
+
+1. `PLAN.md` contract (root `PLAN.md`, the coordinator design, and `skills/dev-flow-coordinate/SKILL.md`): "the coordinator
+   and the user write `PLAN.md`".
+2. `/dev-flow-coordinate KEY plan-edited`: read `PLAN.md` again, give the user the changes in a short list, and act on a changed
+   slice or contract. Before the go (stop 11), do not commit, and do not treat the edit as the go. After the go, commit `PLAN.md`.
+3. `install-hunk.sh` also copies `coordinate.sh` to `~/.local/share/claude-dev-flow/bin/`.
+4. The `/jira-board` mod and `jira-act.py` stay until devboard replaces them. Removal is a later decision of the user.
+
+## Risks
+
+- Load time, measured 2026-12-18 (3 runs each): `serverInfo` with no auth 0.12 to 0.16 s. `acli jira auth status` (no API call)
+  0.39 to 0.42 s, which is the fixed `acli` start cost. `acli` search of the board JQL 0.62 to 0.96 s (6 tickets), and of the
+  old full JQL 0.82 s (9 tickets). The 1.5 to 17 s in `jira-config.md` did not occur. Thus direct HTTP saves about 0.4 s
+  for each load. Speed is not a reason for approach 2. The cache and the background load keep the board usable in both cases.
+- The Jira search endpoint changed in 2025 (`/search` to `/search/jql`, unverified). The builder reads the current docs first.
+
+## Left to the builder
+
+- Module layout, error types, and the key map details other than the keys above.
+- The exact Markdown styles.
+- Tests: the PR key match, the coordinator state rules, and the `PLAN.md` parse. Port the `jira-status.py --selftest` cases.
