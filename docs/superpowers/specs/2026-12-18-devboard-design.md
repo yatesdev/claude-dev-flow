@@ -11,10 +11,10 @@ From the board, the user starts the dev-flow sessions, reads the ticket and its 
 
 - A Rust TUI, `devboard`, that runs in its own terminal pane with no Claude session.
 - Jira is the only source of tickets. The user never types a ticket into the board.
-- Two stages from Jira:
+- Three stages from Jira, with the same names as `jira-status.py`:
   - `In Progress`: assigned to the user.
-  - `Review`: status `Review and Test`, and the user is the assignee or is in `Reviewers`.
-    The card shows the user's role: `mine` or `reviewer`.
+  - `Review: mine`: status `Review and Test`, assigned to the user. All of them, also with no PR feedback (`hidden` is 0).
+  - `Review: reviewer`: status `Review and Test`, the user is in `Reviewers`, and the ticket is not assigned to the user.
 - Each card shows the open and merged PRs of the ticket from GitHub, with the feedback count, and the local state:
   worktree, ticket folder, and the coordinator state.
 - A ticket view with two tabs: `Ticket` (the Jira description as Markdown) and `Plan` (the `PLAN.md` of the ticket folder).
@@ -24,6 +24,7 @@ From the board, the user starts the dev-flow sessions, reads the ticket and its 
   - `e` opens `PLAN.md` in `$EDITOR`. When the editor closes and the file changed, the board sends one prompt to the coordinator.
   - `h` opens `PLAN.md` in Hunk (comments, then `alt+c`, as today).
   - `c` focuses the coordinator session. `o` opens the ticket in the browser.
+- A text mode with parsable output (`devboard --json`, `devboard act`), so that the Claude mod `/jira-board` can keep its pane and use devboard as its data source.
 - When a coordinated ticket needs the user, the card shows a marker. The herdr notification comes from the coordinator (step 13), not from the board.
 
 ## Non-goals
@@ -129,7 +130,7 @@ From the board, the user starts the dev-flow sessions, reads the ticket and its 
 
 ### Screens
 
-Board: two columns, `In Progress` and `Review`. A card has the key, the summary, the PRs (`api#123 ✎2`), and the marker.
+Board: one column for each stage. A card has the key, the summary, the PRs (`api#123 ✎2`), and the marker.
 A status line shows the load age, a load error, and `r refresh`.
 
 Ticket view (`Enter` on a card):
@@ -177,6 +178,27 @@ org = "Tradeswell"
 repos = "~/development/incremental"
 tickets = "~/development/incremental/tickets"
 ```
+
+### Text mode
+
+The TUI and the text mode use the same load code. The output is a contract with the `/jira-board` mod.
+
+| Command | Output |
+|---|---|
+| `devboard --json` | Loads Jira, GitHub, and local state, writes the cache, and prints one JSON `Board` |
+| `devboard --json --cached` | Prints the cache at once, with no network call. Exit 3 if there is no cache |
+| `devboard act KEY` | Lists the actions of KEY from the cache, as JSON |
+| `devboard act KEY ID [--repo NAME] [--dry-run]` | Runs the action, the same as the TUI key. `--dry-run` prints the commands |
+
+- `Board` is the type in `jira-incremental/types/index.d.ts` (`stages`, `tickets`, `hidden`, `reposDir`, `repos`), with the
+  same field names. devboard adds only optional fields on `Ticket`: `ticketDir` (string or null) and `marker`
+  (the card marker or null). The mod ignores fields that it does not know.
+- `actions` uses the same `kind` values (`link`, `command`, `commands`, `prompt`, `pick`, `note`). `Start work` is a
+  `command` with `/dev-flow:dev-flow-coordinate`, not `dev-flow-start`.
+- Errors go to stderr, one line. Exit 1 on a load error. The token never goes to stdout or stderr.
+- The mod changes two `process.run` lines: `jira-status.py --json` becomes `devboard --json`, and `jira-act.py KEY ID`
+  becomes `devboard act KEY ID`. That change is in the `jira-incremental` repo, after devboard ships.
+- Tests: a fixture `Board` JSON, checked against the field names of `types/index.d.ts`.
 
 ## Changes to dev-flow
 
