@@ -25,7 +25,8 @@ From the board, the user starts the dev-flow sessions, reads the ticket and its 
   - `h` opens `PLAN.md` in Hunk (comments, then `alt+c`, as today).
   - `c` focuses the coordinator session. `o` opens the ticket in the browser.
 - A text mode with parsable output (`devboard --json`, `devboard act`), so that the Claude mod `/jira-board` can keep its pane and use devboard as its data source.
-- When a coordinated ticket needs the user, the card shows a marker. The herdr notification comes from the coordinator (step 13), not from the board.
+- When a coordinated ticket needs the user, the card shows a marker.
+- The board sends a herdr notification only for events that nothing else reports (see Notifications). The coordinator keeps its step 13 notifications.
 
 ## Non-goals
 
@@ -73,7 +74,7 @@ From the board, the user starts the dev-flow sessions, reads the ticket and its 
 | Orchestration model | The board dispatches. Claude works. (Model A) | User |
 | Start work | Always `/dev-flow-coordinate`, also for one repo | User |
 | Needs-you signal | Marker on the card, and a herdr notification (A and C) | User |
-| Notification source | The coordinator's step 13 `notify` only. The board sends none, so no event gives two | Claude's call (builder check) |
+| Notifications | The coordinator keeps `ready` and `question` (step 13). The board notifies only on `● waiting`, a new review request, and new PR feedback | User (Claude's recommendation) |
 | Coordinator wait state | `herdr agent list`: a `claude` pane with `cwd` = the ticket folder and `agent_status` `idle` is `● waiting`. Covers stops 8 and 11, which write no file state | Claude's call (builder check) |
 | Tickets root | `config.toml` `paths.tickets`. It must agree with the profile `tickets:` line. The board shows an error if `<root>/.git` is missing | Claude's call (builder check) |
 | Plan view | Ticket and `PLAN.md` in the TUI. Edits in `$EDITOR` or Hunk | User |
@@ -135,6 +136,19 @@ config switch, and changes no other code. No other implementation is built now.
 | `pr` | All lines are `pr` (the skill does not write `done`) |
 
 `●` means "needs you". The board reads `herdr agent list` at each local refresh (5 s).
+
+### Notifications
+
+| Event | Sent by | Detail |
+|---|---|---|
+| A repo session reports `ready` or `question` | The coordinator (step 13) | The board sends none, so no event gives two |
+| A card goes into `● waiting` (stop 8 or 11) | The board | `KEY: waiting`, `coordinator waits for you` |
+| A new ticket in `Review: reviewer` | The board | `KEY: review request`, the summary |
+| The feedback count of a PR on a `Review: mine` or `In Progress` ticket goes up | The board | `KEY: feedback`, `repo#n: +N` |
+
+- Command: `mux-herdr.sh notify "<title>" "<detail>"`.
+- The board compares each load with the one before, in memory. The first load after a start only records the state, so a restart sends no old events.
+- Limit: these come only while the board runs. Text mode (`--json`, `act`) sends none.
 
 ### Screens
 
