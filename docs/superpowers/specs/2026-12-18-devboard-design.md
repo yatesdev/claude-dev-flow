@@ -179,7 +179,7 @@ Markdown: headings, lists, code, and bold as styles. No full Markdown renderer.
 | `s` | Start or resume (own ticket) | Coordinator pane exists: `mux-herdr.sh agent <ticket folder>`. Else: `coordinate.sh KEY <tickets root>` (prints `DIR=`), then `mux-herdr.sh workspace DIR KEY "claude --name KEY '/dev-flow:dev-flow-coordinate KEY'"`. The session starts in `DIR`, so step 4 does no second hand-off |
 | `v` | Review (reviewer ticket) | For each open PR with a local clone: `mux-herdr.sh workspace <root> review-<repo>-<n> "claude --name ... '/dev-flow:dev-flow-pr-review URL root=<root>'"`, as `jira-act.py` does today. Known defect: `pr-review` opens its own workspace, so the launcher workspace stays. Fix later in dev-flow |
 | `e` | Edit plan | Copy `PLAN.md` to a temp file and keep its hash. Suspend the TUI, run `$EDITOR` on the copy, restore. No change: delete the copy. `PLAN.md` changed while the editor was open: do not copy back, keep the temp file, and show its path. Else copy back, then `prompt.sh <ticket folder> "/dev-flow-coordinate KEY plan-edited"`. A failed prompt shows the error on the status line |
-| `h` | Hunk | `mux-herdr.sh split <ticket folder> "hunk diff 4b825dc642cb6eb9a060e54bf8d69288fbee4904 --watch -- PLAN.md"` (the empty tree, so the full plan shows as new lines). Unverified: that `hunk diff` accepts a tree ID. Fallback: `hunk diff /dev/null PLAN.md` (two files) |
+| `h` | Hunk | `mux-herdr.sh split <ticket folder> "hunk diff 4b825dc642cb6eb9a060e54bf8d69288fbee4904 --watch -- PLAN.md"` (the empty tree, so the full plan shows as new lines). Verified 2026-12-18: Hunk shows `PLAN.md (new) +31 -0` |
 | `c` | Coordinator | `mux-herdr.sh agent <ticket folder>` |
 | `o` | Jira | `open` (macOS) or `xdg-open` |
 
