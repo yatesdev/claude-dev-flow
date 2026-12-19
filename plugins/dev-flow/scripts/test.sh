@@ -191,8 +191,22 @@ fi
 export XDG_DATA_HOME="$tmp/xdgdata"
 check install-hunk-none "$(PATH=/usr/bin:/bin sh "$here/install-hunk.sh"; ls "$tmp/xdgdata" 2>/dev/null)" "NOTE=hunk not found, the Hunk extension is not installed"
 mkdir -p "$tmp/config/hunk/extensions" && echo old > "$tmp/config/hunk/extensions/devflow.ts"
-check install-hunk "$(PATH="$tmp/hunkbin:$PATH" sh "$here/install-hunk.sh" | sed "s|$tmp|T|" | sort | tr '\n' ' ')" "INSTALLED=T/config/hunk/extensions/devflow/index.tsx INSTALLED=T/config/hunk/extensions/devflow/notes.ts INSTALLED=T/xdgdata/claude-dev-flow/bin/hunk.sh INSTALLED=T/xdgdata/claude-dev-flow/bin/mux-herdr.sh INSTALLED=T/xdgdata/claude-dev-flow/bin/mux-tmux.sh INSTALLED=T/xdgdata/claude-dev-flow/bin/mux-zellij.sh INSTALLED=T/xdgdata/claude-dev-flow/bin/prompt.sh REMOVED=T/config/hunk/extensions/devflow.ts "
+check install-hunk "$(PATH="$tmp/hunkbin:$PATH" sh "$here/install-hunk.sh" | sed "s|$tmp|T|" | sort | tr '\n' ' ')" "INSTALLED=T/config/hunk/extensions/devflow/index.tsx INSTALLED=T/config/hunk/extensions/devflow/notes.ts INSTALLED=T/xdgdata/claude-dev-flow/bin/hunk.sh INSTALLED=T/xdgdata/claude-dev-flow/bin/mux-herdr.sh INSTALLED=T/xdgdata/claude-dev-flow/bin/mux-tmux.sh INSTALLED=T/xdgdata/claude-dev-flow/bin/mux-zellij.sh INSTALLED=T/xdgdata/claude-dev-flow/bin/notes-archive.sh INSTALLED=T/xdgdata/claude-dev-flow/bin/prompt.sh INSTALLED=T/xdgdata/claude-dev-flow/bin/repo-id.sh REMOVED=T/config/hunk/extensions/devflow.ts "
 check install-hunk-again "$(PATH="$tmp/hunkbin:$PATH" sh "$here/install-hunk.sh")" ""
+
+nwt=$tmp/repo/.claude/worktrees/notes-a
+g -C "$tmp/repo" worktree add -q -b notes-a "$nwt"
+nbrief=$tmp/xdgdata/claude-dev-flow/briefs/$(sh "$here/repo-id.sh" "$tmp/repo")/notes-a.md
+mkdir -p "$(dirname "$nbrief")" && printf '# API-2: Notes\nWorktree: %s\n' "$nwt" > "$nbrief"
+sh "$tmp/xdgdata/claude-dev-flow/bin/notes-archive.sh" "$nwt" '{"event":"removed"}'
+check notes-archive "$(cat "${nbrief%.md}.notes.jsonl")" '{"event":"removed"}'
+check notes-archive-nobrief "$(sh "$tmp/xdgdata/claude-dev-flow/bin/notes-archive.sh" "$tmp/repo" '{}' && echo 0)" 0
+mkdir -p "$tmp/hunklist" "$tmp/tickets/API-2"
+printf '#!/bin/sh\necho %s\n' "'{\"comments\":[{\"noteId\":\"u1\"}]}'" > "$tmp/hunklist/hunk" && chmod +x "$tmp/hunklist/hunk"
+out=$(PATH="$tmp/hunklist:$PATH" sh "$here/cleanup.sh" none "$tmp/repo" "$nwt" "$tmp/xdgdata/claude-dev-flow/briefs" "$tmp/tickets")
+check cleanup-notes "$(val "$out" SAVED_NOTES)" "$tmp/tickets/API-2/notes/repo.jsonl"
+check cleanup-notes-lines "$(jq -c '[.event, (.notes | length)]' "$tmp/tickets/API-2/notes/repo.jsonl" | tr '\n' ' ')" '["removed",0] ["closed",1] '
+check cleanup-notes-moved "$([ -e "${nbrief%.md}.notes.jsonl" ] && echo 1 || echo 0)" 0
 check install-hunk-runs "$(hp HERDR_ENV=1 sh "$tmp/xdgdata/claude-dev-flow/bin/prompt.sh" /w/b x 2>&1 || echo exit1)" "found 0 Claude agents in herdr with cwd /w/b, want 1. Agents with that cwd: w2:p1 codex.
 exit1"
 

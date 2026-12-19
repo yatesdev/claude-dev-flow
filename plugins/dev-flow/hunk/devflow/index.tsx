@@ -41,6 +41,7 @@ async function run(cmd: string[], cwd: string) {
 }
 
 let toggling = false;
+let startCwd = "";
 
 function FixQueue({ theme, width, actions, files }: ExtensionPaneProps) {
   const s = useSyncExternalStore(
@@ -117,7 +118,17 @@ export default function (hunk: HunkExtensionAPI) {
 
   hunk.on("session_reload", () => publish({ ...store, stale: true }));
 
+  // A deleted note is gone from Hunk, so keep it next to the brief. dev-flow-done moves it to the ticket folder.
+  hunk.on("startup", ({ cwd }) => {
+    startCwd = cwd;
+  });
+
   hunk.on("note_changed", ({ kind, note }) => {
+    if (kind === "removed") {
+      const cwd = startCwd || process.cwd();
+      const line = JSON.stringify({ event: "removed", at: new Date().toISOString(), path: store.files.get(note.fileKey)?.path, note });
+      void run(["sh", `${bin}/notes-archive.sh`, cwd, line], cwd);
+    }
     publish({ ...store, notes: upsert(store.notes, kind, note) });
   });
 

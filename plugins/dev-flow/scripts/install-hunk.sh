@@ -12,4 +12,4 @@ put() {
 }
 for f in index.tsx notes.ts; do put "$here/../hunk/devflow/$f" "$ext/devflow"; done
 if [ -e "$ext/devflow.ts" ]; then rm "$ext/devflow.ts" && echo "REMOVED=$ext/devflow.ts"; fi
-for f in "$here/prompt.sh" "$here/hunk.sh" "$here"/mux-*.sh; do put "$f" "$bin"; done
+for f in "$here/prompt.sh" "$here/hunk.sh" "$here/notes-archive.sh" "$here/repo-id.sh" "$here"/mux-*.sh; do put "$f" "$bin"; done
