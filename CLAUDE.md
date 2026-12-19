@@ -84,10 +84,12 @@ Paths below, other than `docs/` and `PLAN.md`, are relative to `plugins/dev-flow
   beside the Claude pane or to a new tab (`place`). With no live session, it starts `hunk diff <MB> --watch`, so a worktree has one Hunk session.
   `start.sh` and `review.sh` store MB in `$(git rev-parse --git-path devflow-mb)`; an older worktree falls back to `origin/HEAD`.
   `back` (`agent` verb, Hunk `alt+b`) focuses the Claude pane with cwd WT.
-- `hooks/register.tsx` is a hooks module (Claude Code mod API) in `hooks.json` `modules`. In a `.claude/worktrees/*` session, `ui.key`
-  hooks take `;` in an empty prompt (a `PromptHint` pass-through stores `isDraft`) or `alt+;` at any time, and show a right-aligned
-  `AbovePrompt` box: `d` Side by Side, `t` Tab, `x` or Escape Cancel. It runs `hunk.sh`. `ui.key` is not raised for a bound key,
-  so these keys must stay unbound in `keybindings.json`. Check it with `claude plugin validate plugins/dev-flow`.
+- `hooks/register.tsx` is a hooks module (Claude Code mod API) in `hooks.json` `modules`. It is a leader menu: `ui.key` hooks take `;` in
+  an empty prompt (a `PromptHint` pass-through stores `isDraft`) or `alt+;` at any time, and show a right-aligned `AbovePrompt` box from
+  the `MENUS` table. Each item has a key, a label, a `when` (`worktree`, `coordinated` from `coord-context.sh` at `session.start`, `other`),
+  and an action: `submit` (`$.prompt.submit`, for a skill with no arguments), `fill` (`$.prompt.fill`, you add arguments), `hunk` (`hunk.sh`),
+  or `open` (a sub-menu). A new item also needs its key in the literal `KEYS` list, so the matcher stays exact. `x` or Escape closes the box.
+  `ui.key` is not raised for a bound key, so these keys must stay unbound in `keybindings.json`. Check it with `claude plugin validate plugins/dev-flow`.
 - User values are `userConfig` in `plugin.json`. Skills give `'${user_config.KEY}'` to scripts in single quotation marks.
   If the user did not set a value, the text stays `${user_config.KEY}`. In double quotation marks, Bash gives an error for it.
   `ctx.sh` reads that text as no value.
