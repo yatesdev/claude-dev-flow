@@ -41,7 +41,6 @@ From the board, the user starts the dev-flow sessions, reads the ticket and its 
 - The user must type or copy a ticket into the board.
 - The board writes the content of `PLAN.md` itself. Exceptions: `coordinate.sh` makes the template, and the user's `$EDITOR` edit is copied back.
 - The board shows stale data with no sign that it is stale.
-- A token is in a log, in a cache file, or on screen.
 
 ## Constraints
 
@@ -60,8 +59,8 @@ From the board, the user starts the dev-flow sessions, reads the ticket and its 
 
 | # | Approach | Trade-off | Result |
 |---|---|---|---|
-| 1 | Rust, with `acli` and `gh` as commands | Uses the current logins. Each `acli` search takes 1.5 to 17 seconds. | Not chosen |
-| 2 | Rust, with direct HTTP to the Jira REST API and GitHub GraphQL | Needs a Jira API token. One auth path to keep. Possibly faster loads. | **Chosen by the user** |
+| 1 | Rust, with `acli` and `gh` as commands | Uses the current logins. No token to store. About 0.4 s slower for each load (measured). | **Chosen by the user**, behind a swap layer |
+| 2 | Rust, with direct HTTP to the Jira REST API and GitHub GraphQL | Needs a Jira API token and a second auth path. Saves about 0.4 s for each load. | Not chosen. Possible later through the swap layer |
 | 3 | A Rust shell over `jira-status.py` and `jira-act.py` | Fastest to build, but the scripts are in a Claude plugin cache, so the board stays tied to Claude. | Rejected |
 
 ## Decisions
@@ -79,12 +78,11 @@ From the board, the user starts the dev-flow sessions, reads the ticket and its 
 | Tickets root | `config.toml` `paths.tickets`. It must agree with the profile `tickets:` line. The board shows an error if `<root>/.git` is missing | Claude's call (builder check) |
 | Plan view | Ticket and `PLAN.md` in the TUI. Edits in `$EDITOR` or Hunk | User |
 | `$EDITOR` edit | The board prompts the coordinator after a change | User |
-| Data access | Direct HTTP (approach 2) | User |
+| Data access | `acli` and `gh` as commands (approach 1), behind two traits so that HTTP can replace them later | User |
+| Hunk on `h` | The full plan as new lines (a diff from the empty tree), so that every line takes a comment at all stages (A) | User |
 | Reviews | Keep `/dev-flow-pr-review`, not the coordinator | Claude's call: a review has no ticket of the user's to coordinate |
 | Repo | New public repo `~/development/personal/devboard`. Name is a placeholder | Claude's call |
-| GitHub token | `gh auth token` at startup. No new token | Claude's call |
-| Jira token | Keychain item (`security find-generic-password -s devboard -a <email> -w`), `JIRA_API_TOKEN` overrides. Linux: the env var only | Claude's call |
-| Crates | `ratatui` + `crossterm`, `serde`/`serde_json`, `toml`, `ureq` (blocking HTTP, no async runtime) | Claude's call |
+| Crates | `ratatui` + `crossterm`, `serde`/`serde_json`, `toml`. No HTTP crate and no async runtime. Loads run on a thread | Claude's call |
 | Refresh | Load at start, then each 5 minutes, and `r` for a refresh. Show the last cache at once, with its age | Claude's call |
 | Local state refresh | Read the ticket folders and briefs each 5 seconds (file mtime). No file-watch crate | Claude's call |
 
@@ -92,7 +90,17 @@ From the board, the user starts the dev-flow sessions, reads the ticket and its 
 
 ### Data
 
-1. **Jira.** One `POST /rest/api/3/search/jql` with this JQL, fields `summary,status,assignee,description`:
+Swap layer: two traits, each with one `acli`/`gh` implementation. The rest of the code sees only the trait and its plain structs.
+
+```rust
+trait Tracker { fn me(&self) -> Result<Me>; fn search(&self, jql: &str) -> Result<Vec<Issue>>; }   // AcliTracker
+trait CodeHost { fn prs(&self, keys: &[String]) -> Result<(String, Vec<Pr>)>; }                    // GhCodeHost
+```
+
+`Issue` and `Pr` hold only the fields below, never the raw JSON of a tool. A later HTTP implementation adds a file and a
+config switch, and changes no other code. No other implementation is built now.
+
+1. **Jira.** `acli jira workitem search --jql <JQL> --fields key,summary,status,assignee,description --paginate --json`, with this JQL:
 
    ```
    (status = "In Progress" AND assignee = currentUser())
@@ -100,9 +108,10 @@ From the board, the user starts the dev-flow sessions, reads the ticket and its 
    ORDER BY key
    ```
 
-   The `Reviewers` name and the status names come from the config. Auth: basic, the email and the API token.
-   The user's email comes from the config. Unverified: the endpoint name and its response shape. Read the Atlassian REST docs before the code.
-2. **GitHub.** One GraphQL call, as `github_prs` in `jira-status.py` does now: `viewer {login}`, then one aliased `search`
+   The `Reviewers` name and the status names come from the config. The user's email and site come from `acli jira auth status`
+   (the `Email:` and `Site:` lines, no API call), as `my_login` in `jira-status.py` does. Field paths, as `jira-status.py` reads them:
+   `key`, `fields.summary`, `fields.status.name`, `fields.assignee.emailAddress`, `fields.assignee.displayName`, `fields.description` (ADF).
+2. **GitHub.** One `gh api graphql` call, as `github_prs` in `jira-status.py` does now: `viewer {login}`, then one aliased `search`
    for each chunk of 6 keys, with `title headRefName number url state repository {name}`, the last 50 reviews, and the last 50 comments.
    Feedback: count reviews and comments from human users other than the viewer. Ignore approvals and bots.
 3. **Local.**
@@ -112,7 +121,6 @@ From the board, the user starts the dev-flow sessions, reads the ticket and its 
    - Coordinator state: the `# Repos` lines of `PLAN.md` (`- [state] repo | branch | WT | brief | last`) and the lines of
      `inbox.md` after the `Inbox read: N` number.
 4. **Cache.** The last good Jira and GitHub result goes to `${XDG_CACHE_HOME:-~/.cache}/devboard/board.json`, with the load time.
-   The cache has no token.
 
 ### Coordinator state on a card
 
@@ -153,7 +161,7 @@ Markdown: headings, lists, code, and bold as styles. No full Markdown renderer.
 | `s` | Start or resume (own ticket) | Coordinator pane exists: `mux-herdr.sh agent <ticket folder>`. Else: `coordinate.sh KEY <tickets root>` (prints `DIR=`), then `mux-herdr.sh workspace DIR KEY "claude --name KEY '/dev-flow:dev-flow-coordinate KEY'"`. The session starts in `DIR`, so step 4 does no second hand-off |
 | `v` | Review (reviewer ticket) | For each open PR with a local clone: `mux-herdr.sh workspace <root> review-<repo>-<n> "claude --name ... '/dev-flow:dev-flow-pr-review URL root=<root>'"`, as `jira-act.py` does today. Known defect: `pr-review` opens its own workspace, so the launcher workspace stays. Fix later in dev-flow |
 | `e` | Edit plan | Copy `PLAN.md` to a temp file and keep its hash. Suspend the TUI, run `$EDITOR` on the copy, restore. No change: delete the copy. `PLAN.md` changed while the editor was open: do not copy back, keep the temp file, and show its path. Else copy back, then `prompt.sh <ticket folder> "/dev-flow-coordinate KEY plan-edited"`. A failed prompt shows the error on the status line |
-| `h` | Hunk | `hunk diff` on the ticket folder in a herdr pane at the right (`mux-herdr.sh split`) |
+| `h` | Hunk | `mux-herdr.sh split <ticket folder> "hunk diff 4b825dc642cb6eb9a060e54bf8d69288fbee4904 --watch -- PLAN.md"` (the empty tree, so the full plan shows as new lines). Unverified: that `hunk diff` accepts a tree ID. Fallback: `hunk diff /dev/null PLAN.md` (two files) |
 | `c` | Coordinator | `mux-herdr.sh agent <ticket folder>` |
 | `o` | Jira | `open` (macOS) or `xdg-open` |
 
@@ -165,8 +173,6 @@ Markdown: headings, lists, code, and bold as styles. No full Markdown renderer.
 
 ```toml
 [jira]
-site = "tradeswell.atlassian.net"
-email = "<user email>"
 reviewers_field = "Reviewers"
 in_progress = "In Progress"
 review = "Review and Test"
@@ -195,7 +201,7 @@ The TUI and the text mode use the same load code. The output is a contract with 
   (the card marker or null). The mod ignores fields that it does not know.
 - `actions` uses the same `kind` values (`link`, `command`, `commands`, `prompt`, `pick`, `note`). `Start work` is a
   `command` with `/dev-flow:dev-flow-coordinate`, not `dev-flow-start`.
-- Errors go to stderr, one line. Exit 1 on a load error. The token never goes to stdout or stderr.
+- Errors go to stderr, one line. Exit 1 on a load error.
 - The mod changes two `process.run` lines: `jira-status.py --json` becomes `devboard --json`, and `jira-act.py KEY ID`
   becomes `devboard act KEY ID`. That change is in the `jira-incremental` repo, after devboard ships.
 - Tests: a fixture `Board` JSON, checked against the field names of `types/index.d.ts`.
@@ -215,7 +221,7 @@ The TUI and the text mode use the same load code. The output is a contract with 
   0.39 to 0.42 s, which is the fixed `acli` start cost. `acli` search of the board JQL 0.62 to 0.96 s (6 tickets), and of the
   old full JQL 0.82 s (9 tickets). The 1.5 to 17 s in `jira-config.md` did not occur. Thus direct HTTP saves about 0.4 s
   for each load. Speed is not a reason for approach 2. The cache and the background load keep the board usable in both cases.
-- The Jira search endpoint changed in 2025 (`/search` to `/search/jql`, unverified). The builder reads the current docs first.
+- `acli` output can change with an `acli` update. The `AcliTracker` parse is the only place to fix, and a fixture test covers it.
 
 ## Left to the builder
 
