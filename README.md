@@ -20,6 +20,45 @@ Skills of `dev-flow`:
 | `dev-flow:dev-flow-profile` | Make a profile for a group of repos from questions, then make sure that it is correct |
 | `dev-flow:technical-writing-style` | Lint and correct text to ASD-STE100 Simplified Technical English |
 
+## Dev loop
+
+devboard is a separate Jira board TUI. It is the entry point: it shows your tickets and reviews, starts the coordinator, and jumps between the sessions.
+
+```mermaid
+flowchart TD
+  J[("Jira and GitHub")] -->|"acli, gh"| B
+  subgraph devboard["devboard"]
+    B["Board: my tickets and reviews"]
+  end
+  B -->|"s: start, c: go to"| C
+  B -->|"v: review a PR"| V["/dev-flow-pr-review"]
+  B -->|"e: edit the plan"| P
+  subgraph ticket["Ticket folder: tickets/KEY"]
+    C["Coordinator: /dev-flow-coordinate KEY"]
+    P[("PLAN.md, inbox.md")]
+  end
+  C <-->|"writes, reads"| P
+  P -.->|"markers, notifications"| B
+  C -->|"go: one session for each repo"| W
+  subgraph repo["Repo session: git worktree"]
+    W["Do the slice"] --> R["/dev-flow-review: findings in Hunk"]
+    R -->|"comments, alt+c"| F["/dev-flow-feedback"]
+    F --> W
+  end
+  F -->|"/dev-flow-report"| P
+  C -->|"go for PRs: [pr], push"| PR["Draft PR"]
+  PR -->|"merged"| D["/dev-flow-done"]
+```
+
+1. Press `s` on a ticket in devboard. `coordinate.sh` makes `tickets/KEY/`, and a coordinator session starts there.
+2. The coordinator writes the plan to `PLAN.md` and shows it in Hunk. Comment in Hunk, or edit it with `e` in devboard. Then give the go.
+3. The coordinator starts one session for each repo, each in its own worktree. Each session does its slice.
+4. In each repo session, `/dev-flow-review` puts the findings into Hunk. Comment, then push `alt+c` to run `/dev-flow-feedback`.
+5. Repo sessions report to `inbox.md` with `/dev-flow-report`. devboard reads `PLAN.md`, `inbox.md`, and the herdr agents. It marks the cards and sends a notification when a session waits for you.
+6. On your go for PRs, the coordinator pushes each branch and opens a draft PR. After the merge, `/dev-flow-done` removes the worktree.
+
+To review the PR of another person, press `v` in devboard. It runs `/dev-flow-pr-review`.
+
 ## Install
 
 In Claude Code:
