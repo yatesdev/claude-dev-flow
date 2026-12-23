@@ -9,7 +9,7 @@ from collections.abc import Iterable, Sequence
 from functools import partial, reduce
 from itertools import accumulate, chain, groupby
 from operator import attrgetter, itemgetter
-from typing import NamedTuple, TypeAlias, TypeVar
+from typing import NamedTuple
 
 
 class Finding(NamedTuple):
@@ -28,14 +28,10 @@ class Finding(NamedTuple):
     message: str
 
 
-K = TypeVar("K")
-V = TypeVar("V")
-Row: TypeAlias = dict[str, str]
-Event: TypeAlias = tuple[str, int] | tuple[str, Finding]
-State: TypeAlias = tuple[int, int | None, Finding | None]
-Entry: TypeAlias = tuple[
-    frozenset[str] | None, tuple[str, ...] | None, frozenset[str] | None
-]
+type Row = dict[str, str]
+type Event = tuple[str, int] | tuple[str, Finding]
+type State = tuple[int, int | None, Finding | None]
+type Entry = tuple[frozenset[str] | None, tuple[str, ...] | None, frozenset[str] | None]
 
 TN = re.compile(r"([A-Za-z][A-Za-z -]*?) \((?:TN|TV)\)")
 FORM = re.compile(r"\b[A-Z][A-Z'-]*(?: [A-Z][A-Z'-]*)*\b")
@@ -95,7 +91,7 @@ def read_tsv(path: str) -> list[Row]:
         return list(csv.DictReader(f, delimiter="\t", quoting=csv.QUOTE_NONE))
 
 
-def group(pairs: Iterable[tuple[K, V]]) -> dict[K, list[V]]:
+def group[K, V](pairs: Iterable[tuple[K, V]]) -> dict[K, list[V]]:
     """Group pairs by their first item.
 
     Args:
@@ -108,7 +104,7 @@ def group(pairs: Iterable[tuple[K, V]]) -> dict[K, list[V]]:
     return {k: [v for _, v in g] for k, g in groupby(sorted(pairs, key=first), first)}
 
 
-def merge(base: dict[K, V], updates: dict[K, V | None]) -> dict[K, V]:
+def merge[K, V](base: dict[K, V], updates: dict[K, V | None]) -> dict[K, V]:
     """Apply updates to a dict, where a value of None removes the key.
 
     Args:
@@ -121,7 +117,7 @@ def merge(base: dict[K, V], updates: dict[K, V | None]) -> dict[K, V]:
     return {k: v for k, v in {**base, **updates}.items() if v is not None}
 
 
-def frozen_groups(pairs: Iterable[tuple[K, V]]) -> dict[K, frozenset[V]]:
+def frozen_groups[K, V](pairs: Iterable[tuple[K, V]]) -> dict[K, frozenset[V]]:
     """Group pairs by their first item, into sets.
 
     Args:

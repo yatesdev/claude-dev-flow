@@ -14,8 +14,8 @@ Paths below, other than `docs/` and `PLAN.md`, are relative to `plugins/dev-flow
 
 - Validate manifests: `claude plugin validate .` at the repo root (marketplace) and in each plugin folder (LICENSE and icon warnings apply only to directory submission).
 - Test the STE lint: `python3 -I skills/technical-writing-style/test_lint.py`. It uses its own fixture, not the STE data.
-- Lint `lint.py` (functional style, type annotations, Google docstrings, Python 3.10+): `ruff format --check` and
-  `ruff check --target-version py310 --select E,F,W,I,UP,B,ANN,D --config "lint.pydocstyle.convention='google'"` on `skills/technical-writing-style/lint.py`.
+  Test the dictionary CLI: `python3 -I skills/technical-writing-style/test_terms.py`.
+- Lint the Python files (functional style, type annotations, Google docstrings, Python 3.12+, rules in `ruff.toml`): `ruff format --check .` and `ruff check .`.
 - The marketplace is installed from this local path, so edits load in place. Apply them with `/reload-plugins` or a new session.
 
 ## Architecture
@@ -98,7 +98,8 @@ Paths below, other than `docs/` and `PLAN.md`, are relative to `plugins/dev-flow
   `scripts/setup.sh` finds installed tools and prints JSON for `claude plugin configure dev-flow@dev-flow --values-stdin`.
 - Profile selection comes only from `scripts/profile.sh <ROOT> [<USER_DIR> [<PACK_DIR>...]]`. It reads the user folder, then the
   pack folders, then the plugin folder. The first file with a name wins. `ctx.sh` finds packs with `claude plugin list --json`
-  (`enabled` or `projectEnabled`, then `<installPath>/dev-flow/profiles`). `examples/profile-pack/` is an example pack.
+  (`enabled` or `projectEnabled`, then `<installPath>/dev-flow/profiles`). That call takes about 0.4 s, so `ctx.sh` makes it only if
+  `${CLAUDE_CONFIG_DIR:-~/.claude}/plugins` (`installed_plugins.json` or `synced/*/*`) has a plugin with a `dev-flow/profiles` folder. `examples/profile-pack/` is an example pack.
   Frontmatter `dictionary:` (relative to the profile file) gives `SHARED_TERMS`, linted before `PROFILE_TERMS`. The first profile, other than `dev-personal`, with a `paths` glob
   that agrees with ROOT (`~` expanded) is selected. Else `dev-personal` (the user file if there is one).
   It prints the file path. `PROFILE` is the file name, so a profile file name must be the same as its `name`.
@@ -150,3 +151,26 @@ Paths below, other than `docs/` and `PLAN.md`, are relative to `plugins/dev-flow
 ## Writing style for skills and profiles
 
 Imperative steps in ADS-STE100 Simplified Technical English. Exact commands in backticks. Read IDs from command JSON, never predict them.
+
+## Code style
+
+Python (`lint.py` is the model):
+
+- Python 3.12 is the minimum. Use PEP 695 syntax (`type Row = ...`, `def group[K, V](...)`), not `TypeVar` or `TypeAlias`.
+  Exception: `scripts/guard.py` must parse with Python 3.9. `guard.sh` runs plain `python3`, and on a `SyntaxError` the hook allows all commands.
+- Write small pure functions, comprehensions, and `NamedTuple` records with named fields. Use a loop where it is clearer than `reduce` or `accumulate`.
+- Give each function full type annotations and a Google docstring (`Args:`, `Returns:`) in STE. Give each module a docstring.
+- Close each file with `with open(...)`. Put the CLI in `main()` under `if __name__ == "__main__":`. Keep module-level code to constants.
+- Each CLI has one stdlib test file (`test_<name>.py`, plain `assert`, a temp folder, runs with `python3 -I`). Write it before a refactor, and run it against the old code.
+- Gate: `ruff format --check .` and `ruff check .` in `plugins/dev-flow` (`ruff.toml`) give no findings.
+
+Shell:
+
+- POSIX `sh`, clean with `shellcheck -s sh`. Run `scripts/test.sh` under `sh` and `dash`.
+- Every skill calls `ctx.sh`. Keep it, and each hook, fast: no slow CLI call when a file check gives the answer. Parse a file in one `awk` pass, not one pass for each key.
+- Do not start one process for each item of a list when one call or a filter can do it. If a loop is necessary, put the likely match first.
+
+All code:
+
+- A speed change gives the time before and after, and the output stays the same (`cmp` or `diff` against the old version).
+- A refactor does not change behavior. If a test must change, say why in the commit message.

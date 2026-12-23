@@ -63,7 +63,7 @@ case $verb in
     ct=$(printf %s "$info" | jq -r .result.pane.tab_id)
     h=
     if [ -n "$pid" ]; then
-      for p in $(herdr pane list | jq -r '.result.panes[].pane_id'); do
+      for p in $(herdr pane list | jq -r --arg wt "$wt" '.result.panes | map(select(.cwd == $wt)) + map(select(.cwd != $wt)) | .[].pane_id'); do
         if herdr pane process-info --pane "$p" | jq -e --argjson pid "$pid" '.result.process_info.foreground_processes | any(.pid == $pid)' >/dev/null; then h=$p; break; fi
       done
     fi

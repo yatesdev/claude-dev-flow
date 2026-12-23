@@ -5,6 +5,7 @@ plugin=$(cd "$here/../profiles" && pwd)
 tmp=$(cd "$(mktemp -d)" && pwd -P)
 trap 'rm -rf "$tmp"' EXIT
 export XDG_CONFIG_HOME="$tmp/config"
+export CLAUDE_CONFIG_DIR="$tmp/claude"
 up=$tmp/config/dev-flow/profiles
 mkdir -p "$up" "$tmp/bin"
 cat > "$tmp/bin/claude" <<'EOF'
@@ -72,6 +73,11 @@ check pack-profile "$(sh "$here/profile.sh" "$tmp/repo" "$tmp/none" "$pack/profi
 printf -- '---\nname: team\npaths:\n  - /nowhere\n---\n' > "$tmp/u2/team.md"
 check pack-user-replaces "$(sh "$here/profile.sh" "$tmp/repo" "$tmp/u2" "$pack/profiles")" "$plugin/dev-personal.md"
 printf '[{"enabled":false,"projectEnabled":true,"installPath":"%s/pack"},{"enabled":false,"projectEnabled":false,"installPath":"/off"}]' "$tmp" > "$tmp/plugins.json"
+mkdir -p "$CLAUDE_CONFIG_DIR/plugins"
+echo '{"version":2,"plugins":{}}' > "$CLAUDE_CONFIG_DIR/plugins/installed_plugins.json"
+out=$(cd "$tmp/repo" && FAKE_PLUGINS=$tmp/plugins.json sh "$here/ctx.sh" "profiles=$tmp/none")
+check pack-skip "$(val "$out" PROFILE)" dev-personal
+printf '{"version":2,"plugins":{"team@t":[{"scope":"user","installPath":"%s/pack"}]}}' "$tmp" > "$CLAUDE_CONFIG_DIR/plugins/installed_plugins.json"
 out=$(cd "$tmp/repo" && FAKE_PLUGINS=$tmp/plugins.json sh "$here/ctx.sh" "profiles=$tmp/none")
 check pack-ctx "$(val "$out" PROFILE) $(val "$out" SHARED_TERMS)" "team $pack/profiles/../dictionaries/team.tsv"
 out=$(cd "$tmp/repo" && sh "$here/ctx.sh" tabs=a=b "profiles=$up")
