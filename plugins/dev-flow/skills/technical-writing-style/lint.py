@@ -105,6 +105,45 @@ def merge(base: dict[K, V], updates: dict[K, V | None]) -> dict[K, V]:
     return {k: v for k, v in {**base, **updates}.items() if v is not None}
 
 
+def frozen_groups(pairs: Iterable[tuple[K, V]]) -> dict[K, frozenset[V]]:
+    """Group pairs by their first item, into sets.
+
+    Args:
+        pairs: The (key, value) pairs.
+
+    Returns:
+        A dict from each key to the set of its values.
+    """
+    return {k: frozenset(v) for k, v in group(pairs).items()}
+
+
+def tails(words: Sequence[str]) -> list[str]:
+    """Give each end part of a list of words.
+
+    Args:
+        words: The words, for example ["check", "valve"].
+
+    Returns:
+        The end parts, joined with spaces, for example ["check valve", "valve"].
+    """
+    return [" ".join(words[i:]) for i in range(len(words))]
+
+
+def column(
+    entries: dict[str, Entry], i: int
+) -> dict[str, frozenset[str] | tuple[str, ...] | None]:
+    """Give one value of each word entry.
+
+    Args:
+        entries: The (ok, bad, badpos) entry of each word.
+        i: The position of the value in the entry.
+
+    Returns:
+        A dict from each word to its value at position i.
+    """
+    return {w: e[i] for w, e in entries.items()}
+
+
 def keys(word: str) -> list[str]:
     """Give the lookup keys of a dictionary word.
 
@@ -143,27 +182,21 @@ def load(data: str) -> Dictionary:
     forms = {x.lower() for _, r in approved for x in FORM.findall(r["forms"])}
     ok = {
         **dict.fromkeys(forms, frozenset()),
-        **{
-            k: frozenset(v)
-            for k, v in group((k, r["pos"]) for k, r in approved).items()
-        },
+        **frozen_groups((k, r["pos"]) for k, r in approved),
     }
     alts = group((k, r["meaning_or_alt"]) for k, r in other if r["meaning_or_alt"])
     bad = {k: tuple(dict.fromkeys(v)) for k, v in alts.items()}
     tech = {
-        " ".join(ws[i:])
+        tail
         for r in rows
-        for t in TN.findall(r["meaning_or_alt"])
-        for ws in [t.lower().split()]
-        for i in range(len(ws))
+        for name in TN.findall(r["meaning_or_alt"])
+        for tail in tails(name.lower().split())
     }
     tn_only = {t for t in tech if t in bad and t not in ok}
     return Dictionary(
         ok={**dict.fromkeys(tech - tn_only, frozenset()), **ok},
         bad={**bad, **{t: (TN_ONLY, *bad[t]) for t in tn_only}},
-        badpos={
-            k: frozenset(v) for k, v in group((k, r["pos"]) for k, r in other).items()
-        },
+        badpos=frozen_groups((k, r["pos"]) for k, r in other),
     )
 
 
@@ -205,12 +238,7 @@ def with_terms(d: Dictionary, rows: Iterable[Row]) -> Dictionary:
         w: reduce(term_step, rs, (d.ok.get(w), d.bad.get(w), d.badpos.get(w)))
         for w, rs in group((r["word"].lower(), r) for r in rows).items()
     }
-    return Dictionary(
-        *(
-            merge(base, {w: e[i] for w, e in entries.items()})
-            for i, base in enumerate(d)
-        )
-    )
+    return Dictionary(*(merge(base, column(entries, i)) for i, base in enumerate(d)))
 
 
 def na(w: str, d: Dictionary) -> str:
