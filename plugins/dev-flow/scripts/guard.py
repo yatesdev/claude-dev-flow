@@ -160,7 +160,7 @@ def brief_lines(rid: str, wt: str) -> list[str] | None:
     return None
 
 
-def marked_pr(plan: str, root: str) -> bool:
+def has_pr_mark(plan: str, root: str) -> bool:
     """Tell if the ticket PLAN.md marks a repo `[pr]`.
 
     Args:
@@ -175,7 +175,7 @@ def marked_pr(plan: str, root: str) -> bool:
     return bool(section and re.search(line, section.group(1), re.M))
 
 
-def waits_for_go(path: str) -> bool:
+def is_waiting_for_go(path: str) -> bool:
     """Tell if a path is in a coordinated worktree that waits for the user's go.
 
     Args:
@@ -204,7 +204,7 @@ def waits_for_go(path: str) -> bool:
         plan = os.path.join(coord[0], "PLAN.md") if coord else ""
         if not plan or not os.path.isfile(plan):
             return False
-        return not marked_pr(read(plan), root)
+        return not has_pr_mark(read(plan), root)
     except (OSError, subprocess.CalledProcessError, ValueError):
         return False
 
@@ -256,7 +256,7 @@ def check_gh(args: list[str], cur: str) -> None:
         drafts = ("--draft", "-d", "--draft=true")
         if "--draft=false" in args or not any(a in drafts for a in args):
             deny("dev-flow: every PR is a draft. Add --draft.")
-        if waits_for_go(cur):
+        if is_waiting_for_go(cur):
             deny(
                 "dev-flow: this worktree is coordinated. "
                 "The coordinator opens the draft PR after the user's go."
@@ -287,7 +287,7 @@ def check(cmd: str, cwd: str) -> None:
                 deny("dev-flow: every merge request is a draft. Add --draft.")
         elif word == "git":
             call = git_call(args, cur)
-            if call.subcommand == "push" and waits_for_go(call.path):
+            if call.subcommand == "push" and is_waiting_for_go(call.path):
                 deny(
                     "dev-flow: this worktree is coordinated. Push only after the "
                     "user's go for draft PRs, when the ticket PLAN.md marks this "

@@ -17,7 +17,7 @@ globs() {
   ' "$1"
 }
 
-matches() {
+has_match() {
   while IFS= read -r glob; do
     case $glob in
       \~/*) glob="$HOME/${glob#??}" ;;
@@ -41,7 +41,7 @@ for d; do
     if [ -n "$key" ]; then
       pat=$(sed -n "s/^- Key pattern: \`\([^\`]*\)\`.*/\1/p" "$f" | head -1)
       if [ -n "$pat" ] && printf %s "$key" | grep -Eqx -- "$pat"; then echo "$f"; exit 0; fi
-    elif globs "$f" | matches; then
+    elif globs "$f" | has_match; then
       echo "$f"
       exit 0
     fi

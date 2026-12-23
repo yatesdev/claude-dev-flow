@@ -1,6 +1,6 @@
 {
   "name": "dev-flow",
-  "version": "0.5.2",
+  "version": "0.5.3",
   "description": "Ticket workspaces, review workspaces, review feedback, and Jira tickets, with per-context profiles.",
   "author": {
     "name": "Mike Yates"

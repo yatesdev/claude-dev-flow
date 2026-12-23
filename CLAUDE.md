@@ -172,5 +172,7 @@ Shell:
 
 All code:
 
+- Give each predicate a name that starts with `is_` or `has_` (TypeScript: `is` or `has`, for example `isUserNote`).
+  A predicate is a function that returns a bool, or a shell function that gives only an exit status.
 - A speed change gives the time before and after, and the output stays the same (`cmp` or `diff` against the old version).
 - A refactor does not change behavior. If a test must change, say why in the commit message.

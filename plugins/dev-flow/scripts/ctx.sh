@@ -18,7 +18,7 @@ case $dir in \~/*) dir=$HOME/${dir#??} ;; esac
 root=$(git -C "$dir" rev-parse --path-format=absolute --git-common-dir 2>/dev/null | sed 's|/\.git$||')
 cfg=${CLAUDE_CONFIG_DIR:-$HOME/.claude}/plugins
 # `claude plugin list` takes about 0.4 s. Call it only if an installed plugin has a dev-flow/profiles folder.
-may_have_packs() {
+has_pack_dirs() {
   set -- "$cfg"/synced/*/*/dev-flow/profiles
   [ -d "$1" ] && return 0
   paths=$(jq -r '.plugins[][].installPath' "$cfg/installed_plugins.json" 2>/dev/null) || return 0
@@ -31,7 +31,7 @@ set --
 while IFS= read -r d; do
   [ -d "$d" ] && set -- "$@" "$d"
 done <<EOF
-$(command -v claude >/dev/null && may_have_packs && claude plugin list --json 2>/dev/null | jq -r '.[] | select(.enabled or .projectEnabled) | .installPath + "/dev-flow/profiles"')
+$(command -v claude >/dev/null && has_pack_dirs && claude plugin list --json 2>/dev/null | jq -r '.[] | select(.enabled or .projectEnabled) | .installPath + "/dev-flow/profiles"')
 EOF
 sel=$root
 [ -n "$key" ] && sel=key=$key
