@@ -14,6 +14,8 @@ Paths below, other than `docs/` and `PLAN.md`, are relative to `plugins/dev-flow
 
 - Validate manifests: `claude plugin validate .` at the repo root (marketplace) and in each plugin folder (LICENSE and icon warnings apply only to directory submission).
 - Test the STE lint: `python3 -I skills/technical-writing-style/test_lint.py`. It uses its own fixture, not the STE data.
+- Lint `lint.py` (functional style, type annotations, Google docstrings, Python 3.10+): `ruff format --check` and
+  `ruff check --target-version py310 --select E,F,W,I,UP,B,ANN,D --config "lint.pydocstyle.convention='google'"` on `skills/technical-writing-style/lint.py`.
 - The marketplace is installed from this local path, so edits load in place. Apply them with `/reload-plugins` or a new session.
 
 ## Architecture

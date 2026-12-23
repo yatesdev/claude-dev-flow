@@ -108,6 +108,18 @@ def test():
                         terms=head + 'job\tn\tN\tTASK (n)\t\n')
     assert not any(r[2] == 'endpoint' for r in rows), out
     assert ('1', 'not-approved', 'job') in rows and 'TASK (n)' in out, out
+    # A word with a digit, such as S3, is one word, so a phrase that holds it can match
+    bucket = head + 's3 bucket\tn\tTN\t\t\nbucket\tn\tN\tS3 bucket\t\n'
+    _, rows, out = lint('Remove the S3 bucket.\n', profile=bucket)
+    assert not any(r[2] in ('bucket', 's3 bucket', 's') for r in rows), out
+    _, rows, out = lint('Remove the bucket.\n', profile=bucket)
+    assert ('1', 'not-approved', 'bucket') in rows and 'S3 bucket' in out, out
+    # A phrase cannot match past the end of a line, so the last word gets its own check
+    valve = head + 'check valve\tn\tTN\t\t\n'
+    _, rows, out = lint('Remove the check\nvalve.\n', profile=valve)
+    assert ('1', 'pos', 'check') in rows, out
+    _, rows, out = lint('Remove the check valve.\n', profile=valve)
+    assert not any(r[2] in ('check', 'check valve') for r in rows), out
     _, rows, out = lint('Remove the screw.\n', '--terms', '/nonexistent.tsv')
     assert not rows, out
 
