@@ -8,13 +8,29 @@ import sys
 from collections.abc import Iterable, Sequence
 from functools import partial, reduce
 from itertools import accumulate, chain, groupby
-from operator import itemgetter
+from operator import attrgetter, itemgetter
 from typing import NamedTuple, TypeAlias, TypeVar
+
+
+class Finding(NamedTuple):
+    """One finding of the lint.
+
+    Attributes:
+        line: The line number.
+        kind: The kind, for example "not-approved", "long", or "unknown".
+        word: The word or phrase, in lowercase.
+        message: What to use instead, and the rule.
+    """
+
+    line: int
+    kind: str
+    word: str
+    message: str
+
 
 K = TypeVar("K")
 V = TypeVar("V")
 Row: TypeAlias = dict[str, str]
-Finding: TypeAlias = tuple[int, str, str, str]
 Event: TypeAlias = tuple[str, int] | tuple[str, Finding]
 State: TypeAlias = tuple[int, int | None, Finding | None]
 Entry: TypeAlias = tuple[
@@ -341,17 +357,17 @@ def classify(n: int, m: re.Match[str], d: Dictionary) -> Finding | None:
     low = w.lower()
     if m.lastgroup == "phrase":
         return (
-            (n, "not-approved", low, na(low, d))
+            Finding(n, "not-approved", low, na(low, d))
             if low in d.bad and low not in d.ok
             else None
         )
     if CONTRACTION.search(low):
-        return n, "contraction", low, "write in full (R4.2)"
+        return Finding(n, "contraction", low, "write in full (R4.2)")
     if (w.isupper() and len(w) > 1) or CAMEL.search(w):
         return None
     low = re.sub(r"'s$", "", low)
     r = check_word(low, d)
-    return r and (n, r[0], low, r[1])
+    return r and Finding(n, r[0], low, r[1])
 
 
 def words_pattern(d: Dictionary) -> re.Pattern[str]:
@@ -473,7 +489,7 @@ def line_events(
         + [e for tok in TOKEN.findall(line) for e in token_events(n, tok)]
         + ([("end", n)] if heading else [])
         + (
-            [("row", (n, "semicolon", ";", "no semicolons (R8.1)"))]
+            [("row", Finding(n, "semicolon", ";", "no semicolons (R8.1)"))]
             if ";" in line
             else []
         )
@@ -498,7 +514,7 @@ def count_step(max_words: int, state: State, event: Event) -> State:
     if kind == "word":
         return count + 1, start or value, None
     if kind == "end":
-        long = (start, "long", f"{count} words", f"max {max_words} (R5.1, R6.3)")
+        long = Finding(start, "long", f"{count} words", f"max {max_words} (R5.1, R6.3)")
         return 0, None, long if count > max_words else None
     return count, start, value
 
@@ -541,8 +557,8 @@ def explain(data: str, rows: Sequence[Finding]) -> list[str]:
     Returns:
         The "entry" and "rule" output lines.
     """
-    words = {r[2] for r in rows if r[1] in FLAGGED}
-    codes = {c for r in rows for c in RULE.findall(r[3])}
+    words = {r.word for r in rows if r.kind in FLAGGED}
+    codes = {c for r in rows for c in RULE.findall(r.message)}
     path = os.path.join(data, "rules.md")
     with open(os.path.join(data, "dictionary.tsv")) as f:
         entries = [
@@ -610,13 +626,13 @@ def main() -> None:
     with open(a.file) if a.file else sys.stdin as f:
         lines = strip_frontmatter(f.read().splitlines())
     rows = sorted(
-        dict.fromkeys(lint(lines, d, a.max_words, a.ignore)), key=itemgetter(0)
+        dict.fromkeys(lint(lines, d, a.max_words, a.ignore)), key=attrgetter("line")
     )
     out = ["\t".join(map(str, r)) for r in rows] + (
         explain(a.data, rows) if a.explain else []
     )
     sys.stdout.writelines(line + "\n" for line in out)
-    sys.exit(1 if any(r[1] != "unknown" for r in rows) else 0)
+    sys.exit(1 if any(r.kind != "unknown" for r in rows) else 0)
 
 
 if __name__ == "__main__":
